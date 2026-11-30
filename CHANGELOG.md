@@ -2,6 +2,16 @@
 
 What changed and why, newest first. Dates are Sydney time.
 
+## 2026-12-01
+
+- **24 more swim spots, grouped by water.** Each beach is now on the ocean or on one of four sheltered waters, each with its own tick under Activity, shown only in the region that has it: Harbour (Sydney and Middle Harbour), Pittwater, Botany Bay and Lagoon. Sheltered spots never lead a session or go in the calendar. New:
+  - Eastern suburbs: Mackenzies Bay (ocean); Rose Bay, Milk Beach, Lady Bay and Gibsons Beach (harbour); Congwong, Frenchmans and Yarra Bays (Botany Bay).
+  - Northern beaches: Turimetta and Fishermans Beach (ocean); Reef Beach, Store Beach, Collins Flat and Davidson Reserve (harbour); Bilarong Reserve and Narrabeen Lagoon (lagoon); Clareville, Taylors Point Baths, Elvina Bay, North and South Scotland Island, The Basin, Great Mackerel Beach and Barrenjoey Beach (Pittwater). Paradise Beach Baths moves from Harbour to Pittwater.
+  - Beachwatch-tested spots use their own site and rain thresholds; the rest borrow the nearest site. Poor-graded ones get the strict three-day rain rule. Left out: Gurney Crescent Baths (closed since 2023) and Bayview Baths (being rebuilt). The Turimetta surf break now uses Turimetta's own Beachwatch site, not North Narrabeen's. Research in research/new-spots-2026-12.md. Rule R-H1.
+- **"Unpatrolled" label.** Spots Beachwatch lists with no lifeguards carry an "Unpatrolled" tag: Gordons Bay, most harbour spots (all but Camp Cove) and the new spots. It's only a label, so Gordons Bay and Turimetta can still lead a session. Rule R-PT5.
+- **The "scores are old" warning waits 90 minutes, was 60.** The bot runs at quarter past each hour and can take a few minutes, and an open tab checks every 5 minutes through a 5-minute cache, so an hour-old file is normal for a while. It now warns once a run looks missed.
+- **A good day all day is tinted green.** In the week's day cards, a day whose morning, midday and evening are all 8/10 or better gets a light wash of the same green as its scores, so a run of good sessions stands out at a glance. Finished sessions count on the call they had.
+
 ## 2026-11-30
 
 - **A pool's tide only costs points now.** McIver's, Wylie's and Giles earned 10 points at their best tide (Mahon 5), which a beach has nothing to match, so on 3 Dec McIver's at low tide beat Clovelly 90 to 88 on the tide alone. The right tide doesn't make a pool swim better; the wrong one makes it worse. So the right tide now adds nothing and the wrong one costs 10 (Mahon 5). The Tide bar reads 10 until it costs, like water quality. A pool now tops out at 9/10. Rule R-P12.

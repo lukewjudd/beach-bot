@@ -116,7 +116,10 @@
       much surge.</p>
     <ul class="key">
       <li><span class="key-what"><span class="tag">Harbour</span> <span class="tag">Snorkel</span></span>
-        What kind of spot it is. Harbour spots only show with Harbour ticked</li>
+        What kind of spot it is. Spots on sheltered water (Harbour, Pittwater, Botany Bay, Lagoon) only show with that
+        water ticked, and never make the session's top pick</li>
+      <li><span class="key-what"><span class="tag">Unpatrolled</span></span> No lifeguards, per Beachwatch. Scored as
+        usual: make up your own mind</li>
       <li><span class="key-what"><span class="tag">Intermediate</span></span> Surf: not for beginners</li>
       <li><span class="key-what"><span class="tag tag-level">Advanced</span> <span class="tag tag-level">Expert</span></span>
         Heavy reefs and bombies. Scored, but never the session's pick</li>
@@ -201,8 +204,8 @@
     <h4>3. Work out how much gets in</h4>
     <p>Put those together and every spot gets a share for each direction and period. The geometry is then checked
       against what locals already know about each beach (from surf guides, Beachsafe and councils): the two are
-      blended, so the model can't stray far from what's known to happen. Harbour beaches have no open ocean to
-      measure, so they go on local knowledge alone.</p>
+      blended, so the model can't stray far from what's known to happen. Beaches on the harbour, Pittwater,
+      Botany Bay and the lagoons have no open ocean to measure, so they go on local knowledge alone.</p>
     <figure class="how-swell-fig">
       <div data-how="share"></div>
       <figcaption>North Bondi again, with its open ocean shaded blue and a line every 8°, coloured by how much of a 10-second swell from that
@@ -382,9 +385,12 @@
             <fieldset>
               <legend class="sr-only">Show spots for</legend>
               <label><input type="checkbox" value="swim"> Swim</label>
-              <label><input type="checkbox" value="harbour"> Harbour</label>
               <label><input type="checkbox" value="snorkel"> Snorkel</label>
               <label><input type="checkbox" value="pool"> Pool</label>
+              <label><input type="checkbox" value="harbour"> Harbour</label>
+              <label hidden><input type="checkbox" value="pittwater"> Pittwater</label>
+              <label hidden><input type="checkbox" value="botany"> Botany Bay</label>
+              <label hidden><input type="checkbox" value="lagoon"> Lagoon</label>
             </fieldset>
           </details>
           <label>Sort

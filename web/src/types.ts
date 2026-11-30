@@ -1,6 +1,8 @@
 // Shape of scores.json, written by the bot (bot/src/beach_bot/export.py) on every run.
 
-export type SpotKind = "swim" | "harbour" | "pool" | "surf" | "spear";
+// The sheltered waters: beaches there get no ocean swell and never lead a session, and each has its own tick
+export type Water = "harbour" | "pittwater" | "botany" | "lagoon";
+export type SpotKind = "swim" | Water | "pool" | "surf" | "spear";
 
 export interface Spot {
   id: string;
@@ -8,6 +10,8 @@ export interface Spot {
   kind: SpotKind;
   snorkel?: boolean;
   women_only?: boolean;
+  /** No lifeguards, per Beachwatch: a label, it can still lead */
+  unpatrolled?: boolean;
   level?: "all" | "intermediate" | "advanced" | "expert" | "pro" | null; // surf breaks and spear spots: who it's for
   /** Big-wave spots: a public place to watch from */
   watch_from?: string | null;

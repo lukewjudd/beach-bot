@@ -400,3 +400,27 @@ def test_gordons_bay_goes_on_the_waves_in_the_bay_not_the_swell_outside():
     # A proper ENE swell still fills the bay
     sc, notes = at(wave_height=2.2, swell_wave_height=2.1, swell_wave_direction=70, swell_wave_period=10, **sea)
     assert sc is None and notes == ["waves in the bay"]
+
+
+def test_pittwater_botany_bay_and_lagoon_spots_have_their_own_kind_and_never_lead():
+    from beach_bot.beaches import NORTHERN
+
+    def big_swell(t, h):
+        h.update(wave_height=5.0, swell_wave_direction=135, swell_wave_period=12, wind_direction_10m=200)
+        return h
+
+    hours, sun = make_forecast(WED, big_swell)
+    sessions, ctx = score(hours, sun, WED, region=NORTHERN)
+    am = sessions["am"]
+    assert {b.water for _, b, _ in am.swim} >= {"ocean", "harbour", "pittwater", "lagoon"}
+    assert am.best_swim is None or am.best_swim[1].water == "ocean"  # the calm bays never lead
+
+    data = export_scores(list(sessions.values()), hours, ctx, {}, datetime(2026, 11, 4, 3, tzinfo=TZ), region=NORTHERN)
+    spots = {s["name"]: s for s in data["spots"]}
+    assert spots["The Basin"]["kind"] == "pittwater" and spots["The Basin"]["unpatrolled"]
+    assert spots["Narrabeen Lagoon"]["kind"] == "lagoon"
+    by_id = {s["id"]: s for s in data["spots"]}  # the beach shares its name with the surf break
+    assert by_id["swim-turimetta"]["unpatrolled"]  # labelled, and an ocean beach: it can still lead
+    assert not spots["Manly"]["unpatrolled"]
+    east = {s["name"]: s for s in export_scores([], hours, ctx, {}, datetime(2026, 11, 4, 3, tzinfo=TZ))["spots"]}
+    assert east["Congwong Bay"]["kind"] == "botany"

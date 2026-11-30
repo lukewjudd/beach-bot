@@ -165,6 +165,11 @@ button:disabled { opacity: .45; cursor: default; }
 .day .dh { display: flex; align-items: baseline; justify-content: center; gap: 4px; margin-bottom: 1px; }
 .day .dn { font-size: 12px; color: var(--muted); }
 .day .dd { font-size: 15px; font-weight: 700; }
+/* Green all day (every session 8+): a light wash of the green the pills use */
+.day.great {
+  background: color-mix(in srgb, var(--r-green) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--r-green) 45%, var(--line));
+}
 .day.selected { border-color: var(--accent); }
 .day.low { border-style: dashed; } /* an early forecast */
 .slot {

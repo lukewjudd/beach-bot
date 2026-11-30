@@ -262,7 +262,7 @@ def lead_kind(sess):
     name = headline(sess)
     if sess.best_pool and sess.best_pool[1].name == name and not (sess.best_swim and sess.best_swim[1].name == name):
         return "pool"
-    return "harbour" if sess.best_swim and sess.best_swim[1].harbour else "swim"
+    return sess.best_swim[1].water if sess.best_swim and sess.best_swim[1].harbour else "swim"
 
 
 def conditions(sess, hours, keys=None):
@@ -363,7 +363,7 @@ def coast_report(sess, hours, ctx, beachwatch, today):
 def top_spots(sess, n=3):
     """Best beach, pool and surf options merged into one ranked list."""
     picks = [
-        (sc, b.name, ("harbour swim" if b.harbour else "swim") + (" / snorkel" if b.snorkel else ""), notes)
+        (sc, b.name, (f"{b.water} swim" if b.harbour else "swim") + (" / snorkel" if b.snorkel else ""), notes)
         for sc, b, notes in sess.swim
         if not b.harbour  # the event is about the ocean; harbour beaches are on the site
     ]

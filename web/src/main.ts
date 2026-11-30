@@ -7,7 +7,7 @@ import { height, localise, setUnit, speed, speedNum, temp, units } from "./units
 import type { Units } from "./units";
 import { pickRegion, REGIONS } from "./regions";
 import "./style.css";
-import type { Scores, Session, SpearCall, Spot, SpotKind, SpotScore, SurfCall } from "./types";
+import type { Scores, Session, SpearCall, Spot, SpotKind, SpotScore, SurfCall, Water } from "./types";
 
 // the About dialog's figures, drawn by bot/scripts/draw_about_figures.py
 const figures = import.meta.glob<string>("./about/*.svg", { query: "?raw", import: "default", eager: true });
@@ -32,7 +32,9 @@ const linkedSpot = params.get("spot"); // a shared spot link: see openLinked
 // Set in .env.production / .env.development; ?data= overrides it
 const DATA_URL = params.get("data") ?? `${import.meta.env.VITE_DATA_BASE}scores-${region.id}.json`;
 const REFRESH_MS = 5 * 60_000; // the bot runs hourly; checking every 5 minutes keeps an open tab current
-const STALE_MINS = 60;
+// The bot runs hourly at :15 but can take a few minutes (and a retry when the forecast is slow), and the tab checks
+// every 5 minutes through a 5-minute cache, so an hour-old file is normal for a while. Warn once a run looks missed
+const STALE_MINS = 90;
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
 // Traffic lights: green is worth going (the calendar's bar), amber is so-so, red is don't bother
@@ -81,21 +83,25 @@ let markers: Record<string, Marker> = {};
 let current = 0; // index into data.sessions
 let week = 0; // 0 = this week, 1 = next
 let openSpot: string | null = null; // the card that's expanded
-type Activity = "swim" | "harbour" | "snorkel" | "pool";
-const ACTIVITIES: Activity[] = ["swim", "harbour", "snorkel", "pool"];
-// Which activities to show spots for (remembered per browser). The harbour beaches are opt-in: they're
-// extras for a big-swell day, not what the site's about, so the map opens on the ocean coast
-let activities = new Set<Activity>(ACTIVITIES.filter((a) => a !== "harbour"));
+// The sheltered waters, each with its own tick. They're opt-in: extras for a big-swell day, not what the site's
+// about, so the map opens on the ocean coast
+const WATERS: Water[] = ["harbour", "pittwater", "botany", "lagoon"];
+const sheltered = (kind: SpotKind): kind is Water => (WATERS as string[]).includes(kind);
+type Activity = "swim" | "snorkel" | "pool" | Water;
+const ACTIVITIES: Activity[] = ["swim", "snorkel", "pool", ...WATERS];
+// Which activities to show spots for (remembered per browser)
+let activities = new Set<Activity>(ACTIVITIES.filter((a) => !sheltered(a as SpotKind)));
 try {
   const saved = JSON.parse(load("activities") ?? "null");
   if (Array.isArray(saved)) activities = new Set(saved.filter((a) => ACTIVITIES.includes(a)));
 } catch {
   // nothing saved, or garbled: show everything
 }
-// A linked swim spot shows whatever its activity filter: a harbour link ticks Harbour for this visit (not saved)
+// A linked swim spot shows whatever its activity filter: a harbour link ticks Harbour (or Pittwater, ...) for this
+// visit (not saved)
 if (linkedSpot) {
   const kind = linkedSpot.split("-")[0];
-  if (kind === "harbour" || kind === "swim" || kind === "pool") activities.add(kind as Activity);
+  if (kind === "swim" || kind === "pool" || sheltered(kind as SpotKind)) activities.add(kind as Activity);
 }
 let sort = load("sort") ?? "best";
 let windOn = load("wind") === "on";
@@ -111,11 +117,21 @@ const linkedMode = linkedSpot?.startsWith("surf-") ? "surf" : linkedSpot?.starts
 let mode: Mode = linkedMode ?? asMode(params.get("mode") ?? load("mode"));
 const MODE_NAME: Record<Mode, string> = { swim: "Swim", surf: "Surf", spear: "Spear" };
 
-const TAG: Record<SpotKind, string> = { swim: "Beach", harbour: "Harbour", pool: "Pool", surf: "Surf", spear: "Spear" };
+const TAG: Record<SpotKind, string> = {
+  swim: "Beach",
+  harbour: "Harbour",
+  pittwater: "Pittwater",
+  botany: "Botany Bay",
+  lagoon: "Lagoon",
+  pool: "Pool",
+  surf: "Surf",
+  spear: "Spear",
+};
 const tags = (spot: Spot) =>
   `<span class="tag">${TAG[spot.kind]}</span>` +
   (spot.snorkel ? `<span class="tag">Snorkel</span>` : "") +
   (spot.women_only ? `<span class="tag">Women only</span>` : "") +
+  (spot.unpatrolled ? `<span class="tag" title="Beachwatch lists no lifeguards here">Unpatrolled</span>` : "") +
   (spot.kind === "spear" && spot.level === "advanced"
     ? `<span class="tag tag-level" title="A long swim, a jump entry or an exposed point">Experienced</span>`
     : spot.level === "advanced" || spot.level === "expert" || spot.level === "pro"
@@ -131,8 +147,8 @@ const tags = (spot: Spot) =>
 const shows = (spot: Spot) =>
   mode !== "swim"
     ? spot.kind === mode
-    : spot.kind === "harbour"
-      ? activities.has("harbour") // only ever with Harbour ticked, even the snorkel spots
+    : sheltered(spot.kind)
+      ? activities.has(spot.kind) // only ever with its water ticked, even the snorkel spots
       : (activities.has("swim") && spot.kind === "swim") ||
         (activities.has("snorkel") && !!spot.snorkel) ||
         (activities.has("pool") && spot.kind === "pool");
@@ -401,13 +417,17 @@ function wireControls() {
   });
   const act = $("activity") as HTMLDetailsElement;
   const boxes = [...act.querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
+  // A water's tick only where this region has spots on it (Botany Bay is the eastern suburbs', Pittwater the north's)
+  for (const b of boxes)
+    if (sheltered(b.value as SpotKind)) b.parentElement!.hidden = !data.spots.some((p) => p.kind === b.value);
+  const shown = boxes.filter((b) => !b.parentElement?.hidden);
   const summarise = () => {
-    const names = boxes.filter((b) => b.checked).map((b) => b.parentElement?.textContent?.trim());
-    const harbour = activities.has("harbour");
+    const names = shown.filter((b) => b.checked).map((b) => b.parentElement?.textContent?.trim());
+    const ocean = shown.filter((b) => !sheltered(b.value as SpotKind));
     $("activity-value").textContent =
-      names.length === ACTIVITIES.length
+      names.length === shown.length
         ? "All"
-        : names.length === ACTIVITIES.length - 1 && !harbour
+        : names.length === ocean.length && ocean.every((b) => b.checked)
           ? "All ocean"
           : names.length
             ? names.join(", ")
@@ -420,7 +440,7 @@ function wireControls() {
       save("activities", JSON.stringify([...activities]));
       summarise();
       render();
-      if (b.value === "harbour") fitToShown(); // take the map out to the harbour, or back to the coast
+      if (sheltered(b.value as SpotKind)) fitToShown(); // take the map out to that water, or back to the coast
     });
   });
   summarise();
@@ -486,6 +506,11 @@ function renderWeek() {
     const date = ymd(d);
     const daySessions = data.sessions.map((s, idx) => ({ s, idx })).filter(({ s }) => s.date === date);
     const low = daySessions.length > 0 && daySessions.every(({ s }) => s.confidence === "low");
+    // A good day all day: morning, midday and evening each 8+ (green), finished ones on the call they had
+    const great = (["am", "md", "pm"] as SlotCode[]).every((code) => {
+      const f = daySessions.find(({ s }) => slotOf(s) === code && hasCall(s));
+      return !!f && call(f.s).rating >= 8;
+    });
     const slot = (code: SlotCode) => {
       // A session called before surf had its own call has none to show in surf mode
       const found = daySessions.find(({ s }) => slotOf(s) === code && hasCall(s));
@@ -502,7 +527,7 @@ function renderWeek() {
         <span class="lbl">${SLOTS[code].short}</span>${score}
       </button>`;
     };
-    return `<div class="day${low ? " low" : ""}${date === selectedDate ? " selected" : ""}">
+    return `<div class="day${low ? " low" : ""}${great ? " great" : ""}${date === selectedDate ? " selected" : ""}">
       <span class="dh"><span class="dn">${date === ymd(today()) ? "Today" : dayName(d)}</span><span class="dd">${d.getUTCDate()}</span></span>
       ${slot("am")}${slot("md")}${slot("pm")}
     </div>`;
@@ -583,10 +608,10 @@ function whyNotWorth(s: Session) {
       .map(([k, v]) => `${k.toLowerCase()} ${v}/10`);
     return weak.length ? `${top} · ${weak.join(", ")}` : top;
   }
-  // Ocean beaches and pools only: the harbour doesn't decide whether it's worth going
+  // Ocean beaches and pools only: sheltered water doesn't decide whether it's worth going
   const counts = new Map<string, number>();
   Object.entries(s.ruled_out ?? {})
-    .filter(([id]) => spotsById[id]?.kind !== "harbour")
+    .filter(([id]) => spotsById[id] && !sheltered(spotsById[id].kind))
     .forEach(([, r]) => counts.set(r, (counts.get(r) ?? 0) + 1));
   const [reason, n] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] ?? ["", 0];
   const swimmable = data.spots.filter((p) => p.kind === "swim" || p.kind === "pool").length;

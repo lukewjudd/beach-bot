@@ -19,8 +19,16 @@ class Beach:
     swim_limit: float = 1.2  # Hb above this = no swim
     poor_grade: bool = False  # R-R3: 3-day rain rule
     snorkel: bool = False
-    harbour: bool = False  # inside the harbour (or Pittwater): no ocean swell, often netted
+    # Which water it's on: the "ocean", or sheltered water ("harbour", "pittwater", "botany" for Botany Bay,
+    # "lagoon"). Sheltered spots get no ocean swell and never lead a session (R-H1); the site has a tick for each
+    water: str = "ocean"
+    unpatrolled: bool = False  # Beachwatch says it has no lifeguards: a label on the site, nothing more (R-PT5)
     notes: list = field(default_factory=list)
+
+    @property
+    def harbour(self) -> bool:
+        """On sheltered water (any but the ocean): no ocean swell, and it never leads a session."""
+        return self.water != "ocean"
 
 
 BEACHES = [
@@ -48,6 +56,7 @@ BEACHES = [
         "Gordons Bay (East)",
         swim_limit=0.6,
         snorkel=True,
+        unpatrolled=True,
     ),
     Beach(
         "Coogee",
@@ -97,7 +106,8 @@ BEACHES = [
         swim_limit=0.5,
         poor_grade=True,
         snorkel=True,
-        harbour=True,
+        water="harbour",
+        unpatrolled=True,
     ),
     # Not netted (boat exclusion zone); lifeguards weekends late Oct to Anzac Day and over the summer holidays
     Beach(
@@ -111,7 +121,7 @@ BEACHES = [
         swim_limit=0.5,
         poor_grade=True,
         snorkel=True,
-        harbour=True,
+        water="harbour",
     ),
     # Netted inlet; the net comes out each winter
     Beach(
@@ -124,7 +134,8 @@ BEACHES = [
         "Parsley Bay",
         poor_grade=True,
         snorkel=True,
-        harbour=True,
+        water="harbour",
+        unpatrolled=True,
     ),
     # Netted all year, next to the ferry wharf; westerlies are onshore
     Beach(
@@ -136,7 +147,8 @@ BEACHES = [
         1,
         "Watsons Bay",
         poor_grade=True,
-        harbour=True,
+        water="harbour",
+        unpatrolled=True,
     ),
     # Netted enclosure in Double Bay; graded Good this year after two Poor years
     Beach(
@@ -148,9 +160,120 @@ BEACHES = [
         1,
         "Murray Rose Pool",
         poor_grade=True,
-        harbour=True,
+        water="harbour",
+        unpatrolled=True,
     ),
     # Milk Beach (no Beachwatch site) and Rose Bay (graded Poor every year, not netted) are left out
+    # Added 2026-12-01 (research/new-spots-2026-12.md, R-H1, R-PT5). Pins and facings from the OSM sand outlines;
+    # rain thresholds from Beachwatch's 2025-26 report. Spots with no Beachwatch site borrow the nearest one's
+    # Unpatrolled; rocky, at least one rip (Beachsafe 7/10); the sand comes and goes. No Beachwatch site: Tamarama's
+    Beach(
+        "Mackenzies Bay",
+        100,
+        {"NE": 0.8, "E": 1.0, "SE": 0.9, "S": 0.6},
+        1,
+        5,
+        7,
+        "Tamarama Beach",
+        swim_limit=0.6,
+        unpatrolled=True,
+    ),
+    # Poor every year, not netted; ferry wharf and seaplanes
+    Beach(
+        "Rose Bay Beach",
+        312,
+        {"NE": 0.0, "E": 0.0, "SE": 0.0, "S": 0.0},
+        1,
+        5,
+        1,
+        "Rose Bay Beach",
+        poor_grade=True,
+        water="harbour",
+        unpatrolled=True,
+    ),
+    # No Beachwatch site: Nielsen Park's water (740 m)
+    Beach(
+        "Milk Beach",
+        350,
+        {"NE": 0.1, "E": 0.05, "SE": 0.0, "S": 0.0},
+        5,
+        20,
+        1,
+        "Nielsen Park",
+        swim_limit=0.5,
+        poor_grade=True,
+        snorkel=True,
+        water="harbour",
+        unpatrolled=True,
+    ),
+    # Nude beach. No Beachwatch site: Camp Cove's water (430 m)
+    Beach(
+        "Lady Bay",
+        312,
+        {"NE": 0.08, "E": 0.05, "SE": 0.02, "S": 0.0},
+        5,
+        10,
+        2,
+        "Camp Cove",
+        swim_limit=0.5,
+        poor_grade=True,
+        water="harbour",
+        unpatrolled=True,
+    ),
+    # No Beachwatch site: Watsons Bay's water (180 m)
+    Beach(
+        "Gibsons Beach",
+        318,
+        {"NE": 0.03, "E": 0.02, "SE": 0.0, "S": 0.0},
+        1,
+        10,
+        1,
+        "Watsons Bay",
+        poor_grade=True,
+        water="harbour",
+        unpatrolled=True,
+    ),
+    # Botany Bay: Kamay NP; faces the bay entrance, so a big SE/S swell gets in. Beachsafe 2/10
+    Beach(
+        "Congwong Bay",
+        190,
+        {"NE": 0.0, "E": 0.1, "SE": 0.2, "S": 0.1},
+        1,
+        10,
+        2,
+        "Congwong Bay",
+        swim_limit=0.6,
+        poor_grade=True,
+        snorkel=True,
+        water="botany",
+        unpatrolled=True,
+    ),
+    # Poor; often fails even in dry weather
+    Beach(
+        "Frenchmans Bay",
+        255,
+        {"NE": 0.0, "E": 0.0, "SE": 0.05, "S": 0.05},
+        1,
+        5,
+        1,
+        "Frenchmans Bay",
+        poor_grade=True,
+        water="botany",
+        unpatrolled=True,
+    ),
+    # Poor; sailing club, next to Port Botany
+    Beach(
+        "Yarra Bay",
+        240,
+        {"NE": 0.0, "E": 0.0, "SE": 0.05, "S": 0.1},
+        1,
+        5,
+        1,
+        "Yarra Bay",
+        poor_grade=True,
+        water="botany",
+        unpatrolled=True,
+    ),
 ]
 
 
@@ -334,6 +457,15 @@ COORDS = {
     "Parsley Bay": (-33.8515, 151.2775),
     "Watsons Bay": (-33.8443, 151.2816),
     "Murray Rose Pool": (-33.8719, 151.2474),
+    # Added 2026-12-01 (research/new-spots-2026-12.md)
+    "Mackenzies Bay": (-33.8998, 151.2728),  # OSM bay node; no sand outline
+    "Rose Bay Beach": (-33.8689, 151.2688),
+    "Milk Beach": (-33.8565, 151.2673),
+    "Lady Bay": (-33.8356, 151.2794),
+    "Gibsons Beach": (-33.8467, 151.2807),
+    "Congwong Bay": (-33.9890, 151.2348),
+    "Frenchmans Bay": (-33.9874, 151.2315),
+    "Yarra Bay": (-33.9781, 151.2285),
 }
 SURF_COORDS = {  # pushed further out to sea than the swim markers so the two don't overlap
     "Bondi (south end)": (-33.8932, 151.2772),  # off the Icebergs end, not Ben Buckler (that's the north)
@@ -554,7 +686,8 @@ NORTHERN_BEACHES = [
         1,
         "Manly Cove",
         poor_grade=True,
-        harbour=True,
+        water="harbour",
+        unpatrolled=True,
     ),
     Beach(
         "Little Manly Cove",
@@ -565,7 +698,8 @@ NORTHERN_BEACHES = [
         1,
         "Little Manly Cove",
         poor_grade=True,
-        harbour=True,
+        water="harbour",
+        unpatrolled=True,
     ),
     Beach(
         "Fairlight",
@@ -576,7 +710,8 @@ NORTHERN_BEACHES = [
         1,
         "Fairlight Beach",
         poor_grade=True,
-        harbour=True,
+        water="harbour",
+        unpatrolled=True,
     ),  # "receives low swell through the heads"
     Beach(
         "Forty Baskets",
@@ -587,7 +722,8 @@ NORTHERN_BEACHES = [
         1,
         "Forty Baskets Pool",
         poor_grade=True,
-        harbour=True,
+        water="harbour",
+        unpatrolled=True,
     ),
     Beach(
         "Paradise Beach Baths",
@@ -598,7 +734,8 @@ NORTHERN_BEACHES = [
         1,
         "Paradise Beach Baths",
         poor_grade=True,
-        harbour=True,
+        water="pittwater",
+        unpatrolled=True,
     ),
     # Mosman, Middle Harbour and the lower north shore (research/mosman-harbour.md, R-NH1): all Beachwatch-tested,
     # unpatrolled and estuarine, so the 3-day rain rule. Facings from the OSM outlines. The three near the Middle
@@ -612,7 +749,8 @@ NORTHERN_BEACHES = [
         1,
         "Balmoral Baths",
         poor_grade=True,
-        harbour=True,
+        water="harbour",
+        unpatrolled=True,
     ),  # netted ~80x80m
     Beach(
         "Edwards Beach",
@@ -623,7 +761,8 @@ NORTHERN_BEACHES = [
         1,
         "Edwards Beach",
         poor_grade=True,
-        harbour=True,
+        water="harbour",
+        unpatrolled=True,
     ),  # Balmoral's north end
     Beach(
         "Chinamans Beach",
@@ -634,7 +773,8 @@ NORTHERN_BEACHES = [
         1,
         "Chinamans Beach",
         poor_grade=True,
-        harbour=True,
+        water="harbour",
+        unpatrolled=True,
     ),
     # Netted; Chowder Bay's dive site (seahorses, frogfish) off the jetty steps
     Beach(
@@ -647,7 +787,8 @@ NORTHERN_BEACHES = [
         "Clifton Gardens",
         poor_grade=True,
         snorkel=True,
-        harbour=True,
+        water="harbour",
+        unpatrolled=True,
     ),
     # Netted 64m; faces WSW, so the NE sea breeze is offshore: the afternoon pick
     Beach(
@@ -659,7 +800,8 @@ NORTHERN_BEACHES = [
         1,
         "Clontarf Pool",
         poor_grade=True,
-        harbour=True,
+        water="harbour",
+        unpatrolled=True,
     ),
     Beach(
         "Northbridge Baths",
@@ -670,7 +812,8 @@ NORTHERN_BEACHES = [
         1,
         "Northbridge Baths",
         poor_grade=True,
-        harbour=True,
+        water="harbour",
+        unpatrolled=True,
     ),  # enclosed
     Beach(
         "Hayes Street Beach",
@@ -681,7 +824,8 @@ NORTHERN_BEACHES = [
         1,
         "Hayes Street Beach",
         poor_grade=True,
-        harbour=True,
+        water="harbour",
+        unpatrolled=True,
     ),  # Neutral Bay
     # Cremorne Point's free 24h harbour pool, filled by the harbour: scored as a harbour spot (so it never leads a
     # session or goes in the calendar, as an ocean pool can) on Hayes Street's water. It's cleaned on dates North
@@ -695,7 +839,218 @@ NORTHERN_BEACHES = [
         1,
         "Hayes Street Beach",
         poor_grade=True,
-        harbour=True,
+        water="harbour",
+        unpatrolled=True,
+    ),
+    # Added 2026-12-01 (research/new-spots-2026-12.md, R-H1, R-PT5). Left out: Gurney Crescent Baths (closed since
+    # Aug 2023, to be removed) and Bayview Baths (the enclosure is being rebuilt, Sep-Dec 2026)
+    # Unpatrolled; rips at both ends and among the rocks (Beachsafe 7/10). Cat A, 100% dry-weather pass
+    Beach(
+        "Turimetta",
+        113,
+        {"NE": 0.8, "E": 1.0, "SE": 0.9, "S": 0.6},
+        10,
+        20,
+        7,
+        "Turimetta Beach",
+        swim_limit=1.0,
+        unpatrolled=True,
+    ),
+    # Long Reef boat ramp; aquatic reserve. No Beachwatch site: Collaroy's water (610 m)
+    Beach(
+        "Fishermans Beach",
+        53,
+        {"NE": 0.5, "E": 0.4, "SE": 0.1, "S": 0.05},
+        1,
+        5,
+        3,
+        "Collaroy Beach",
+        swim_limit=0.8,
+        unpatrolled=True,
+    ),
+    # Walk-in on the Manly Scenic Walkway. No Beachwatch site: Forty Baskets' water (590 m)
+    Beach(
+        "Reef Beach",
+        42,
+        {"NE": 0.0, "E": 0.1, "SE": 0.1, "S": 0.05},
+        5,
+        20,
+        1,
+        "Forty Baskets Pool",
+        poor_grade=True,
+        water="harbour",
+        unpatrolled=True,
+    ),
+    # Kayak or boat only; little penguin habitat. No Beachwatch site: Little Manly's water (600 m)
+    Beach(
+        "Store Beach",
+        320,
+        {"NE": 0.0, "E": 0.1, "SE": 0.1, "S": 0.05},
+        5,
+        20,
+        1,
+        "Little Manly Cove",
+        poor_grade=True,
+        water="harbour",
+        unpatrolled=True,
+    ),
+    # Bush track from Little Manly. No Beachwatch site: Little Manly's water (440 m)
+    Beach(
+        "Collins Flat",
+        214,
+        {"NE": 0.0, "E": 0.1, "SE": 0.1, "S": 0.05},
+        5,
+        20,
+        1,
+        "Little Manly Cove",
+        poor_grade=True,
+        water="harbour",
+        unpatrolled=True,
+    ),
+    # Middle Harbour, Fair; next to the Roseville Bridge boat ramp
+    Beach(
+        "Davidson Reserve",
+        207,
+        {"NE": 0.0, "E": 0.0, "SE": 0.0, "S": 0.0},
+        1,
+        5,
+        1,
+        "Davidson Reserve",
+        poor_grade=True,
+        water="harbour",
+        unpatrolled=True,
+    ),
+    # Narrabeen Lagoon: Poor; Bilarong has no daily forecast. Birdwood Park "often" fails after any rain
+    Beach(
+        "Bilarong Reserve",
+        190,
+        {"NE": 0.0, "E": 0.0, "SE": 0.0, "S": 0.0},
+        1,
+        5,
+        1,
+        "Bilarong Reserve",
+        poor_grade=True,
+        water="lagoon",
+        unpatrolled=True,
+    ),
+    Beach(
+        "Narrabeen Lagoon",
+        10,
+        {"NE": 0.0, "E": 0.0, "SE": 0.0, "S": 0.0},
+        1,
+        1,
+        1,
+        "Narrabeen Lagoon (Birdwood Park)",
+        poor_grade=True,
+        water="lagoon",
+        unpatrolled=True,
+    ),
+    # Pittwater
+    Beach(
+        "Clareville Beach",
+        330,
+        {"NE": 0.0, "E": 0.0, "SE": 0.0, "S": 0.0},
+        10,
+        20,
+        1,
+        "Clareville Beach",
+        poor_grade=True,
+        snorkel=True,
+        water="pittwater",
+        unpatrolled=True,
+    ),
+    # Small netted enclosure
+    Beach(
+        "Taylors Point Baths",
+        258,
+        {"NE": 0.0, "E": 0.0, "SE": 0.0, "S": 0.0},
+        10,
+        20,
+        1,
+        "Taylors Point Baths",
+        poor_grade=True,
+        water="pittwater",
+        unpatrolled=True,
+    ),
+    # Boat or ferry (or the Elvina Track) only
+    Beach(
+        "Elvina Bay",
+        45,
+        {"NE": 0.0, "E": 0.0, "SE": 0.0, "S": 0.0},
+        5,
+        10,
+        1,
+        "Elvina Bay",
+        poor_grade=True,
+        snorkel=True,
+        water="pittwater",
+        unpatrolled=True,
+    ),
+    # Boat only; netted enclosure by Tennis Court Wharf
+    Beach(
+        "North Scotland Island",
+        10,
+        {"NE": 0.0, "E": 0.0, "SE": 0.0, "S": 0.0},
+        10,
+        20,
+        1,
+        "North Scotland Island",
+        poor_grade=True,
+        water="pittwater",
+        unpatrolled=True,
+    ),
+    # Boat only
+    Beach(
+        "South Scotland Island",
+        180,
+        {"NE": 0.0, "E": 0.0, "SE": 0.0, "S": 0.0},
+        5,
+        10,
+        1,
+        "South Scotland Island",
+        poor_grade=True,
+        water="pittwater",
+        unpatrolled=True,
+    ),
+    # Very Good. Palm Beach ferry or a steep 2.8 km walk; NPWS campground
+    Beach(
+        "The Basin",
+        120,
+        {"NE": 0.0, "E": 0.0, "SE": 0.0, "S": 0.0},
+        10,
+        30,
+        1,
+        "The Basin",
+        poor_grade=True,
+        snorkel=True,
+        water="pittwater",
+        unpatrolled=True,
+    ),
+    # Very Good. No road access: Palm Beach ferry, water taxi or boat
+    Beach(
+        "Great Mackerel Beach",
+        101,
+        {"NE": 0.0, "E": 0.0, "SE": 0.0, "S": 0.0},
+        10,
+        30,
+        1,
+        "Great Mackerel Beach",
+        poor_grade=True,
+        water="pittwater",
+        unpatrolled=True,
+    ),
+    # Pittwater side of Palm Beach, next to the seaplane wharf
+    Beach(
+        "Barrenjoey Beach",
+        281,
+        {"NE": 0.0, "E": 0.0, "SE": 0.0, "S": 0.0},
+        1,
+        10,
+        1,
+        "Barrenjoey Beach",
+        poor_grade=True,
+        water="pittwater",
+        unpatrolled=True,
     ),
 ]
 _NB = {b.name: b for b in NORTHERN_BEACHES}
@@ -903,7 +1258,7 @@ NORTHERN_BEACH_FOR_SURF = {
     "Deadmans": _NB["Shelly Beach"],
     "Long Reef Bombie": _NB["Long Reef"],
     "Diggers Rights": _NB["Freshwater"],
-    "Turimetta": _NB["North Narrabeen"],  # no Beachwatch site at Turimetta
+    "Turimetta": _NB["Turimetta"],
     "Bungan": _NB["Bungan"],
     "Bilgola": _NB["Bilgola"],
     "Little Avalon": _NB["Avalon"],
@@ -965,6 +1320,23 @@ NORTHERN_COORDS = {  # on the sand: OSM natural=beach polygon centres (§2, §3)
     "Northbridge Baths": (-33.8064, 151.2222),
     "Hayes Street Beach": (-33.8416, 151.2194),
     "MacCallum Pool": (-33.8453, 151.2280),
+    # Added 2026-12-01 (research/new-spots-2026-12.md)
+    "Turimetta": (-33.6980, 151.3108),
+    "Fishermans Beach": (-33.7373, 151.3063),
+    "Reef Beach": (-33.8076, 151.2740),
+    "Store Beach": (-33.8121, 151.2896),
+    "Collins Flat": (-33.8083, 151.2914),
+    "Davidson Reserve": (-33.7677, 151.2004),
+    "Bilarong Reserve": (-33.7107, 151.2869),  # Beachwatch point
+    "Narrabeen Lagoon": (-33.7042, 151.3030),
+    "Clareville Beach": (-33.6344, 151.3116),
+    "Taylors Point Baths": (-33.6351, 151.3071),
+    "Elvina Bay": (-33.6391, 151.2782),  # Beachwatch point
+    "North Scotland Island": (-33.6362, 151.2922),  # Beachwatch point
+    "South Scotland Island": (-33.6445, 151.2914),  # Beachwatch point
+    "The Basin": (-33.6040, 151.2934),
+    "Great Mackerel Beach": (-33.5904, 151.3009),
+    "Barrenjoey Beach": (-33.5868, 151.3244),
 }
 NORTHERN_POOL_COORDS = {  # OSM leisure=swimming_pool polygon centres (main pool where there's a toddler pool too)
     "Fairy Bower": (-33.8008, 151.2945),

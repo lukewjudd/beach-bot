@@ -39,14 +39,15 @@ def slug(name, kind):
 
 
 def kind_of(spot):
-    """What the site calls a spot: a swimming beach, a harbour beach, a pool or a surf break."""
+    """What the site calls a spot: a swimming beach, a pool, a surf break, a spearfishing spot, or a beach on
+    sheltered water, by which water ("harbour", "pittwater", "botany", "lagoon")."""
     if isinstance(spot, Pool):
         return "pool"
     if isinstance(spot, SurfSpot):
         return "surf"
     if isinstance(spot, SpearSpot):
         return "spear"
-    return "harbour" if spot.harbour else "swim"
+    return spot.water if spot.harbour else "swim"
 
 
 def spot_id(spot):
@@ -79,6 +80,7 @@ def export_scores(sessions, hours, ctx, beachwatch, now, posted=None, sun=None, 
                 "kind": kind_of(sp),
                 "snorkel": getattr(sp, "snorkel", False),
                 "women_only": getattr(sp, "women_only", False),
+                "unpatrolled": getattr(sp, "unpatrolled", False),
                 "level": getattr(sp, "level", None),
                 "watch_from": getattr(sp, "watch_from", None),
                 "checked": getattr(sp, "checked", True),
