@@ -863,7 +863,7 @@ NORTHERN_BEACHES = [
         {"NE": 0.5, "E": 0.4, "SE": 0.1, "S": 0.05},
         1,
         5,
-        3,
+        2,  # Beachsafe 2/10
         "Collaroy Beach",
         swim_limit=0.8,
         unpatrolled=True,

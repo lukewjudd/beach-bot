@@ -206,6 +206,10 @@ Coords:
 "Barrenjoey Beach": (-33.5868, 151.3244),
 ```
 
+## 5. Beachsafe check (2026-12-01, in a browser)
+
+Read on beachsafe.org.au: Mackenzies 7/10 and Turimetta 7/10 (confirmed), Fishermans (Collaroy) 2/10 (was guessed 3; corrected), Yarra Bay 1/10 (confirmed). The other new spots weren't checked one by one: they're sheltered bays and harbour beaches, and a hazard rating only changes a score at 6 or more.
+
 ## Sources
 
 - **N1** Beachwatch public GeoJSON: https://api.beachwatch.nsw.gov.au/public/sites/geojson (fetched 2026-12-01). Site ids:
