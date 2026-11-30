@@ -65,7 +65,7 @@ SWIM_BASE = 45  # where every swim hour starts; the parts' best add up to 100
 # (Bondi's north-easterly bonus used to lift its wind to 25 and make a 19° water day a 10/10), and a 10/10 needs
 # every part at full marks. The site's bars are these parts out of 10.
 SWIM_TOPS = {"Calm water": 15, "Wind": 15, "Weather": 20, "Water quality": 0, "Extras": 5}
-POOL_TOPS = {"Calm in the pool": 15, "Tide": 10, "Wind": 10, "Weather": 20, "Water quality": 0, "Extras": 0}
+POOL_TOPS = {"Calm in the pool": 15, "Tide": 0, "Wind": 10, "Weather": 20, "Water quality": 0, "Extras": 0}
 
 
 def capped(parts, tops):
@@ -321,19 +321,23 @@ def pool_parts(p: Pool, t: str, h: dict, ctx: Context, beachwatch: dict, today: 
     elif surge < 1.5:
         calm = 8
 
-    # Tide preferences (R-P1, R-P3, R-P5)
+    # Tide preferences (R-P1, R-P3, R-P5, R-P12): the right tide doesn't make a swim better than a beach's, but the
+    # wrong one makes it worse, so it only ever costs points
     tide_pts = 0
-    if tide is not None:
+    if tide is not None and p.best_tide:
         to_high, to_low = abs(tide[0]), abs(tide[1])
-        if p.best_tide == "low" and to_low <= 3:
-            tide_pts = 10
-            notes.append("low tide")
-        elif p.best_tide == "mid" and min(to_high, to_low) >= 1.5 and hs < 1.0:
-            tide_pts = 10
-            notes.append("mid tide")
-        elif p.best_tide == "mid_high" and to_high <= 3 and hs < 1.2:
-            tide_pts = 5
-            notes.append("wave pool fun")
+        if p.best_tide == "low":
+            tide_pts = 0 if to_low <= 3 else -10
+            if not tide_pts:
+                notes.append("low tide")
+        elif p.best_tide == "mid":
+            tide_pts = 0 if min(to_high, to_low) >= 1.5 and hs < 1.0 else -10
+            if not tide_pts:
+                notes.append("mid tide")
+        elif p.best_tide == "mid_high":
+            tide_pts = 0 if to_high <= 3 and hs < 1.2 else -5
+            if not tide_pts:
+                notes.append("wave pool fun")
 
     # Wind: the walls keep the chop out, so direction counts for about half what it does at the beach,
     # but you're still on the deck in the same breeze

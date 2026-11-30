@@ -2,6 +2,10 @@
 
 What changed and why, newest first. Dates are Sydney time.
 
+## 2026-11-30
+
+- **A pool's tide only costs points now.** McIver's, Wylie's and Giles earned 10 points at their best tide (Mahon 5), which a beach has nothing to match, so on 3 Dec McIver's at low tide beat Clovelly 90 to 88 on the tide alone. The right tide doesn't make a pool swim better; the wrong one makes it worse. So the right tide now adds nothing and the wrong one costs 10 (Mahon 5). The Tide bar reads 10 until it costs, like water quality. A pool now tops out at 9/10. Rule R-P12.
+
 ## 2026-11-23
 
 - **Gordons Bay goes on the waves in the bay, not the swell outside.** It was ruled out ("waves in the bay") whenever the open sea was over 1.2m from NE to SE, whatever the period. On 23 Nov that took it out all day for 1.2–1.3m of ENE wind swell at 7 seconds, while the cam showed the middle of the bay calm, with only surge on the rocks at the edges. It now uses the bot's own estimate of the waves inside the bay, which allows for each swell's direction and period, against Gordons' 0.6m limit. On 23 Nov that's 0.6m at dawn and under it from mid-morning. Rule R-S5.

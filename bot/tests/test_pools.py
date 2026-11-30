@@ -138,3 +138,23 @@ def test_pools_are_rated_on_calm_and_tide():
 
     assert {"Calm in the pool", "Tide"} <= rows.keys()
     assert rows["Tide"] >= 8
+
+
+def test_the_right_tide_never_lifts_a_pool_the_wrong_one_costs():
+    # 3 Dec: McIver's at low tide beat Clovelly 90 to 88 on the tide alone. The right tide doesn't make a pool swim
+    # better than the beach's; the wrong one makes it worse
+    from beach_bot.beaches import POOLS
+    from beach_bot.forecast import Context
+    from beach_bot.scoring import pool_parts
+
+    mcivers = next(p for p in POOLS if p.name == "McIver's Ladies Baths")
+    t = f"{WED.isoformat()}T09:00"
+
+    def tide_points(high_at):
+        hours, _ = make_forecast(WED, with_tide(high_at))
+        parts, notes, _ = pool_parts(mcivers, t, hours[t], Context(hours), {}, WED)
+        return parts["Tide"], notes
+
+    assert tide_points(high_at=15) == (0, ["low tide"])  # low at 9am: nothing added
+    pts, notes = tide_points(high_at=9)  # high at 9am
+    assert pts == -10 and "low tide" not in notes

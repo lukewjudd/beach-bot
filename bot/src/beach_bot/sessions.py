@@ -298,7 +298,7 @@ def out_of_10(score):
 
 # Each bar is one part of the score, out of 10: 10 is the most that part can add, and every step down is 5 points
 # the score didn't get. So a spot with every bar at 10 scores about 95-100, and two bars at 8 cost it 20 points.
-# Water quality can only take points away, so it's 10 until it does.
+# Water quality, and a pool's Tide, can only take points away, so they're 10 until they do.
 # Surf is scored differently: from 5, with the wave size setting a ceiling that scales the quality, wind and
 # weather points (tiny waves keep a third of them). So a surf bar is what the part actually adds after that
 # scaling, as a share of the most it could add: on a tiny, choppy day they're all low, like the score.
@@ -343,11 +343,8 @@ def report(sess, hours, ctx, beachwatch, today, spot=None):
     else:
         parts = [swim_parts(spot, t, hours[t], ctx, beachwatch, today)[0] for t in keys]
     tops = dict(BAR_TOPS[type(spot)])
-    if isinstance(spot, Pool):  # only pools with a best tide get a tide bar, out of what that tide's worth
-        if spot.best_tide is None:
-            del tops["Tide"]
-        elif spot.best_tide == "mid_high":
-            tops["Tide"] = 5
+    if isinstance(spot, Pool) and spot.best_tide is None:  # only pools with a best tide get a tide bar
+        del tops["Tide"]
     out = {}
     for k, top in tops.items():
         vals = [p[k] for p in parts]
