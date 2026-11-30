@@ -4,6 +4,7 @@ What changed and why, newest first. Dates are Sydney time.
 
 ## 2026-12-01
 
+- **A region only shows the waters it has.** The Activity menu showed every water's tick in both regions (Pittwater in the eastern suburbs, Botany Bay in the north): the ticks were meant to hide, but their layout style overrode it. Now the east shows Harbour and Botany Bay, the north Harbour, Pittwater and Lagoon.
 - **24 more swim spots, grouped by water.** Each beach is now on the ocean or on one of four sheltered waters, each with its own tick under Activity, shown only in the region that has it: Harbour (Sydney and Middle Harbour), Pittwater, Botany Bay and Lagoon. Sheltered spots never lead a session or go in the calendar. New:
   - Eastern suburbs: Mackenzies Bay (ocean); Rose Bay, Milk Beach, Lady Bay and Gibsons Beach (harbour); Congwong, Frenchmans and Yarra Bays (Botany Bay).
   - Northern beaches: Turimetta and Fishermans Beach (ocean); Reef Beach, Store Beach, Collins Flat and Davidson Reserve (harbour); Bilarong Reserve and Narrabeen Lagoon (lagoon); Clareville, Taylors Point Baths, Elvina Bay, North and South Scotland Island, The Basin, Great Mackerel Beach and Barrenjoey Beach (Pittwater). Paradise Beach Baths moves from Harbour to Pittwater.
