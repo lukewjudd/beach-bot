@@ -29,19 +29,10 @@ const BANDS: [number, [number, number, number], string][] = [
 const WATER_ALPHA = 150; // of 255: enough to read the depth, and still see the reef in the photo
 const metres = (m: number) => `${(Math.round(m * 10) / 10).toFixed(1)}m`;
 
-// The aerial photo for the grid's box, four pixels a metre (the main map's sharpness at its closest zoom), straight
-// from Spatial Services (no key)
-const PHOTO_PX_PER_M = 4;
-const photo = (box: Grid["box"], w: number, h: number) =>
-  "https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Imagery/MapServer/export?" +
-  new URLSearchParams({
-    bbox: box.join(","),
-    bboxSR: "7856",
-    imageSR: "7856",
-    size: `${w * PHOTO_PX_PER_M},${h * PHOTO_PX_PER_M}`,
-    format: "jpg",
-    f: "image",
-  });
+// The aerial photo for the grid's box, four pixels a metre (the main map's sharpness at its closest zoom). Exported
+// once from Spatial Services' NSW_Imagery MapServer (export, bbox = the grid's box, bboxSR/imageSR 7856, size w*4 x h*4)
+// and shipped with the site: their server can take a minute to answer, and the map was blank until it did.
+import photoUrl from "./clovelly-photo.webp";
 
 const decode = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 
@@ -167,7 +158,7 @@ export async function openClovelly(dlg: HTMLDialogElement, data: SwellHours | nu
     <div class="about-head"><h2>Under the water at Clovelly</h2>
       <div class="depth-mode" role="group" aria-label="View"><button type="button" data-v="map" aria-pressed="true">Map</button><button type="button" data-v="3d" aria-pressed="false">3D</button></div>
       <button type="button" class="link" data-close>Done</button></div>
-    <div class="depth-wrap"><img class="depth-photo" alt="" crossorigin="anonymous" src="${photo(g.box, g.w, g.h)}"><canvas width="${g.w}" height="${g.h}" aria-label="Depth map of Clovelly inlet"></canvas>
+    <div class="depth-wrap"><img class="depth-photo" alt="" crossorigin="anonymous" src="${photoUrl}"><canvas width="${g.w}" height="${g.h}" aria-label="Depth map of Clovelly inlet"></canvas>
       <span class="depth-north" aria-hidden="true">N ↑</span><span class="depth-scale" aria-hidden="true" style="width:${(50 / (g.w * g.cell)) * 100}%">50m</span></div>
     <div class="depth-3d" hidden></div>
     <p class="fine depth-3d-hint" hidden>Drag to turn, pinch or scroll to zoom, two fingers or right-drag to move. Heights under the water are stretched 2.5×.</p>
@@ -205,7 +196,7 @@ export async function openClovelly(dlg: HTMLDialogElement, data: SwellHours | nu
       if (legend) legend.hidden = three;
       if (three && !view3d) {
         const { seabed3d } = await import("./clovelly3d");
-        view3d = seabed3d(box3d, g, photo(g.box, g.w, g.h)); // the same photo the map's already loaded
+        view3d = seabed3d(box3d, g, photoUrl); // the same photo the map's already loaded
         view3d.setTide(tide);
       }
     }),

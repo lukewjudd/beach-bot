@@ -4,6 +4,7 @@ What changed and why, newest first. Dates are Sydney time.
 
 ## 2026-12-01
 
+- **Clovelly's underwater map shows its aerial photo again.** The photo came live from NSW Spatial Services' imagery server, which was taking over a minute to answer, so the map sat on a blank background. The photo for the map's box now ships with the site (a 280 KB WebP), and the map and 3D view both use it.
 - **A region only shows the waters it has.** The Activity menu showed every water's tick in both regions (Pittwater in the eastern suburbs, Botany Bay in the north): the ticks were meant to hide, but their layout style overrode it. Now the east shows Harbour and Botany Bay, the north Harbour, Pittwater and Lagoon.
 - **24 more swim spots, grouped by water.** Each beach is now on the ocean or on one of four sheltered waters, each with its own tick under Activity, shown only in the region that has it: Harbour (Sydney and Middle Harbour), Pittwater, Botany Bay and Lagoon. Sheltered spots never lead a session or go in the calendar. New:
   - Eastern suburbs: Mackenzies Bay (ocean); Rose Bay, Milk Beach, Lady Bay and Gibsons Beach (harbour); Congwong, Frenchmans and Yarra Bays (Botany Bay).
