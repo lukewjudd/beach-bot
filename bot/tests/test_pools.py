@@ -56,6 +56,14 @@ def test_wylies_is_out_while_the_council_repairs_its_wall():
     assert sessions["am"].ruled_out["Wylie's Baths"] == "closed for wall repairs"
 
 
+def test_wylies_reopens_on_8_december():
+    last_closed, reopens = date(2026, 12, 7), date(2026, 12, 8)
+    closed, _ = score(*make_forecast(last_closed, with_tide(high_at_hour=12)), last_closed)
+    assert closed["am"].ruled_out["Wylie's Baths"] == "closed for wall repairs"
+    open_, _ = score(*make_forecast(reopens, with_tide(high_at_hour=12)), reopens)
+    assert "Wylie's Baths" not in open_["am"].ruled_out
+
+
 def test_a_cleaning_day_is_a_warning_when_the_window_isnt_known():
     monday, _ = score(*make_forecast(MON, with_tide(high_at_hour=12)), MON)
     tuesday, _ = score(*make_forecast(date(2026, 11, 3), with_tide(high_at_hour=12)), date(2026, 11, 3))

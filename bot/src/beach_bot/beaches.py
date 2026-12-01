@@ -542,9 +542,9 @@ POOLS = [
         0.6,
         best_tide="low",
         opens=7,  # R-P1, R-P8
-        # Randwick Council: closed from 3 Nov 2026 for about 5 weeks, weather permitting, to stop the northern
-        # wall leaking at low tide (the kiosk stays open)
-        closed_for=("2026-11-03", "2026-12-08", "closed for wall repairs"),
+        # Randwick Council: closed from 3 Nov 2026 to stop the northern wall leaking at low tide (the kiosk stays
+        # open); expected to reopen on Tue 8 Dec. The end date is the last closed day.
+        closed_for=("2026-11-03", "2026-12-07", "closed for wall repairs"),
     ),
     Pool("Ross Jones Pool", _BEACH["Coogee"], 0.9, cleaning_day=0),  # R-P7: Mondays
     Pool("Mahon Pool", _BEACH["Maroubra"], 1.0, best_tide="mid_high"),  # R-P3
