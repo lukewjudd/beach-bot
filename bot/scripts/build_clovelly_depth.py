@@ -9,6 +9,9 @@ Writes web/src/clovelly-depth.json: a grid of 1 m cells over the inlet, each wit
 or the rock where it's above water) and whether the survey called it reef or sand. Depth at any tide is then the
 sea level (on AHD) less the cell's height, which the site works out as you drag the tide.
 
+Also writes web/src/clovelly-buildings.json for the 3D view: the roof height of each 1 m cell the survey called a
+building (class 6), so the houses, surf club and pool building stand up out of the ground. It's loaded only with 3D.
+
 Classes kept (Report of Survey, table 3.10): 2 ground (rock above the water), 15 shoals, 16 seabed sand, 17
 seabed reef. Each cell takes the median height of its points. Single empty cells between readings (the laser
 missed under white water) are filled from their neighbours; bigger gaps stay empty.
@@ -28,10 +31,13 @@ from pyproj import Transformer
 HERE = Path(__file__).parent
 TILES = HERE / "clovelly_lidar"
 OUT = HERE.parent.parent / "web" / "src" / "clovelly-depth.json"
+OUT_BUILDINGS = OUT.with_name("clovelly-buildings.json")
 # The inlet from the beach to just past its mouth (MGA zone 56, metres): picked off a 1 m render of the area
 BOX = (339707, 6245847, 340087, 6246107)  # west, south, east, north
 CELL = 1.0
 KEEP = (2, 15, 16, 17)
+BUILDING = 6
+ROOF_STEP = 0.25  # m: roofs are stored in quarter metres, one byte a cell (0 = not a building)
 NONE = -32768  # no reading
 
 
@@ -39,11 +45,14 @@ def main():
     w0, s0, e0, n0 = BOX
     W, H = int((e0 - w0) / CELL), int((n0 - s0) / CELL)
     xs, ys, zs, cs = [], [], [], []
+    bx, by, bz = [], [], []
     for f in sorted(glob.glob(str(TILES / "*.laz"))):
         las = laspy.read(f)
         x, y, z, c = (np.asarray(v) for v in (las.x, las.y, las.z, las.classification))
         m = (x >= w0) & (x < e0) & (y > s0) & (y <= n0) & np.isin(c, KEEP)
         xs.append(x[m]), ys.append(y[m]), zs.append(z[m]), cs.append(c[m])
+        m = (x >= w0) & (x < e0) & (y > s0) & (y <= n0) & (c == BUILDING)
+        bx.append(x[m]), by.append(y[m]), bz.append(z[m])
     if not xs:
         raise SystemExit(f"no .laz tiles in {TILES}: order them from ELVIS (see the docstring)")
     x, y, z, c = (np.concatenate(v) for v in (xs, ys, zs, cs))
@@ -96,6 +105,47 @@ def main():
     lo, hi = np.nanmin(height), np.nanmax(height)
     print(f"{W}x{H} cells, {have} with a reading ({filled.sum()} filled), heights {lo:.1f} to {hi:.1f} m AHD")
     print(f"wrote {OUT} ({OUT.stat().st_size // 1024} KB)")
+    buildings(np.concatenate(bx), np.concatenate(by), np.concatenate(bz), W, H)
+
+
+def buildings(x, y, z, W, H):
+    """Roof heights: the median of each cell's building points, with lone gaps in a roof filled and lone specks
+    (a cell with fewer than two building neighbours: a wire, a stray return) dropped."""
+    w0, _, _, n0 = BOX
+    col = np.clip(((x - w0) / CELL).astype(int), 0, W - 1)
+    row = np.clip(((n0 - y) / CELL).astype(int), 0, H - 1)
+    idx = row * W + col
+    order = np.lexsort((z, idx))
+    idx, z = idx[order], z[order]
+    cells, start, count = np.unique(idx, return_index=True, return_counts=True)
+    roof = np.full(W * H, np.nan)
+    roof[cells] = z[start + count // 2]
+    roof = roof.reshape(H, W)
+    for fill in (True, False):
+        pad = np.pad(roof, 1, constant_values=np.nan)
+        neigh = np.stack(
+            [pad[1 + dy : 1 + dy + H, 1 + dx : 1 + dx + W] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx]
+        )
+        near = np.sum(~np.isnan(neigh), axis=0)
+        if fill:
+            gap = np.isnan(roof) & (near >= 5)
+            roof[gap] = np.nanmedian(neigh[:, gap], axis=0)
+        else:
+            roof[~np.isnan(roof) & (near < 2)] = np.nan
+    q = np.where(np.isnan(roof), 0, np.clip(np.round(roof / ROOF_STEP), 1, 255)).astype(np.uint8)
+    data = {
+        "source": "NSW Marine LiDAR Topo-Bathy 2018 (DCCEEW), CC BY 4.0: class 6, buildings",
+        "box": list(BOX),
+        "cell": CELL,
+        "w": W,
+        "h": H,
+        "step": ROOF_STEP,
+        # Roof height above AHD in steps, row by row from the north-west corner; 0 = not a building
+        "roof": base64.b64encode(q.tobytes()).decode(),
+    }
+    OUT_BUILDINGS.write_text(json.dumps(data, separators=(",", ":")) + "\n")
+    print(f"{int((q > 0).sum())} building cells, roofs up to {np.nanmax(roof):.1f} m AHD")
+    print(f"wrote {OUT_BUILDINGS} ({OUT_BUILDINGS.stat().st_size // 1024} KB)")
 
 
 if __name__ == "__main__":

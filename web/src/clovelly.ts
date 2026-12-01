@@ -161,7 +161,7 @@ export async function openClovelly(dlg: HTMLDialogElement, data: SwellHours | nu
     <div class="depth-wrap"><img class="depth-photo" alt="" crossorigin="anonymous" src="${photoUrl}"><canvas width="${g.w}" height="${g.h}" aria-label="Depth map of Clovelly inlet"></canvas>
       <span class="depth-north" aria-hidden="true">N ↑</span><span class="depth-scale" aria-hidden="true" style="width:${(50 / (g.w * g.cell)) * 100}%">50m</span></div>
     <div class="depth-3d" hidden></div>
-    <p class="fine depth-3d-hint" hidden>Drag to turn, pinch or scroll to zoom, two fingers or right-drag to move. Heights under the water are stretched 2.5×.</p>
+    <p class="fine depth-3d-hint" hidden>Drag to turn, pinch or scroll to zoom, two fingers or right-drag to move. Heights under the water are stretched 2.5×; the land and buildings are true to scale.</p>
     <p class="depth-readout" aria-live="polite"></p>
     ${
       hasTide
@@ -195,8 +195,9 @@ export async function openClovelly(dlg: HTMLDialogElement, data: SwellHours | nu
       dlg.querySelector<HTMLElement>(".depth-3d-hint")!.hidden = !three;
       if (legend) legend.hidden = three;
       if (three && !view3d) {
-        const { seabed3d } = await import("./clovelly3d");
-        view3d = seabed3d(box3d, g, photoUrl); // the same photo the map's already loaded
+        const [{ seabed3d }, bj] = await Promise.all([import("./clovelly3d"), import("./clovelly-buildings.json")]);
+        const roofs = { step: bj.default.step, roof: decode(bj.default.roof) };
+        view3d = seabed3d(box3d, g, roofs, photoUrl); // the same photo the map's already loaded
         view3d.setTide(tide);
       }
     }),
