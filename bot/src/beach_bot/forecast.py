@@ -15,6 +15,7 @@ from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from statistics import mean, quantiles
+from urllib.parse import urlsplit
 
 import requests
 
@@ -37,14 +38,19 @@ from .config import (
 )
 
 LIVE_TIMEOUT = (10, 30)  # s to connect, s to wait for an answer: Open-Meteo usually answers in under a second
-RETRY_AFTER = (5, 20, 45)  # s before each further try: a hang can outlast a few seconds (2 Dec 2026: 40s)
+RETRY_AFTER = (3, 10)  # s before the second and third tries
+_DOWN = {}  # host -> the error that ran out its tries this run
 
 
-def fetch_json(url, params, timeout=LIVE_TIMEOUT, tries=4):
-    """Now and then a request hangs (Open-Meteo, mostly at :15 past, when the bot runs). A fresh try nearly always
-    gets through, so wait briefly and try again, rather than wait minutes and fail the whole run. Only a hang, a
-    dropped connection or a server error is tried again: never "too many requests" (Beachwatch allows 24 a
-    minute) or a bad request."""
+def fetch_json(url, params, timeout=LIVE_TIMEOUT, tries=3):
+    """Now and then Open-Meteo hangs, and it tends to keep hanging for the same container (2 Dec 2026: eight tries
+    over four minutes, then a fresh Cloud Run attempt got straight through). So: a couple of quick tries, and once
+    a host has run out of them it's down for the rest of the run, so the run fails fast and Cloud Run starts a new
+    container. Only a hang, a dropped connection or a server error is tried again: never "too many requests"
+    (Beachwatch allows 24 a minute) or a bad request."""
+    host = urlsplit(url).hostname
+    if host in _DOWN:
+        raise _DOWN[host]
     for attempt in range(tries):
         try:
             r = requests.get(url, params=params, timeout=timeout)
@@ -54,6 +60,7 @@ def fetch_json(url, params, timeout=LIVE_TIMEOUT, tries=4):
             err = requests.HTTPError(f"{r.status_code} from {url}")
         except (requests.Timeout, requests.ConnectionError) as e:
             if attempt == tries - 1:
+                _DOWN[host] = e
                 raise
             err = e
         print(f"retrying {url} ({err})", file=sys.stderr)

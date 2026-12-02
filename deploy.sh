@@ -65,7 +65,7 @@ echo "→ Building and deploying the job"
 g run jobs deploy beach-bot --source bot --region "$REGION" \
   --service-account "$SA" \
   --set-env-vars "BEACH_CALENDAR_ID=$CALENDAR_ID,BEACH_CALENDAR_ID_NORTH=$CALENDAR_ID_NORTH,BEACH_BUCKET=$BUCKET" \
-  --max-retries 1 --task-timeout 600
+  --max-retries 2 --task-timeout 600  # Open-Meteo sometimes hangs for one container: a fresh one gets through
 
 echo "→ Image cleanup"
 # Every deploy leaves a ~75 MB image in Artifact Registry, billed past the first 0.5 GB: keep the three newest

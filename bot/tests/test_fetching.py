@@ -39,6 +39,7 @@ def server(monkeypatch):
         return calls
 
     monkeypatch.setattr(forecast.time, "sleep", lambda s: None)
+    monkeypatch.setattr(forecast, "_DOWN", {})
     return serve
 
 
@@ -48,11 +49,19 @@ def test_a_hung_request_is_tried_again_with_a_short_timeout(server):
     assert calls == [forecast.LIVE_TIMEOUT, forecast.LIVE_TIMEOUT]
 
 
-def test_a_server_error_is_tried_again_but_gives_up_after_four(server):
-    calls = server(Answer(502), Answer(503), Answer(503), Answer(500))
+def test_a_server_error_is_tried_again_but_gives_up_after_three(server):
+    calls = server(Answer(502), Answer(503), Answer(500))
     with pytest.raises(requests.HTTPError):
         forecast.fetch_json("https://api.open-meteo.com/v1/forecast", {})
-    assert len(calls) == 4
+    assert len(calls) == 3
+
+
+def test_a_host_that_hangs_every_try_is_down_for_the_rest_of_the_run(server):
+    calls = server(*[requests.ReadTimeout("hung")] * 3)
+    for url in ("https://api.open-meteo.com/v1/forecast", "https://api.open-meteo.com/v1/forecast?again"):
+        with pytest.raises(requests.ReadTimeout):  # the second fails at once: the run ends and Cloud Run retries
+            forecast.fetch_json(url, {})
+    assert len(calls) == 3
 
 
 def test_too_many_requests_is_not_tried_again(server):

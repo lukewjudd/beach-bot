@@ -10,7 +10,7 @@ What changed and why, newest first. Dates are Sydney time.
   - A run with nothing to post to the calendar no longer crashes.
   - Beachwatch, the BOM gauges, the lifeguard feed and the buoys are fetched once a run, not once per region.
   - The whole run uses one clock.
-  - Open-Meteo's retries are spread over about a minute: a hang on 2 Dec outlasted three tries in 40 seconds.
+  - When Open-Meteo hangs, the run now gives up after three quick tries and lets Cloud Run start a fresh container, which now gets two goes instead of one. A hang tends to stick to one container: on 2 Dec eight tries over four minutes failed, and the fresh container connected straight away. A host that has run out of tries is skipped for the rest of the run, so the second region doesn't wait for it again.
   - New tests run the whole hourly cycle against a stand-in bucket and calendar.
 - **The bot and site agree on the scores file's shape.**
   - The file now carries a version number. A site that's older than the file reloads to get the new code instead of misreading it.
