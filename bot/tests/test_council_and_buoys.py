@@ -6,8 +6,9 @@ from conftest import make_forecast, score
 
 from beach_bot.beaches import NORTHERN
 from beach_bot.config import TZ
-from beach_bot.export import buoy_log, export_scores
+from beach_bot.export import export_scores
 from beach_bot.forecast import parse_buoys, parse_council
+from beach_bot.history import buoy_log
 from beach_bot.reports import Reports
 
 THU = date(2026, 11, 12)

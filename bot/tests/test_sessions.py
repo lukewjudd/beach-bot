@@ -146,7 +146,7 @@ def test_started_sessions_keep_their_last_call_until_the_week_is_out():
     from datetime import datetime
 
     from beach_bot.config import TZ
-    from beach_bot.export import keep_this_week
+    from beach_bot.history import keep_this_week
 
     now = datetime(2026, 11, 4, 18, 0, tzinfo=TZ)  # Wednesday evening
     fresh = {
@@ -192,7 +192,7 @@ def test_a_morning_frozen_before_beachwatch_is_called_again_once_with_it():
     from datetime import datetime
 
     from beach_bot.config import TZ
-    from beach_bot.export import keep_this_week
+    from beach_bot.history import keep_this_week
 
     def run(now, old_am, new_am, day="2026-11-15"):
         base = {"key": f"beach{day.replace('-', '')}am", "date": day, "start": f"{day}T05:48:00+11:00"}

@@ -10,10 +10,12 @@ from datetime import datetime, timedelta
 from .beaches import REGIONS
 from .calendar import event_body, sync
 from .config import DAYS_AHEAD, TZ
-from .export import export_scores, keep_this_week, load_previous, upload_scores
+from .export import export_scores
 from .forecast import load_data
+from .history import keep_this_week
 from .series import Context
 from .sessions import build_sessions, score_session
+from .storage import load_previous, upload_scores
 
 
 def main():

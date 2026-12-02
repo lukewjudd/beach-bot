@@ -1,19 +1,15 @@
-"""scores-<region>.json for the map site, and uploading it to the public bucket. Its shape is web/src/types.ts;
-the rule for changing it is at SCHEMA in config.py."""
+"""The shape of scores-<region>.json for the map site (web/src/types.ts; the rule for changing it is at SCHEMA in
+config.py). What carries from run to run is in history.py, and the bucket in storage.py."""
 
-import gzip
-import json
 from datetime import timedelta
 
 from . import swell
 from .beaches import EASTERN, Pool, SpearSpot, SurfSpot
 from .config import (
-    BUOY_LOG_DAYS,
     DAYS_AHEAD,
     EVENT_THRESHOLD,
     FAVOURITE_TOLERANCE,
     FIRE_THRESHOLD,
-    LIFEGUARD_LOG_DAYS,
     SCHEMA,
     SLOT_NAMES,
     SURF_THRESHOLD,
@@ -398,98 +394,3 @@ def buoy_rows(hours, reports):
             "model_deg": round(deg) if deg is not None else None,
         }
     return list(rows.values())
-
-
-def buoy_log(data, previous, now):
-    """The last BUOY_LOG_DAYS of buoy_rows, carried in scores.json like the lifeguard log. A slot keeps its first
-    reading."""
-    since = (now.date() - timedelta(days=BUOY_LOG_DAYS)).isoformat()
-
-    def slot(r):
-        return f"{r['time'][:11]}{int(r['time'][11:13]) // 3 * 3:02d}", r["buoy"]
-
-    rows = {slot(r): r for r in (previous or {}).get("buoy_log", []) if r["time"][:10] >= since}
-    for r in data.get("buoy_log", []):
-        rows.setdefault(slot(r), r)
-    return sorted(rows.values(), key=lambda r: (r["time"], r["buoy"]))
-
-
-def keep_this_week(data, previous, now):
-    """Sessions that have started keep the last call made before they started, until the week (Mon-Sun) is out,
-    so the site can show how each one was called. The bot keeps no history of its own: `previous` is the last
-    scores.json, which already holds those frozen calls."""
-    data["lifeguard_log"] = lifeguard_log(data, previous, now)
-    data["buoy_log"] = buoy_log(data, previous, now)
-    if not data.get("buoys") and previous:
-        data["buoys"] = previous.get(
-            "buoys", []
-        )  # the feed failed this run: the last reading (the site hides it at 3h)
-    if not previous:
-        return data
-    monday = (now.date() - timedelta(days=now.weekday())).isoformat()
-    fresh = {s["key"]: s for s in data["sessions"]}
-    for old in previous.get("sessions", []):
-        if old["date"] < monday or old["start"] > now.isoformat():
-            continue  # last week's, or hasn't started yet (the fresh call wins)
-        new = fresh.get(old["key"])
-        if new and old["date"] == now.date().isoformat() and not old.get("beachwatch") and new.get("beachwatch"):
-            # Frozen before Beachwatch's forecast was out (the morning, every day): called again, once, with it (R-R1a)
-            fresh[old["key"]] = {**new, "started": True, "frozen": True}
-            continue
-        # Started: freeze the call as it stood, whether this run recalculated it or the forecast has moved on
-        fresh[old["key"]] = {**old, "started": True, "frozen": True}
-    data["sessions"] = sorted(fresh.values(), key=lambda s: s["start"])
-    return data
-
-
-def lifeguard_log(data, previous, now):
-    """Wave height and water temperature the lifeguards reported next to the models', one row per beach per
-    morning, kept for LIFEGUARD_LOG_DAYS: the observations to tune each beach's exposure (and the sea
-    temperature) against. Carried in scores.json like the
-    week's frozen calls, since the bot keeps no history of its own."""
-    since = (now.date() - timedelta(days=LIFEGUARD_LOG_DAYS)).isoformat()
-    rows = {(r["date"], r["id"]): r for r in (previous or {}).get("lifeguard_log", []) if r["date"] >= since}
-    for sid, rep in data.get("lifeguards", {}).items():
-        if rep.get("waves_m") is None and rep.get("modelled_m") is None:
-            continue
-        day = rep["time"][:10]
-        rows[day, sid] = {
-            "date": day,
-            "id": sid,
-            "time": rep["time"][11:16],
-            "reported": rep.get("waves"),
-            "reported_m": rep.get("waves_m"),
-            "modelled_m": rep.get("modelled_m"),
-            "water_c": rep.get("water_c"),
-            "modelled_water_c": rep.get("modelled_water_c"),
-        }
-    return sorted(rows.values(), key=lambda r: (r["date"], r["id"]))
-
-
-def load_previous(bucket, name):
-    """The region's scores from the last run, or None on the very first run (no file yet). The file is the bot's
-    only memory (the week's frozen calls, the lifeguard and buoy logs), so any other failure raises: the run
-    stops, Cloud Run tries again, and the site keeps the last good file, rather than a fresh start being
-    uploaded over the top."""
-    from google.api_core.exceptions import NotFound
-    from google.cloud import storage
-
-    try:
-        raw = storage.Client().bucket(bucket).blob(name).download_as_bytes()
-    except NotFound:
-        print(f"no previous {name}: past sessions start fresh")
-        return None
-    # Stored gzipped (see upload_scores); the client normally unzips it, but not if it's served as stored
-    return json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
-
-
-def upload_scores(data, bucket, name):
-    from google.cloud import storage
-
-    blob = storage.Client().bucket(bucket).blob(name)
-    blob.cache_control = "public, max-age=300"
-    # Gzipped: about 14 times smaller (850 KB to 60 KB), and what's sent to every visitor is most of the bucket's
-    # cost. Storage unzips it for anything that doesn't accept gzip
-    blob.content_encoding = "gzip"
-    blob.upload_from_string(gzip.compress(json.dumps(data).encode()), content_type="application/json")
-    print(f"uploaded gs://{bucket}/{name}")

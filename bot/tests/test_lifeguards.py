@@ -8,8 +8,8 @@ from conftest import make_forecast, score
 
 from beach_bot import forecast
 from beach_bot.config import TZ
-from beach_bot.export import lifeguard_log
 from beach_bot.forecast import parse_lifeguards
+from beach_bot.history import lifeguard_log
 from beach_bot.reports import Reports
 
 MON, TUE = date(2026, 11, 9), date(2026, 11, 10)
