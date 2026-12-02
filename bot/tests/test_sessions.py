@@ -7,7 +7,7 @@ from beach_bot.beaches import BEACHES
 from beach_bot.calendar import event_body, fingerprint
 from beach_bot.config import TZ
 from beach_bot.export import export_scores
-from beach_bot.forecast import Context
+from beach_bot.forecast import Context, Reports
 from beach_bot.sessions import build_sessions, out_of_10, report, score_session
 
 WED = date(2026, 11, 4)
@@ -20,7 +20,7 @@ def test_calm_warm_morning_is_worth_it_at_clovelly():
     am = sessions["am"]
     assert am.is_good
     assert am.best_swim[1].name == "Clovelly"
-    title, _ = event_body(am, hours, ctx, {}, WED)
+    title, _ = event_body(am, hours, ctx, Reports(), WED)
     assert f"{out_of_10(am.best_swim[0])}/10 Clovelly" in title
 
 
@@ -118,8 +118,8 @@ def test_conditions_are_per_spot_where_they_should_be():
     sessions, ctx = score(hours, sun, WED)
     am = sessions["am"]
     beach = {b.name: b for _, b, _ in am.swim}
-    clovelly = report(am, hours, ctx, {}, WED, beach["Clovelly"])
-    maroubra = report(am, hours, ctx, {}, WED, beach["Maroubra"])
+    clovelly = report(am, hours, ctx, Reports(), WED, beach["Clovelly"])
+    maroubra = report(am, hours, ctx, Reports(), WED, beach["Maroubra"])
 
     assert clovelly["Calm water"] > maroubra["Calm water"]
     assert clovelly["Wind"] > maroubra["Wind"]  # cross-shore at Clovelly, onshore at Maroubra
@@ -137,8 +137,8 @@ def test_beachwatch_wins_over_the_rain_rules_for_water_quality():
     am = sessions["am"]
     coogee = next(b for b in BEACHES if b.name == "Coogee")  # ruled out for swimming by the rain, still reported
 
-    assert report(am, hours, ctx, {}, WED, coogee)["Water quality"] < 10  # no Beachwatch forecast
-    assert report(am, hours, ctx, {"Coogee Beach": "Unlikely"}, WED, coogee)["Water quality"] == 10
+    assert report(am, hours, ctx, Reports(), WED, coogee)["Water quality"] < 10  # no Beachwatch forecast
+    assert report(am, hours, ctx, Reports({"Coogee Beach": "Unlikely"}), WED, coogee)["Water quality"] == 10
 
 
 def test_started_sessions_keep_their_last_call_until_the_week_is_out():
@@ -231,7 +231,7 @@ def test_harbour_beaches_never_lead_or_make_a_session_worth_it():
 def test_the_event_title_is_just_the_call():
     hours, sun = make_forecast(WED)
     sessions, ctx = score(hours, sun, WED)
-    title, _ = event_body(sessions["am"], hours, ctx, {}, WED)
+    title, _ = event_body(sessions["am"], hours, ctx, Reports(), WED)
     assert title.endswith("Clovelly · Wed morning")
     assert "km/h" not in title and "°" not in title  # wind and temperatures live in the description
 
@@ -239,7 +239,7 @@ def test_the_event_title_is_just_the_call():
 def test_events_are_only_rewritten_when_the_call_changes():
     hours, sun = make_forecast(WED)
     sessions, ctx = score(hours, sun, WED)
-    title, desc = event_body(sessions["am"], hours, ctx, {}, WED)
+    title, desc = event_body(sessions["am"], hours, ctx, Reports(), WED)
     body = {
         "summary": title,
         "description": desc,
@@ -269,7 +269,7 @@ def test_every_day_is_three_sessions_end_to_end():
         assert [t[11:13] for t in sessions["md"].hours] == ["11", "12", "13"]  # 11am to 2pm, no gap either side
         assert sessions["pm"].hours[0][11:13] == "14"
         assert sessions["md"].key.endswith("md")  # base32hex, so it can be a Google event id
-        title, _ = event_body(sessions["md"], hours, ctx, {}, day)
+        title, _ = event_body(sessions["md"], hours, ctx, Reports(), day)
         assert title.endswith(f"· {day:%a} midday")
 
 
@@ -286,10 +286,10 @@ def test_weekday_middays_are_on_the_site_but_not_the_calendar():
     now = datetime(2026, 11, 4, 3, tzinfo=TZ)
     sessions = build_sessions(hours, sun, now, days=[WED])
     for s in sessions:
-        score_session(s, hours, ctx, {}, WED)
+        score_session(s, hours, ctx, Reports(), WED)
     md = next(s for s in sessions if s.slot == "md")
     assert md.is_good
-    data = export_scores(sessions, hours, ctx, {}, now, posted=set())  # the calendar posted nothing
+    data = export_scores(sessions, hours, ctx, Reports(), now, posted=set())  # the calendar posted nothing
     assert next(x for x in data["sessions"] if x["key"] == md.key)["posted"]  # still worth it on the site
 
 
@@ -303,7 +303,7 @@ def test_weather_rates_a_cool_start_to_a_hot_day_like_the_score_does():
 
     hours, sun = make_forecast(WED, hot_day)
     sessions, ctx = score(hours, sun, WED)
-    assert report(sessions["am"], hours, ctx, {}, WED)["Weather"] >= 8  # was 6: the hour's 22° air alone
+    assert report(sessions["am"], hours, ctx, Reports(), WED)["Weather"] >= 8  # was 6: the hour's 22° air alone
 
     def wet(t, h):
         h.update(precipitation_probability=80, precipitation=1.0, cloud_cover=100)
@@ -311,7 +311,7 @@ def test_weather_rates_a_cool_start_to_a_hot_day_like_the_score_does():
 
     hours, sun = make_forecast(WED, wet)
     sessions, ctx = score(hours, sun, WED)
-    assert report(sessions["am"], hours, ctx, {}, WED)["Weather"] <= 5  # 26° but raining (it used to read 7)
+    assert report(sessions["am"], hours, ctx, Reports(), WED)["Weather"] <= 5  # 26° but raining (it used to read 7)
 
 
 def test_a_light_breeze_is_good_whichever_way_it_blows():
@@ -323,7 +323,7 @@ def test_a_light_breeze_is_good_whichever_way_it_blows():
     hours, sun = make_forecast(WED, light_ne)
     sessions, ctx = score(hours, sun, WED)
     clovelly = next(b for _, b, _ in sessions["am"].swim if b.name == "Clovelly")
-    assert report(sessions["am"], hours, ctx, {}, WED, clovelly)["Wind"] >= 9
+    assert report(sessions["am"], hours, ctx, Reports(), WED, clovelly)["Wind"] >= 9
 
 
 def test_the_bars_add_up_to_the_score():
@@ -337,7 +337,7 @@ def test_the_bars_add_up_to_the_score():
     hours, sun = make_forecast(WED, mixed)
     sessions, ctx = score(hours, sun, WED)
     for sc, b, _ in sessions["am"].swim:
-        bars = report(sessions["am"], hours, ctx, {}, WED, b)
+        bars = report(sessions["am"], hours, ctx, Reports(), WED, b)
         expected = 95 - 5 * sum(10 - v for v in bars.values())
         assert abs(sc - expected) <= 12, (b.name, sc, bars)
 
@@ -353,7 +353,7 @@ def test_no_part_goes_past_its_top():
     sessions, ctx = score(hours, sun, WED)
     sc, bondi, _ = next(x for x in sessions["am"].swim if x[1].name == "Bondi (north end)")
     assert sc < 100
-    assert report(sessions["am"], hours, ctx, {}, WED, bondi)["Wind"] == 10
+    assert report(sessions["am"], hours, ctx, Reports(), WED, bondi)["Wind"] == 10
 
 
 def test_storms_after_the_best_hours_show_on_the_strip_and_as_a_warning():
@@ -369,11 +369,11 @@ def test_storms_after_the_best_hours_show_on_the_strip_and_as_a_warning():
     now = datetime(2026, 11, 4, 3, tzinfo=TZ)
     sessions = build_sessions(hours, sun, now, days=[WED])
     for s in sessions:
-        score_session(s, hours, ctx, {}, WED)
+        score_session(s, hours, ctx, Reports(), WED)
     pm = next(s for s in sessions if s.slot == "pm")
     assert pm.is_good  # 2-4pm is still worth it
 
-    data = export_scores(sessions, hours, ctx, {}, now, posted=set())
+    data = export_scores(sessions, hours, ctx, Reports(), now, posted=set())
     out = next(x for x in data["sessions"] if x["key"] == pm.key)
     assert out["hours"][:3] == ["2pm", "3pm", "4pm"]
     clovelly = next(x for x in out["scores"] if x["id"] == "swim-clovelly")
@@ -390,7 +390,7 @@ def test_gordons_bay_goes_on_the_waves_in_the_bay_not_the_swell_outside():
 
     def at(**sea):
         hours, _ = make_forecast(WED, lambda _, h: {**h, **sea})
-        return score_swim_hour(gordons, t, hours[t], Context(hours), {}, WED)
+        return score_swim_hour(gordons, t, hours[t], Context(hours), Reports(), WED)
 
     # 23 Nov: 1.25m ENE wind swell at 7s, the middle of the bay calm on the cam. It used to be out on the 1.2m alone
     sea = dict(secondary_swell_wave_height=0.22, secondary_swell_wave_direction=159, secondary_swell_wave_period=11.7)
@@ -415,12 +415,16 @@ def test_pittwater_botany_bay_and_lagoon_spots_have_their_own_kind_and_never_lea
     assert {b.water for _, b, _ in am.swim} >= {"ocean", "harbour", "pittwater", "lagoon"}
     assert am.best_swim is None or am.best_swim[1].water == "ocean"  # the calm bays never lead
 
-    data = export_scores(list(sessions.values()), hours, ctx, {}, datetime(2026, 11, 4, 3, tzinfo=TZ), region=NORTHERN)
+    data = export_scores(
+        list(sessions.values()), hours, ctx, Reports(), datetime(2026, 11, 4, 3, tzinfo=TZ), region=NORTHERN
+    )
     spots = {s["name"]: s for s in data["spots"]}
     assert spots["The Basin"]["kind"] == "pittwater" and spots["The Basin"]["unpatrolled"]
     assert spots["Narrabeen Lagoon"]["kind"] == "lagoon"
     by_id = {s["id"]: s for s in data["spots"]}  # the beach shares its name with the surf break
     assert by_id["swim-turimetta"]["unpatrolled"]  # labelled, and an ocean beach: it can still lead
     assert not spots["Manly"]["unpatrolled"]
-    east = {s["name"]: s for s in export_scores([], hours, ctx, {}, datetime(2026, 11, 4, 3, tzinfo=TZ))["spots"]}
+    east = {
+        s["name"]: s for s in export_scores([], hours, ctx, Reports(), datetime(2026, 11, 4, 3, tzinfo=TZ))["spots"]
+    }
     assert east["Congwong Bay"]["kind"] == "botany"

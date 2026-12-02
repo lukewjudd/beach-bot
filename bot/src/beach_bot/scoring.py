@@ -6,7 +6,7 @@ from datetime import date
 from . import swell
 from .beaches import Beach, Pool, SurfSpot
 from .config import STORM_CAPE, STORM_CODE, STORM_RAIN_PROB
-from .forecast import Context, council_name
+from .forecast import Context, Reports, council_name
 from .geo import in_range, swell_sector, wind_kind
 
 # ---------------------------------------------------------------- swell reaching a spot
@@ -90,7 +90,7 @@ def wind_points(wind, kind):
     return row[{"offshore": 1, "cross": 2, "onshore": 3}[kind]]
 
 
-def swim_parts(b: Beach, t: str, h: dict, ctx: Context, beachwatch: dict, today: date):
+def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today: date):
     """The points for each part of a swim hour: (parts, notes, nogo). parts holds Calm water, Wind, Weather and
     Water quality (what the site's bars show) and Extras (snorkelling, bluebottles); a part that rules the hour
     out is None, and nogo says why."""
@@ -130,26 +130,26 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, beachwatch: dict, today:
         notes.append("southerly change")
 
     q_notes = []
-    q = water_quality(b, t, ctx, beachwatch, today, q_notes)
+    q = water_quality(b, t, ctx, reports, today, q_notes)
     if q is None:
         nogo = nogo or q_notes[-1]
     notes += q_notes
 
     # The lifeguards closed it this morning (R-LG1): out for the rest of today. Their word is the reason given
     # over the model's (swell, pollution), though storms still say storms.
-    lg = lifeguards_say(b, t, beachwatch, today)
+    lg = lifeguards_say(b, t, reports, today)
     if lg and lg["closed"] and not storm(h):
         nogo = "closed by lifeguards"
-    elif council_closed(b.name, "beaches", t, beachwatch, today) and not storm(h):
+    elif council_closed(b.name, "beaches", t, reports, today) and not storm(h):
         nogo = "closed by council"
 
     # Snorkelling (R-S4, R-R4): small swell, and clear water. Rain and runoff cloud it for a couple of days.
     extras = 0
     if b.snorkel:
-        murky = ctx.rain(t, 0, 48) >= 10 or beachwatch_says(b, t, beachwatch, today) == "Possible"
+        murky = ctx.rain(t, 0, 48) >= 10 or beachwatch_says(b, t, reports, today) == "Possible"
         if murky:
             notes.append("murky for snorkelling")
-            if not beachwatch_says(b, t, beachwatch, today):
+            if not beachwatch_says(b, t, reports, today):
                 extras -= 10
         elif hs < 1.0 and not (kind == "onshore" and wind >= 15):
             extras += 5
@@ -176,9 +176,9 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, beachwatch: dict, today:
     return capped(parts, SWIM_TOPS), notes, nogo
 
 
-def score_swim_hour(b: Beach, t: str, h: dict, ctx: Context, beachwatch: dict, today: date):
+def score_swim_hour(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today: date):
     """Returns (score, notes). score None = no-go."""
-    parts, notes, nogo = swim_parts(b, t, h, ctx, beachwatch, today)
+    parts, notes, nogo = swim_parts(b, t, h, ctx, reports, today)
     if nogo:
         return None, [nogo]  # just the reason it's a no-go
     return max(0, min(100, SWIM_BASE + sum(parts.values()))), notes
@@ -188,36 +188,36 @@ def score_swim_hour(b: Beach, t: str, h: dict, ctx: Context, beachwatch: dict, t
 BLUEBOTTLE_PENALTY = {"Maroubra": 20, "Coogee": 10, "Bronte": 10, "Tamarama": 10, "Clovelly": 8}
 
 
-def lifeguards_say(b: Beach, t: str, beachwatch: dict, today: date):
+def lifeguards_say(b: Beach, t: str, reports: Reports, today: date):
     """The lifeguards' report for this beach this morning (R-LG1), which only covers today. Only Randwick's
-    patrolled beaches have one; `beachwatch` is forecast.Reports, or a plain dict with no lifeguard reports."""
+    patrolled beaches have one; `reports` is forecast.Reports."""
     if not b.lifeguard or t[:10] != today.isoformat():
         return None
-    return getattr(beachwatch, "lifeguards", {}).get(b.lifeguard)
+    return reports.lifeguards.get(b.lifeguard)
 
 
-def council_says(name: str, kind: str, t: str, beachwatch: dict, today: date):
+def council_says(name: str, kind: str, t: str, reports: Reports, today: date):
     """Northern Beaches Council's status for this beach or rockpool (`kind` "beaches" or "pools") right now, which
     stands for the rest of today (R-LG3); the bot runs hourly, so a reopening is picked up within the hour."""
     if t[:10] != today.isoformat():
         return None
-    return getattr(beachwatch, "council", {}).get(kind, {}).get(council_name(name))
+    return reports.council.get(kind, {}).get(council_name(name))
 
 
-def council_closed(name: str, kind: str, t: str, beachwatch: dict, today: date):
-    cs = council_says(name, kind, t, beachwatch, today)
+def council_closed(name: str, kind: str, t: str, reports: Reports, today: date):
+    cs = council_says(name, kind, t, reports, today)
     return bool(cs and cs["status"].startswith("closed"))
 
 
-def beachwatch_says(b: Beach, t: str, beachwatch: dict, today: date):
+def beachwatch_says(b: Beach, t: str, reports: Reports, today: date):
     """Beachwatch's pollution forecast for this beach, which only covers today."""
-    bw = beachwatch.get(b.beachwatch) if t[:10] == today.isoformat() else None
+    bw = reports.beachwatch.get(b.beachwatch) if t[:10] == today.isoformat() else None
     return bw if bw in ("Unlikely", "Possible", "Likely") else None
 
 
-def water_quality(b: Beach, t: str, ctx: Context, beachwatch: dict, today: date, notes: list):
+def water_quality(b: Beach, t: str, ctx: Context, reports: Reports, today: date, notes: list):
     """Points for water quality (§4.4), or None when it's a no-go. Beachwatch first, then the rain rules."""
-    bw = beachwatch_says(b, t, beachwatch, today)
+    bw = beachwatch_says(b, t, reports, today)
     if bw == "Likely":
         notes.append("pollution likely")  # Beachwatch is credited on the site's data sources page
         return None
@@ -272,7 +272,7 @@ def weather(h: dict, t: str, ctx: Context, notes: list):
 POOL_BASE = 45
 
 
-def pool_parts(p: Pool, t: str, h: dict, ctx: Context, beachwatch: dict, today: date):
+def pool_parts(p: Pool, t: str, h: dict, ctx: Context, reports: Reports, today: date):
     """The points for each part of an hour at an ocean pool (beach-knowledge.md §2, rules R-P*): (parts, notes,
     nogo). parts holds Calm in the pool, Tide, Wind, Weather and Water quality (the site's bars) and Extras (a
     cleaning day). Pools stay flat when the beaches are rough; what matters is swell over the walls near high tide."""
@@ -302,7 +302,7 @@ def pool_parts(p: Pool, t: str, h: dict, ctx: Context, beachwatch: dict, today: 
 
     if p.closed_for and p.closed_for[0] <= t[:10] <= p.closed_for[1]:  # R-P11: works
         nogo = nogo or p.closed_for[2]
-    if council_closed(p.name, "pools", t, beachwatch, today):
+    if council_closed(p.name, "pools", t, reports, today):
         nogo = nogo or "closed by council"  # R-LG3: cleaning, swell or damage
 
     # Swell over the walls (R-P3)
@@ -359,7 +359,7 @@ def pool_parts(p: Pool, t: str, h: dict, ctx: Context, beachwatch: dict, today: 
     w -= 10 if gust >= 45 else 5 if gust >= 35 else 0
 
     q_notes = []
-    q = water_quality(p.beach, t, ctx, beachwatch, today, q_notes)  # R-R5: pools share the beach's water
+    q = water_quality(p.beach, t, ctx, reports, today, q_notes)  # R-R5: pools share the beach's water
     if q is None:
         nogo = nogo or q_notes[-1]
     notes += q_notes
@@ -368,22 +368,22 @@ def pool_parts(p: Pool, t: str, h: dict, ctx: Context, beachwatch: dict, today: 
     return capped(parts, POOL_TOPS), notes, nogo
 
 
-def score_pool_hour(p: Pool, t: str, h: dict, ctx: Context, beachwatch: dict, today: date):
+def score_pool_hour(p: Pool, t: str, h: dict, ctx: Context, reports: Reports, today: date):
     """Returns (score, notes) for an ocean pool. None = closed or unsafe."""
-    parts, notes, nogo = pool_parts(p, t, h, ctx, beachwatch, today)
+    parts, notes, nogo = pool_parts(p, t, h, ctx, reports, today)
     if nogo:
         return None, [nogo]
     return max(0, min(100, POOL_BASE + sum(parts.values()))), notes
 
 
-def surf_parts(sp: SurfSpot, t: str, h: dict, ctx: Context, beachwatch: dict, today: date):
+def surf_parts(sp: SurfSpot, t: str, h: dict, ctx: Context, reports: Reports, today: date):
     """The points for each part of a surf hour: (parts, factor, notes, nogo). parts holds Wave size, Wave quality
     (the gap between waves), Wind, Weather and Water quality. Size sets the ceiling: the quality points (period,
     wind and weather) only count for `factor` of themselves, so no waves is 1/10 however nice the wind."""
     notes = []
     nogo = "storms ⚡" if storm(h) else None
     q_notes = []
-    q_water = water_quality(sp.beach, t, ctx, beachwatch, today, q_notes)
+    q_water = water_quality(sp.beach, t, ctx, reports, today, q_notes)
     if q_water is None and sp.out_to_sea:  # out past the drains: say so, but it's not a closure out there
         q_water = 0
     elif q_water is None:
@@ -508,10 +508,10 @@ def _lerp(x, x0, x1, y0, y1):
     return y0 + (y1 - y0) * min(1, max(0, (x - x0) / (x1 - x0)))
 
 
-def score_surf_hour(sp: SurfSpot, t: str, h: dict, ctx: Context, beachwatch: dict, today: date):
+def score_surf_hour(sp: SurfSpot, t: str, h: dict, ctx: Context, reports: Reports, today: date):
     """Returns (score, notes) for surfing. Every spot always gets a score: flat or blown out is just low, and
     storms and dirty water drop it to the floor."""
-    parts, factor, notes, nogo = surf_parts(sp, t, h, ctx, beachwatch, today)
+    parts, factor, notes, nogo = surf_parts(sp, t, h, ctx, reports, today)
     if nogo:
         return 10, [nogo]
     quality = parts["Wave quality"] + parts["Wind"] + parts["Weather"]

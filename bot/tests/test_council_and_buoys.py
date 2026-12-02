@@ -36,7 +36,7 @@ def test_reading_the_council_listing():
 
 def test_a_closed_beach_or_rockpool_is_out_today_and_check_at_location_is_not():
     council = {"beaches": parse_council(BEACHES), "pools": parse_council(POOLS)}
-    reports = Reports({}, {}, council)
+    reports = Reports(council=council)
     sessions, _ = score(*make_forecast(THU), THU, reports, region=NORTHERN)
 
     for s in sessions.values():
@@ -64,7 +64,7 @@ def test_buoy_readings_and_the_site_gets_the_regions_own_first():
         list(sessions.values()),
         hours,
         ctx,
-        Reports({}, {}, None, readings),
+        Reports(buoys=readings),
         datetime(2026, 11, 12, 12, tzinfo=TZ),
         sun=sun,
         region=NORTHERN,

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from beach_bot.config import TZ
-from beach_bot.forecast import Context
+from beach_bot.forecast import Context, Reports
 from beach_bot.sessions import build_sessions, score_session
 
 # A calm, warm, clean-water hour: the kind of conditions that should be worth going for
@@ -52,7 +52,9 @@ def score(hours, sun, day, beachwatch=None, now=None, region=None):
     ctx = Context(hours)
     sessions = build_sessions(hours, sun, now, days=[day], **({"region": region} if region else {}))
     for s in sessions:
-        score_session(s, hours, ctx, {} if beachwatch is None else beachwatch, now.date())
+        score_session(
+            s, hours, ctx, beachwatch if isinstance(beachwatch, Reports) else Reports(beachwatch or {}), now.date()
+        )
     return {s.slot: s for s in sessions}, ctx
 
 
@@ -61,4 +63,4 @@ def real_forecast():
     """The live forecast saved on Mon 2 Nov 2026: a glassy but cool morning, then a gusty NE sea breeze."""
     f = json.loads((Path(__file__).parent / "fixtures" / "forecast-2026-11-02.json").read_text())
     sun = {d: (datetime.fromisoformat(a), datetime.fromisoformat(b)) for d, (a, b) in f["sun"].items()}
-    return f["hours"], sun, f["beachwatch"], datetime.fromisoformat(f["now"])
+    return f["hours"], sun, Reports(f["beachwatch"]), datetime.fromisoformat(f["now"])

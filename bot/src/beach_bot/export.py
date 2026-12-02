@@ -60,7 +60,7 @@ def clock(t):
     return t.strftime("%-I:%M%p").lower()  # 5:41am
 
 
-def export_scores(sessions, hours, ctx, beachwatch, now, posted=None, sun=None, region=EASTERN):
+def export_scores(sessions, hours, ctx, reports, now, posted=None, sun=None, region=EASTERN):
     """Everything the map site needs for one region, as one JSON-able dict. `posted` is the session keys with a
     live calendar event (from sync), so the site says "worth it" exactly when the calendar has it; without a
     sync, 8/10+. `sun` is load_data()'s sunrise and sunset by date."""
@@ -137,7 +137,7 @@ def export_scores(sessions, hours, ctx, beachwatch, now, posted=None, sun=None, 
                 "end": sess.end.isoformat(),
                 "started": sess.start <= now,
                 # Called with Beachwatch's forecast for its day (only today's exists, from about 6am): R-R1a
-                "beachwatch": sess.day == now.date() and len(beachwatch) > 0,
+                "beachwatch": sess.day == now.date() and len(reports.beachwatch) > 0,
                 # Worth it on the site at 8/10; the calendar holds out for 9 (in_event says if it has one)
                 "posted": bool(sess.is_good),
                 "in_event": sess.key in posted if posted is not None else bool(sess.for_calendar),
@@ -180,10 +180,10 @@ def export_scores(sessions, hours, ctx, beachwatch, now, posted=None, sun=None, 
                     "uv": round(c["uv"]),
                     "trains": swell_trains(hours, keys),
                 },
-                "report": report(sess, hours, ctx, beachwatch, now.date()),
-                "coast": coast_report(sess, hours, ctx, beachwatch, now.date()),
+                "report": report(sess, hours, ctx, reports, now.date()),
+                "coast": coast_report(sess, hours, ctx, reports, now.date()),
                 # Conditions at each spot, so the site can show the one you've picked
-                "reports": {spot_id(sp): report(sess, hours, ctx, beachwatch, now.date(), sp) for sp in all_spots},
+                "reports": {spot_id(sp): report(sess, hours, ctx, reports, now.date(), sp) for sp in all_spots},
                 # Only beaches and pools get ruled out (surf always scores), and their names are unique
                 "ruled_out": {
                     spot_id(by_name.get((name, "pool")) or next(b for b in region.beaches if b.name == name)): why
@@ -203,9 +203,9 @@ def export_scores(sessions, hours, ctx, beachwatch, now, posted=None, sun=None, 
         "favourite": {"id": spot_id(fav), "tolerance": FAVOURITE_TOLERANCE},
         "spots": spots,
         "sessions": out_sessions,
-        "lifeguards": lifeguards(region, hours, beachwatch),
-        "buoys": buoys(region, hours, beachwatch),
-        "buoy_log": buoy_rows(hours, beachwatch),  # this run's; keep_this_week adds the last month's
+        "lifeguards": lifeguards(region, hours, reports),
+        "buoys": buoys(region, hours, reports),
+        "buoy_log": buoy_rows(hours, reports),  # this run's; keep_this_week adds the last month's
         "swell_hours": swell_hours(hours, sessions, region),
     }
 
@@ -327,12 +327,12 @@ def spear_call(sess, window):
     return {"id": spot_id(sp), "name": sp.name, "score": sc, "rating": out_of_10(sc), "window": window(sp)}
 
 
-def lifeguards(region, hours, beachwatch):
+def lifeguards(region, hours, reports):
     """This morning's lifeguard reports by spot id (R-LG1), each with what the swell model had for that beach at
     that hour, so the two can be compared over time (see LIFEGUARD_LOG_DAYS)."""
     out = {}
     for b in region.beaches:
-        rep = getattr(beachwatch, "lifeguards", {}).get(b.lifeguard) if b.lifeguard else None
+        rep = reports.lifeguards.get(b.lifeguard) if b.lifeguard else None
         if not rep:
             continue
         h = hours.get(rep["time"][:13] + ":00")
@@ -354,11 +354,11 @@ def _model_at(hours, time):
     return h.get("wave_height"), h.get("swell_wave_period"), h.get("swell_wave_direction")
 
 
-def buoys(region, hours, beachwatch):
+def buoys(region, hours, reports):
     """The latest reading from each of the region's wave buoys (R-LG4), its own first (region.buoys), with the
     model's offshore figures for the same hour."""
     latest = {}
-    for r in getattr(beachwatch, "buoys", []):
+    for r in reports.buoys:
         latest[r["buoy"]] = r  # oldest first, so the last one stands
     out = []
     for name in [b for b in region.buoys if b in latest]:
@@ -379,11 +379,11 @@ def buoys(region, hours, beachwatch):
     return out
 
 
-def buoy_rows(hours, beachwatch):
+def buoy_rows(hours, reports):
     """One row per buoy every three hours (the reading nearest after 0, 3, 6... local), measured next to modelled,
     for checking the model and each beach's exposure against."""
     rows = {}
-    for r in getattr(beachwatch, "buoys", []):
+    for r in reports.buoys:
         slot = f"{r['time'][:11]}{int(r['time'][11:13]) // 3 * 3:02d}"
         if (slot, r["buoy"]) in rows:
             continue

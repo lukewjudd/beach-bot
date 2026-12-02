@@ -5,7 +5,7 @@ from datetime import date
 import pytest
 from conftest import make_forecast, score
 
-from beach_bot.forecast import fresh_forecasts, hourly_rain
+from beach_bot.forecast import Reports, fresh_forecasts, hourly_rain
 from beach_bot.sessions import report
 
 WED = date(2026, 11, 4)
@@ -97,8 +97,8 @@ def test_each_kind_of_spot_gets_its_own_condition_rows():
     maroubra_beach = next(b for _, b, _ in am.swim if b.name == "Maroubra")
     maroubra_surf = next(sp for _, sp, _ in am.surf if sp.name == "Maroubra")
 
-    beach = report(am, hours, ctx, {}, WED, maroubra_beach)
-    surf = report(am, hours, ctx, {}, WED, maroubra_surf)
+    beach = report(am, hours, ctx, Reports(), WED, maroubra_beach)
+    surf = report(am, hours, ctx, Reports(), WED, maroubra_surf)
 
     assert "Calm water" in beach and "Wave size" not in beach
     assert {"Wave size", "Wave quality"} <= surf.keys() and "Calm water" not in surf

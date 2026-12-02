@@ -15,7 +15,7 @@ from datetime import date, datetime, timedelta
 
 from .beaches import EASTERN
 from .config import FIRE_THRESHOLD
-from .forecast import Context, fetch_json, fetch_weather
+from .forecast import Context, Reports, fetch_json, fetch_weather
 from .sessions import build_sessions, conditions, headline, lead_kind, out_of_10, score_session
 
 ICONS = {"swim": "🏖️", "pool": "🏊"}  # terminal output only; surf never leads a session
@@ -82,7 +82,7 @@ def main():
 
     rows = []
     for s in sessions:
-        score_session(s, hours, ctx, {}, date.min)  # no Beachwatch history
+        score_session(s, hours, ctx, Reports(), date.min)  # no Beachwatch history
         swim, surf = s.best_swim, (s.surf[0] if s.surf else None)
         best = s.best
         c = conditions(s, hours)

@@ -6,6 +6,7 @@ from conftest import make_forecast, score
 
 from beach_bot.calendar import sync
 from beach_bot.config import TZ
+from beach_bot.forecast import Reports
 
 WED = date(2026, 11, 4)
 SAT = date(2026, 11, 7)
@@ -52,7 +53,7 @@ class FakeCalendar:
 def run(day, now, svc, tweak=lambda t, h: h):
     hours, sun = make_forecast(day, tweak)
     sessions, ctx = score(hours, sun, day, now=now)
-    posted = sync(list(sessions.values()), hours, ctx, {}, now, "cal", svc=svc, doubted=svc.doubted)
+    posted = sync(list(sessions.values()), hours, ctx, Reports(), now, "cal", svc=svc, doubted=svc.doubted)
     svc.doubted = sorted(posted.doubted)
     return sessions, posted
 
@@ -183,7 +184,7 @@ def test_pumping_surf_gets_its_own_clearly_labelled_event():
 
 def test_the_site_gets_each_sessions_surf_call_and_whether_its_in_the_surf_event():
     from beach_bot.export import export_scores
-    from beach_bot.forecast import Context
+    from beach_bot.forecast import Context, Reports
 
     def pumping(t, h):
         h.update(wave_height=1.6, swell_wave_direction=100, swell_wave_period=12.0)
@@ -197,7 +198,7 @@ def test_the_site_gets_each_sessions_surf_call_and_whether_its_in_the_surf_event
     assert {s.key for s in sessions.values() if s.slot in in_surf_event} == posted.surf
 
     hours, _ = make_forecast(SAT, pumping)
-    data = export_scores(list(sessions.values()), hours, Context(hours), {}, now, posted)
+    data = export_scores(list(sessions.values()), hours, Context(hours), Reports(), now, posted)
     for out in data["sessions"]:
         sess = next(s for s in sessions.values() if s.key == out["key"])
         assert out["surf"]["name"] == sess.surf[0][1].name and out["surf"]["score"] == sess.surf[0][0]

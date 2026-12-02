@@ -17,7 +17,7 @@ def day_key(sess):
     return f"{sess.region.key}{sess.day:%Y%m%d}"
 
 
-def session_lines(sess, hours, ctx, beachwatch, today):
+def session_lines(sess, hours, ctx, reports, today):
     """One session's part of the description: its call, wind, top 3 spots, ratings, swell and temperatures."""
     lead = headline(sess)
     keys = window_hours(sess, lead)
@@ -40,7 +40,7 @@ def session_lines(sess, hours, ctx, beachwatch, today):
     for i, (sc, name, activity, notes) in enumerate(top_spots(sess), 1):
         lines.append(f"  {i}. {name}: {out_of_10(sc)}/10 {activity}" + (f" ({', '.join(notes)})" if notes else ""))
     lines.append("Conditions:")
-    for k, v in report(sess, hours, ctx, beachwatch, today).items():
+    for k, v in report(sess, hours, ctx, reports, today).items():
         lines.append(f"  {k:<14}{v:>2}/10")
     lines += [
         f"Swell: {c['hs']:.1f}m {c['swell_dir']} @ {c['period']:.0f}s (open ocean)",
@@ -51,7 +51,7 @@ def session_lines(sess, hours, ctx, beachwatch, today):
     return lines
 
 
-def day_body(sessions, hours, ctx, beachwatch, today):
+def day_body(sessions, hours, ctx, reports, today):
     """Title and description for one day's event, from its good sessions (in time order). The title is the
     day's best call and which sessions it covers: "9/10 Clovelly · Sat morning & evening"."""
     sessions = sorted(sessions, key=lambda s: s.start)
@@ -64,7 +64,7 @@ def day_body(sessions, hours, ctx, beachwatch, today):
     title = f"{fire}{out_of_10(top.best)}/10 {where} · {top.day:%a} {when}"
     lines = []
     for s in sessions:
-        lines += [*session_lines(s, hours, ctx, beachwatch, today), ""]
+        lines += [*session_lines(s, hours, ctx, reports, today), ""]
     lines += [
         f"Last changed {datetime.now(TZ):%a %-d %b %-I:%M%p}. A session comes off if it drops below 8/10, "
         "and the event once none are left.",
@@ -74,7 +74,7 @@ def day_body(sessions, hours, ctx, beachwatch, today):
     return title, "\n".join(lines), location
 
 
-def surf_day_body(sessions, hours, ctx, beachwatch, today):
+def surf_day_body(sessions, hours, ctx, reports, today):
     """Title and description for a day's surf event: "🏄 Surf 8/10 Maroubra · Sat morning". Always says surf,
     so it's never read as a swim score."""
     sessions = sorted(sessions, key=lambda s: s.start)
@@ -104,9 +104,9 @@ def surf_day_body(sessions, hours, ctx, beachwatch, today):
     return title, "\n".join(lines), spot.name + ", NSW"
 
 
-def event_body(sess, hours, ctx, beachwatch, today):
+def event_body(sess, hours, ctx, reports, today):
     """A single session as its own day event (what the dry run prints): title and description."""
-    return day_body([sess], hours, ctx, beachwatch, today)[:2]
+    return day_body([sess], hours, ctx, reports, today)[:2]
 
 
 def fingerprint(body):
@@ -142,7 +142,7 @@ class Posted(set):
         self.doubted = set()
 
 
-def sync(sessions, hours, ctx, beachwatch, now, cal, svc=None, doubted=()):
+def sync(sessions, hours, ctx, reports, now, cal, svc=None, doubted=()):
     """One swim event per day, covering that day's sessions at 9/10+ (weekday middays never go in), and a separate
     surf event on days the surf is pumping. A session already in an event stays until it drops a step below the
     bar, so one hovering around it doesn't come and go every hour, and only once two runs in a row say so
@@ -205,7 +205,7 @@ def sync(sessions, hours, ctx, beachwatch, now, cal, svc=None, doubted=()):
                 print(f"deleted  {key}")
             return set()
 
-        title, desc, location = body_fn(keep, hours, ctx, beachwatch, now.date())
+        title, desc, location = body_fn(keep, hours, ctx, reports, now.date())
         body = {
             "id": key,
             "summary": title,

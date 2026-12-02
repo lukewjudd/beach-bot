@@ -7,6 +7,7 @@ from conftest import make_forecast, score
 from beach_bot.beaches import EASTERN, NORTHERN
 from beach_bot.config import TZ
 from beach_bot.export import export_scores
+from beach_bot.forecast import Reports
 from beach_bot.sessions import out_of_10
 
 WED = date(2026, 11, 4)
@@ -74,7 +75,7 @@ def test_the_spear_call_skips_spots_for_the_experienced_and_the_site_gets_their_
     hours, sun = make_forecast(WED, sea(0.3), lookback_days=7)
     sessions, ctx = score(hours, sun, WED)
     now = datetime(2026, 11, 4, 3, tzinfo=TZ)
-    data = export_scores(list(sessions.values()), hours, ctx, {}, now, sun=sun, region=EASTERN)
+    data = export_scores(list(sessions.values()), hours, ctx, Reports(), now, sun=sun, region=EASTERN)
     am = next(s for s in data["sessions"] if s["key"].endswith("am"))
     spots = {s["id"]: s for s in data["spots"]}
 

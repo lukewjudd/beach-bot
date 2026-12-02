@@ -12,6 +12,7 @@ import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from collections import defaultdict
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from statistics import mean, quantiles
@@ -159,12 +160,11 @@ def load_data(region=EASTERN, now=None):
     except Exception as e:  # Beachwatch down: fall back to rain rules
         print(f"Beachwatch unavailable ({e}); using rain thresholds", file=sys.stderr)
         beachwatch = {}
-    beachwatch = Reports(
-        beachwatch,
-        lifeguard_reports(now.date(), hour),
-        council_statuses() if region.council_status else {},
-        buoy_readings(region.buoys, now),
+    reports = Reports(
+        beachwatch=beachwatch, lifeguards=lifeguard_reports(now.date(), hour), buoys=buoy_readings(region.buoys, now)
     )
+    if region.council_status:
+        reports.council = council_statuses()
 
     hours = {}
     for i, t in enumerate(wx["hourly"]["time"]):
@@ -174,12 +174,12 @@ def load_data(region=EASTERN, now=None):
             hours[t].update({k: v[i] for k, v in sea["hourly"].items() if k != "time"})
     past_rain(hours, now, region.forecast_point)
     gauge_rain(hours, region.rain_gauges, hour)
-    measured_water(hours, region, beachwatch.lifeguards, now.date())
+    measured_water(hours, region, reports.lifeguards, now.date())
     sun = {
         d: (datetime.fromisoformat(r), datetime.fromisoformat(s))
         for d, r, s in zip(wx["daily"]["time"], wx["daily"]["sunrise"], wx["daily"]["sunset"], strict=True)
     }
-    return hours, sun, beachwatch
+    return hours, sun, reports
 
 
 def measured_water(hours, region, lifeguards, today):
@@ -205,17 +205,17 @@ def measured_water(hours, region, lifeguards, today):
     return water
 
 
-class Reports(dict):
-    """Today's reports and measurements. The dict itself is Beachwatch's pollution forecasts by site name (as it
-    always was, so a plain dict still works); .lifeguards is the lifeguards' morning reports by their feed title
-    (Beach.lifeguard); .council is the council's status for each beach and rockpool (council_statuses); .buoys is
-    the last day of wave buoy readings (buoy_readings)."""
+@dataclass
+class Reports:
+    """Today's reports and measurements: Beachwatch's pollution forecasts by site name (fresh_forecasts), the
+    lifeguards' morning reports by their feed title (Beach.lifeguard), the council's status for each beach and
+    rockpool (council_statuses), and the last day of wave buoy readings (buoy_readings). Empty when a feed's down,
+    and in tests that don't need them."""
 
-    def __init__(self, beachwatch=None, lifeguards=None, council=None, buoys=None):
-        super().__init__(beachwatch or {})
-        self.lifeguards = lifeguards or {}
-        self.council = council or {"beaches": {}, "pools": {}}
-        self.buoys = buoys or []
+    beachwatch: dict = field(default_factory=dict)
+    lifeguards: dict = field(default_factory=dict)
+    council: dict = field(default_factory=lambda: {"beaches": {}, "pools": {}})
+    buoys: list = field(default_factory=list)
 
 
 BROWSER_UA = "Mozilla/5.0 (compatible; beach-bot)"

@@ -16,7 +16,6 @@ from test_calendar import FakeCalendar
 
 from beach_bot import calendar, cli
 from beach_bot.beaches import EASTERN
-from beach_bot.forecast import Reports
 
 
 class FakeBucket:
@@ -61,7 +60,7 @@ def world(monkeypatch, real_forecast):
     def load_data(region, now):
         if forecast.get("down") == region.id:
             raise ConnectionError("forecast down")
-        return json.loads(json.dumps(forecast["hours"])), sun, Reports(beachwatch, {}, {}, [])
+        return json.loads(json.dumps(forecast["hours"])), sun, beachwatch
 
     monkeypatch.setattr(cli, "load_data", load_data)
     monkeypatch.setattr("google.cloud.storage.Client", lambda: bucket)

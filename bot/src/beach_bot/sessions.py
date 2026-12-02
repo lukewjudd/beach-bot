@@ -135,11 +135,11 @@ def main_reason(results):
     return max(set(reasons), key=reasons.count) if reasons else "not swimmable"
 
 
-def score_session(sess, hours, ctx, beachwatch, today):
+def score_session(sess, hours, ctx, reports, today):
     n = min(WINDOW_HOURS, len(sess.hours))
     region = sess.region
     for b in region.beaches:
-        results = [score_swim_hour(b, t, hours[t], ctx, beachwatch, today) for t in sess.hours]
+        results = [score_swim_hour(b, t, hours[t], ctx, reports, today) for t in sess.hours]
         sess.hourly[spot_key(b)] = results
         best = best_window(sess, [r[0] for r in results])
         if not best:
@@ -158,7 +158,7 @@ def score_session(sess, hours, ctx, beachwatch, today):
             sess.swim.insert(0, fav)
 
     for p in region.pools:
-        results = [score_pool_hour(p, t, hours[t], ctx, beachwatch, today) for t in sess.hours]
+        results = [score_pool_hour(p, t, hours[t], ctx, reports, today) for t in sess.hours]
         sess.hourly[spot_key(p)] = results
         best = best_window(sess, [r[0] for r in results])
         if not best:
@@ -171,7 +171,7 @@ def score_session(sess, hours, ctx, beachwatch, today):
     sess.pools.sort(key=lambda x: -x[0])
 
     for sp in region.surf:
-        results = [score_surf_hour(sp, t, hours[t], ctx, beachwatch, today) for t in sess.hours]
+        results = [score_surf_hour(sp, t, hours[t], ctx, reports, today) for t in sess.hours]
         sess.hourly[spot_key(sp)] = results
         sc, i = best_window(sess, [r[0] for r in results])  # never None: surf always scores
         notes = sorted({x for _, ns in results[i : i + n] for x in ns})
@@ -312,7 +312,7 @@ def bar(points, top):
     return 1 if points is None else max(1, min(10, round(10 - (top - points) / BAR_STEP)))
 
 
-def report(sess, hours, ctx, beachwatch, today, spot=None):
+def report(sess, hours, ctx, reports, today, spot=None):
     """Out-of-10 bars per part of the score at one spot (a Beach, Pool or SurfSpot) over its best window: the
     score's own points for that part, averaged over the window (see BAR_TOPS). No water temperature bar: it's one
     sea temperature for the whole coast, a stat in the summary, and its points sit in Weather. Without a spot it's
@@ -325,7 +325,7 @@ def report(sess, hours, ctx, beachwatch, today, spot=None):
         return {k: max(1, min(10, round(10 * mean(p[k] for p in hourly)))) for k in SPEAR_WEIGHTS}
     if isinstance(spot, SurfSpot):
         out = {}
-        hourly = [surf_parts(spot, t, hours[t], ctx, beachwatch, today) for t in keys]
+        hourly = [surf_parts(spot, t, hours[t], ctx, reports, today) for t in keys]
         for k, top in BAR_TOPS[SurfSpot].items():
             if k == "Water quality":  # None when it rules the break out
                 vals = [p[k] for p, *_ in hourly]
@@ -335,9 +335,9 @@ def report(sess, hours, ctx, beachwatch, today, spot=None):
             out[k] = max(1, min(10, round(10 * added / top)))
         return out
     if isinstance(spot, Pool):
-        parts = [pool_parts(spot, t, hours[t], ctx, beachwatch, today)[0] for t in keys]
+        parts = [pool_parts(spot, t, hours[t], ctx, reports, today)[0] for t in keys]
     else:
-        parts = [swim_parts(spot, t, hours[t], ctx, beachwatch, today)[0] for t in keys]
+        parts = [swim_parts(spot, t, hours[t], ctx, reports, today)[0] for t in keys]
     tops = dict(BAR_TOPS[type(spot)])
     if isinstance(spot, Pool) and spot.best_tide is None:  # only pools with a best tide get a tide bar
         del tops["Tide"]
@@ -348,12 +348,12 @@ def report(sess, hours, ctx, beachwatch, today, spot=None):
     return out
 
 
-def coast_report(sess, hours, ctx, beachwatch, today):
+def coast_report(sess, hours, ctx, reports, today):
     """The typical beach this session: the median of each row across every beach. Shown on the site when
     nothing's worth going to, so it doesn't single out a spot."""
     # Ocean beaches only: the always-calm harbour would make the coast look calmer than it is
-    reports = [report(sess, hours, ctx, beachwatch, today, b) for b in sess.region.beaches if not b.harbour]
-    return {k: sorted(r[k] for r in reports)[len(reports) // 2] for k in reports[0]}
+    rows = [report(sess, hours, ctx, reports, today, b) for b in sess.region.beaches if not b.harbour]
+    return {k: sorted(r[k] for r in rows)[len(rows) // 2] for k in rows[0]}
 
 
 def top_spots(sess, n=3):

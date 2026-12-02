@@ -41,7 +41,7 @@ def main():
 
 
 def run_region(region, now, args):
-    hours, sun, beachwatch = load_data(region, now)
+    hours, sun, reports = load_data(region, now)
     ctx = Context(hours)
     # The site shows this week and next, Monday to Sunday; only sessions the swell forecast reaches get scored
     # (missing swell would read as dead calm)
@@ -54,7 +54,7 @@ def run_region(region, now, args):
         if all(hours[t].get("wave_height") is not None for t in s.hours)
     ]
     for sess in sessions:
-        score_session(sess, hours, ctx, beachwatch, now.date())
+        score_session(sess, hours, ctx, reports, now.date())
     # The calendar only gets the next couple of days: further out the forecast isn't good enough to plan on
     soon = [s for s in sessions if s.day <= now.date() + timedelta(days=DAYS_AHEAD)]
 
@@ -68,7 +68,7 @@ def run_region(region, now, args):
             f"surf: {surf[1].name + ' ' + str(surf[0]) if surf else '-'}"
         )
         if sess.for_calendar or args.all:
-            title, desc = event_body(sess, hours, ctx, beachwatch, now.date())
+            title, desc = event_body(sess, hours, ctx, reports, now.date())
             print(f"     → {title}")
             print("       " + desc.replace("\n", "\n       "))
 
@@ -87,10 +87,10 @@ def run_region(region, now, args):
     cal = os.environ.get(region.calendar_env)
     posted = None
     if args.sync and cal:
-        posted = sync(soon, hours, ctx, beachwatch, now, cal, doubted=(previous or {}).get("calendar_doubted", []))
+        posted = sync(soon, hours, ctx, reports, now, cal, doubted=(previous or {}).get("calendar_doubted", []))
     if args.sync and not cal:
         print(f"no {region.calendar_env} set: {region.name} isn't posted to a calendar")
-    data = export_scores(sessions, hours, ctx, beachwatch, now, posted, sun, region)
+    data = export_scores(sessions, hours, ctx, reports, now, posted, sun, region)
     if posted is not None:  # sessions kept in an event on one run's grace: out next run if they're still down
         data["calendar_doubted"] = sorted(posted.doubted)
     data = keep_this_week(data, previous, now)

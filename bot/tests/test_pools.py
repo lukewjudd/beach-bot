@@ -3,6 +3,8 @@ from datetime import date, datetime
 
 from conftest import make_forecast, score
 
+from beach_bot.forecast import Reports
+
 WED = date(2026, 11, 4)
 MON = date(2026, 11, 2)
 
@@ -125,13 +127,13 @@ def test_pools_feel_the_same_breeze_as_their_beach():
 
     # The Wind bar is the pool's own wind points, so it shows the sea breeze too
     from beach_bot.beaches import POOLS
-    from beach_bot.forecast import Context
+    from beach_bot.forecast import Context, Reports
     from beach_bot.sessions import report
 
     rj = next(p for p in POOLS if p.name == "Ross Jones Pool")
     on_h, off_h = make_forecast(WED, breeze(60))[0], make_forecast(WED, breeze(270))[0]
-    on_bar = report(onshore["pm"], on_h, ctx, {}, WED, rj)["Wind"]
-    off_bar = report(offshore["pm"], off_h, Context(off_h), {}, WED, rj)["Wind"]
+    on_bar = report(onshore["pm"], on_h, ctx, Reports(), WED, rj)["Wind"]
+    off_bar = report(offshore["pm"], off_h, Context(off_h), Reports(), WED, rj)["Wind"]
     assert on_bar < off_bar
 
 
@@ -142,7 +144,7 @@ def test_pools_are_rated_on_calm_and_tide():
     hours, sun = make_forecast(WED, with_tide(18))  # high tide mid-evening
     sessions, ctx = score(hours, sun, WED)
     mahon = next(p for p in POOLS if p.name == "Mahon Pool")  # likes mid to high tide
-    rows = report(sessions["pm"], hours, ctx, {}, WED, mahon)
+    rows = report(sessions["pm"], hours, ctx, Reports(), WED, mahon)
 
     assert {"Calm in the pool", "Tide"} <= rows.keys()
     assert rows["Tide"] >= 8
@@ -160,7 +162,7 @@ def test_the_right_tide_never_lifts_a_pool_the_wrong_one_costs():
 
     def tide_points(high_at):
         hours, _ = make_forecast(WED, with_tide(high_at))
-        parts, notes, _ = pool_parts(mcivers, t, hours[t], Context(hours), {}, WED)
+        parts, notes, _ = pool_parts(mcivers, t, hours[t], Context(hours), Reports(), WED)
         return parts["Tide"], notes
 
     assert tide_points(high_at=15) == (0, ["low tide"])  # low at 9am: nothing added

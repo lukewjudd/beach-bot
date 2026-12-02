@@ -130,6 +130,6 @@ def test_todays_water_is_the_lifeguards_middle_reading_and_later_days_keep_the_m
     assert forecast.measured_water({}, NORTHERN, reps, MON) is None
 
     sessions, ctx = score(hours, sun, MON)
-    data = export_scores(list(sessions.values()), hours, ctx, {}, datetime(2026, 11, 9, 5, tzinfo=TZ), sun=sun)
+    data = export_scores(list(sessions.values()), hours, ctx, Reports(), datetime(2026, 11, 9, 5, tzinfo=TZ), sun=sun)
     today = [s["conditions"] for s in data["sessions"] if s["date"] == "2026-11-09"]
     assert today and all(c["water_c"] == 19 and c["water_measured"] for c in today)
