@@ -2,12 +2,20 @@
 (eastern suburbs) and northern-beaches-knowledge.md."""
 
 from dataclasses import dataclass, field
+from typing import ClassVar
 
-from .spearspots import NORTHERN_SPEAR, NORTHERN_SPEAR_COORDS, SPEAR_COORDS, SPEAR_SPOTS, SpearSpot
+from .spearspots import NORTHERN_SPEAR, NORTHERN_SPEAR_COORDS, SPEAR_COORDS, SPEAR_SPOTS, SpearSpot  # noqa: F401 (re-exported)
+
+
+def ref(spot):
+    """A spot's name as the pins and swell windows know it: surf breaks and spearfishing spots share names with
+    their beaches, so theirs say which ("Bondi (south end) surf", "Bare Island spear")."""
+    return spot.name if spot.kind in ("swim", "pool") else f"{spot.name} {spot.kind}"
 
 
 @dataclass
 class Beach:
+    kind: ClassVar[str] = "swim"  # what kind of spot: swim, pool, surf or spear (the class says it once)
     name: str
     facing: int  # bearing the beach faces (looking out to sea)
     k: dict  # swell exposure by sector (R-S, §4.2)
@@ -279,6 +287,7 @@ BEACHES = [
 
 @dataclass
 class SurfSpot:
+    kind: ClassVar[str] = "surf"
     name: str
     facing: int
     k: dict  # how much of the open-ocean swell reaches the break, by swell sector (§1a)
@@ -489,6 +498,7 @@ SURF_COORDS = {  # pushed further out to sea than the swim markers so the two do
 class Pool:
     """An ocean pool (beach-knowledge.md §2). Water quality follows the beach next to it (R-R5)."""
 
+    kind: ClassVar[str] = "pool"
     name: str
     beach: Beach  # the beach whose water fills it
     exposure: float  # how readily big swell washes over the walls (1 = fully exposed)
@@ -600,9 +610,7 @@ class Region:
     buoys: tuple = ("Sydney",)  # wave buoys, by their site_name in the national feed (R-LG4)
 
     def pin(self, spot):
-        if isinstance(spot, SpearSpot):
-            return self.coords[f"{spot.name} spear"]
-        return self.coords[f"{spot.name} surf" if isinstance(spot, SurfSpot) else spot.name]
+        return self.coords[ref(spot)]
 
 
 EASTERN = Region(

@@ -203,11 +203,7 @@ def spear_context(ctx):
 
 def windows_of(sess, spot):
     """The windows dict a spot's best window is in (see Session.windows)."""
-    if isinstance(spot, SurfSpot):
-        return sess.surf_windows
-    if isinstance(spot, SpearSpot):
-        return sess.spear_windows
-    return sess.windows
+    return {"surf": sess.surf_windows, "spear": sess.spear_windows}.get(spot.kind, sess.windows)
 
 
 def window_hours(sess, spot):
@@ -222,7 +218,7 @@ def window_hours(sess, spot):
 
 def spot_key(spot):
     """Surf breaks share names with their beaches, so spots are told apart by kind and name."""
-    return type(spot).__name__, spot.name
+    return spot.kind, spot.name
 
 
 def later_warning(sess, spot):

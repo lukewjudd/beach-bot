@@ -6,6 +6,7 @@ Diamond Bay and Turimetta outfalls, Magic Point's grey nurse sharks, Bare Island
 import json
 from dataclasses import dataclass
 from pathlib import Path
+from typing import ClassVar
 
 # Each spot's reef from the NSW seabed survey (scripts/build_spear_reefs.py): its pin, depth range, how much of the
 # bottom is reef. A spot that isn't in it keeps its hand-set pin and depth
@@ -18,6 +19,7 @@ REEFS = (
 
 @dataclass(frozen=True, eq=False)  # fixed once defined; compared by identity
 class SpearSpot:
+    kind: ClassVar[str] = "spear"
     name: str
     facing: int  # bearing the reef faces, looking out to sea
     k: dict  # how much of the open-ocean swell reaches the reef, by swell sector (the swell model's prior)

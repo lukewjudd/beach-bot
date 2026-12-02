@@ -4,6 +4,8 @@ What changed and why, newest first. Dates are Sydney time.
 
 ## 2026-12-02
 
+- **Tidier bot internals, same behaviour** (chunk D of the review; the scores file is byte-for-byte the same, checked by the export test).
+  - Each kind of spot says what it is (`kind`), and its map pin and swell window key come from that, instead of five separate checks (one guessed from which fields a spot had).
 - **The hourly run can't lose its memory or skip a region** (from the architecture review, `reviews/architecture-review-2026-12.md`).
   - Reading last run's scores now fails the run on anything but "no file yet", so Cloud Run tries again. Before, a brief storage error started the week afresh and uploaded over this week's frozen calls and the lifeguard and buoy logs.
   - One region failing no longer stops the other from updating.

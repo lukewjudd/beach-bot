@@ -44,13 +44,7 @@ def slug(name, kind):
 def kind_of(spot):
     """What the site calls a spot: a swimming beach, a pool, a surf break, a spearfishing spot, or a beach on
     sheltered water, by which water ("harbour", "pittwater", "botany", "lagoon")."""
-    if isinstance(spot, Pool):
-        return "pool"
-    if isinstance(spot, SurfSpot):
-        return "surf"
-    if isinstance(spot, SpearSpot):
-        return "spear"
-    return spot.water if spot.harbour else "swim"
+    return spot.water if spot.kind == "swim" and spot.harbour else spot.kind
 
 
 def spot_id(spot):
