@@ -36,7 +36,7 @@ def test_a_chilly_first_hour_doesnt_sink_a_good_morning():
     sessions, _ = score(hours, sun, WED)
 
     assert sessions["am"].is_good
-    assert sessions["am"].windows["Clovelly"][0][11:13] == "07"
+    assert sessions["am"].windows["swim", "Clovelly"][0][11:13] == "07"
 
 
 def test_heavy_rain_the_day_before_rules_out_clovelly():

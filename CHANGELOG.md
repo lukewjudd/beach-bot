@@ -8,6 +8,7 @@ What changed and why, newest first. Dates are Sydney time.
   - Each kind of spot says what it is (`kind`), and its map pin and swell window key come from that, instead of five separate checks (one guessed from which fields a spot had).
   - The day's reports (Beachwatch, lifeguards, council, buoys) are one plain object, `Reports`, passed as `reports`, instead of a dict that also carried attributes and travelled under the name `beachwatch`.
   - `forecast.py` now only fetches and parses the feeds. The look-backs over the hourly forecast (`Context`, the rain vote) are in `series.py` and the reports in `reports.py`, so scoring no longer imports the module that makes web requests.
+  - A spot's call is a `Call` (score, spot, notes) read by name rather than as `x[0]` and `x[1]`. A session's best windows are one dict keyed by kind and name, not three kept apart by hand. Window lookups take a spot, never a name string, and `lead_call` gives the spot a session leads with.
 - **The hourly run can't lose its memory or skip a region** (from the architecture review, `reviews/architecture-review-2026-12.md`).
   - Reading last run's scores now fails the run on anything but "no file yet", so Cloud Run tries again. Before, a brief storage error started the week afresh and uploaded over this week's frozen calls and the lifeguard and buoy logs.
   - One region failing no longer stops the other from updating.

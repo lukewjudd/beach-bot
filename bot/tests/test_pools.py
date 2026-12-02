@@ -48,7 +48,7 @@ def test_wylies_is_shut_before_7am():
     hours, sun = make_forecast(after_repairs, with_tide(high_at_hour=12))
     sessions, _ = score(hours, sun, after_repairs)
 
-    first, _ = sessions["am"].windows["Wylie's Baths"]
+    first, _ = sessions["am"].windows["pool", "Wylie's Baths"]
     assert first[11:13] >= "07"
 
 

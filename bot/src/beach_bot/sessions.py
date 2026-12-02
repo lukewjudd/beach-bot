@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from statistics import mean
+from typing import NamedTuple
 
 from .beaches import EASTERN, Beach, Pool, Region, SpearSpot, SurfSpot
 from .config import (
@@ -30,6 +31,14 @@ from .spear import WEIGHTS as SPEAR_WEIGHTS
 from .spear import SpearContext, score_spear_hour, spear_parts
 
 
+class Call(NamedTuple):
+    """A spot's call for a session: its score over its best window, and the notes from those hours."""
+
+    score: int
+    spot: object  # a Beach, Pool, SurfSpot or SpearSpot
+    notes: list
+
+
 @dataclass
 class Session:
     day: date
@@ -37,15 +46,13 @@ class Session:
     start: datetime
     end: datetime
     hours: list
-    swim: list = field(default_factory=list)  # [(score, beach, notes)] best first
-    surf: list = field(default_factory=list)  # [(score, spot, notes)] best first, every spot
-    pools: list = field(default_factory=list)  # [(score, pool, notes)] best first
-    spear: list = field(default_factory=list)  # [(score, spot, notes)] best first, the ones that aren't a no-go
-    # spot name -> (first hour, last hour) of its best window: beaches and pools here, surf breaks and spearfishing
-    # spots in their own (they share names with beaches: Maroubra's surf window used to overwrite the beach's)
+    swim: list = field(default_factory=list)  # [Call] best first
+    surf: list = field(default_factory=list)  # [Call] best first, every spot
+    pools: list = field(default_factory=list)  # [Call] best first
+    spear: list = field(default_factory=list)  # [Call] best first, the ones that aren't a no-go
+    # (kind, name) -> (first hour, last hour) of the spot's best window. By kind too: surf breaks and spearfishing
+    # spots share names with beaches (Maroubra's surf window once overwrote the beach's)
     windows: dict = field(default_factory=dict)
-    surf_windows: dict = field(default_factory=dict)
-    spear_windows: dict = field(default_factory=dict)
     spear_ruled_out: dict = field(default_factory=dict)  # spearfishing spot name -> why it's a no-go all session
     hourly: dict = field(default_factory=dict)  # (kind, name) -> [(score or None, notes)] for every hour
     ruled_out: dict = field(default_factory=dict)  # spot name -> why it's a no-go all session
@@ -59,12 +66,12 @@ class Session:
     def best_swim(self):
         """The best ocean beach. Harbour beaches are scored and shown, but never lead a session or decide
         whether it's worth going (so they never post to the calendar)."""
-        return next((x for x in self.swim if not x[1].harbour), None)
+        return next((x for x in self.swim if not x.spot.harbour), None)
 
     @property
     def best_surf(self):
         """The best surf break when it's pumping (8/10+), else None. Surf never leads or scores a session."""
-        return self.surf[0] if self.surf and self.surf[0][0] >= SURF_THRESHOLD else None
+        return self.surf[0] if self.surf and self.surf[0].score >= SURF_THRESHOLD else None
 
     @property
     def surf_for_calendar(self):
@@ -78,7 +85,7 @@ class Session:
     @property
     def best(self):
         """The session's score: the best ocean beach or pool. Surf is on another scale and doesn't count."""
-        return max([x[0] for x in (self.best_swim, self.best_pool) if x] or [0])
+        return max([x.score for x in (self.best_swim, self.best_pool) if x] or [0])
 
     @property
     def is_good(self):
@@ -147,13 +154,13 @@ def score_session(sess, hours, ctx, reports, today):
             continue
         sc, i = best
         notes = sorted({x for _, ns in results[i : i + n] for x in ns})
-        sess.swim.append((round(sc), b, notes))
-        sess.windows[b.name] = (sess.hours[i], sess.hours[i + n - 1])
-    sess.swim.sort(key=lambda x: -x[0])
+        sess.swim.append(Call(round(sc), b, notes))
+        sess.windows[spot_key(b)] = (sess.hours[i], sess.hours[i + n - 1])
+    sess.swim.sort(key=lambda x: -x.score)
     top = sess.best_swim
-    if top and top[1].name != region.favourite:  # R-TB1
-        fav = next((x for x in sess.swim if x[1].name == region.favourite), None)
-        if fav and fav[0] >= top[0] - FAVOURITE_TOLERANCE:
+    if top and top.spot.name != region.favourite:  # R-TB1
+        fav = next((x for x in sess.swim if x.spot.name == region.favourite), None)
+        if fav and fav.score >= top.score - FAVOURITE_TOLERANCE:
             sess.swim.remove(fav)
             sess.swim.insert(0, fav)
 
@@ -166,18 +173,18 @@ def score_session(sess, hours, ctx, reports, today):
             continue
         sc, i = best
         notes = sorted({x for _, ns in results[i : i + n] for x in ns})
-        sess.pools.append((round(sc), p, notes))
-        sess.windows[p.name] = (sess.hours[i], sess.hours[i + n - 1])
-    sess.pools.sort(key=lambda x: -x[0])
+        sess.pools.append(Call(round(sc), p, notes))
+        sess.windows[spot_key(p)] = (sess.hours[i], sess.hours[i + n - 1])
+    sess.pools.sort(key=lambda x: -x.score)
 
     for sp in region.surf:
         results = [score_surf_hour(sp, t, hours[t], ctx, reports, today) for t in sess.hours]
         sess.hourly[spot_key(sp)] = results
         sc, i = best_window(sess, [r[0] for r in results])  # never None: surf always scores
         notes = sorted({x for _, ns in results[i : i + n] for x in ns})
-        sess.surf.append((round(sc), sp, notes))
-        sess.surf_windows[sp.name] = (sess.hours[i], sess.hours[i + n - 1])
-    sess.surf.sort(key=lambda x: (x[1].advanced, -x[0]))  # the surf call is always a break for everyone
+        sess.surf.append(Call(round(sc), sp, notes))
+        sess.windows[spot_key(sp)] = (sess.hours[i], sess.hours[i + n - 1])
+    sess.surf.sort(key=lambda x: (x.spot.advanced, -x.score))  # the surf call is always a break for everyone
 
     sctx = spear_context(ctx)
     for sp in region.spear:
@@ -189,9 +196,9 @@ def score_session(sess, hours, ctx, reports, today):
             continue
         sc, i = best
         notes = sorted({x for _, ns in results[i : i + n] for x in ns})
-        sess.spear.append((round(sc), sp, notes))
-        sess.spear_windows[sp.name] = (sess.hours[i], sess.hours[i + n - 1])
-    sess.spear.sort(key=lambda x: (x[1].advanced, -x[0]))  # the spear call is a spot for everyone
+        sess.spear.append(Call(round(sc), sp, notes))
+        sess.windows[spot_key(sp)] = (sess.hours[i], sess.hours[i + n - 1])
+    sess.spear.sort(key=lambda x: (x.spot.advanced, -x.score))  # the spear call is a spot for everyone
 
 
 def spear_context(ctx):
@@ -201,15 +208,14 @@ def spear_context(ctx):
     return ctx._spear
 
 
-def windows_of(sess, spot):
-    """The windows dict a spot's best window is in (see Session.windows)."""
-    return {"surf": sess.surf_windows, "spear": sess.spear_windows}.get(spot.kind, sess.windows)
+def window(sess, spot):
+    """A spot's best window, (first hour, last hour), or None (ruled out, or no spot)."""
+    return sess.windows.get(spot_key(spot)) if spot else None
 
 
 def window_hours(sess, spot):
-    """Hour keys of a spot's best window (falls back to the whole session). `spot` is a spot, or a beach or
-    pool's name (the session's headline)."""
-    w = sess.windows.get(spot) if isinstance(spot, str) else windows_of(sess, spot).get(spot.name)
+    """Hour keys of a spot's best window (falls back to the whole session)."""
+    w = window(sess, spot)
     if not w:
         return sess.hours
     first, last = w
@@ -225,7 +231,7 @@ def later_warning(sess, spot):
     """What rules out the rest of a session after a spot's best stretch, e.g. "⚡ storms from 4pm", or None.
     The score is the best two hours, so without this a lovely 2pm hides a stormy 5pm."""
     results = sess.hourly.get(spot_key(spot))
-    w = windows_of(sess, spot).get(spot.name)
+    w = window(sess, spot)
     if not results or not w:
         return None
     end = sess.hours.index(w[1])
@@ -241,24 +247,29 @@ def later_warning(sess, spot):
     return None
 
 
-def headline(sess):
-    """The spot the session leads with: a beach or a pool, never surf. A beach wins close calls with a pool
-    (Clovelly first, R-TB1)."""
+def lead_call(sess):
+    """The call the session leads with: a beach or a pool, never surf, or None. A beach wins close calls with a
+    pool (Clovelly first, R-TB1)."""
     swim, pool = sess.best_swim, sess.best_pool
-    lead = swim
     # The beach wins a close call, unless the pool is what makes the session worth it: then it's the headline
     # (no "Clovelly 8/10" when Clovelly is a 7 and the 8 is Wylie's)
-    if pool and (not swim or pool[0] > swim[0] + FAVOURITE_TOLERANCE or swim[0] < EVENT_THRESHOLD <= pool[0]):
-        lead = pool
-    return lead[1].name if lead else None
+    if pool and (
+        not swim or pool.score > swim.score + FAVOURITE_TOLERANCE or swim.score < EVENT_THRESHOLD <= pool.score
+    ):
+        return pool
+    return swim
+
+
+def headline(sess):
+    """The name of the spot the session leads with, or None."""
+    lead = lead_call(sess)
+    return lead.spot.name if lead else None
 
 
 def lead_kind(sess):
     """'swim' or 'pool' for the headline spot (sheltered water and surf never lead)."""
-    name = headline(sess)
-    if sess.best_pool and sess.best_pool[1].name == name and not (sess.best_swim and sess.best_swim[1].name == name):
-        return "pool"
-    return "swim"
+    lead = lead_call(sess)
+    return "pool" if lead and lead.spot.kind == "pool" else "swim"
 
 
 def conditions(sess, hours, keys=None):
@@ -317,7 +328,7 @@ def report(sess, hours, ctx, reports, today, spot=None):
     score's own points for that part, averaged over the window (see BAR_TOPS). No water temperature bar: it's one
     sea temperature for the whole coast, a stat in the summary, and its points sit in Weather. Without a spot it's
     the top swim pick, which is what the calendar event shows."""
-    spot = spot or (sess.best_swim[1] if sess.best_swim else sess.region.beaches[0])
+    spot = spot or (sess.best_swim.spot if sess.best_swim else sess.region.beaches[0])
     keys = window_hours(sess, spot)
     if isinstance(spot, SpearSpot):  # each part is already 0-1: the bar is that out of 10
         sctx = spear_context(ctx)

@@ -65,8 +65,8 @@ def run_region(region, now, args):
         surf = sess.surf[0] if sess.surf else None
         print(
             f"{flag} {sess.start:%a %d %b} {sess.slot}  "
-            f"swim: {swim[1].name if swim else '-'} {swim[0] if swim else ''}  "
-            f"surf: {surf[1].name + ' ' + str(surf[0]) if surf else '-'}"
+            f"swim: {swim.spot.name if swim else '-'} {swim.score if swim else ''}  "
+            f"surf: {surf.spot.name + ' ' + str(surf.score) if surf else '-'}"
         )
         if sess.for_calendar or args.all:
             title, desc = event_body(sess, hours, ctx, reports, now.date())

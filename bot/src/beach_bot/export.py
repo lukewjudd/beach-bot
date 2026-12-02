@@ -23,16 +23,16 @@ from .scoring import at_beach, at_break, surf_period
 from .sessions import (
     coast_report,
     conditions,
-    headline,
     hour_label,
     later_warning,
+    lead_call,
     lead_kind,
     out_of_10,
     report,
     spear_context,
     spot_key,
+    window,
     window_hours,
-    windows_of,
 )
 from .spear import predicted_vis, surge, swell_here
 
@@ -96,15 +96,15 @@ def export_scores(sessions, hours, ctx, reports, now, posted=None, sun=None, reg
 
     out_sessions = []
     for sess in sessions:
-        lead = headline(sess)
-        keys = window_hours(sess, lead) if lead else sess.hours
+        lead = lead_call(sess)
+        keys = window_hours(sess, lead.spot if lead else None)
         c = conditions(sess, hours, keys)
         best = sess.best
         kind = lead_kind(sess)
 
-        def window(spot, sess=sess):
-            """A spot's best hours as labels; `spot` is a spot, or a beach or pool's name (the headline)."""
-            w = sess.windows.get(spot) if isinstance(spot, str) else windows_of(sess, spot).get(spot.name)
+        def labels(spot, sess=sess):
+            """A spot's best hours as labels, or None."""
+            w = window(sess, spot)
             return [hour_label(w[0], 0), hour_label(w[1], 1)] if w else None
 
         def entry(sc, spot, notes, sess=sess):
@@ -112,7 +112,7 @@ def export_scores(sessions, hours, ctx, reports, now, posted=None, sun=None, reg
             when ruled out) and, for hours ruled out or stormy, why."""
             results = sess.hourly.get(spot_key(spot), [])
             why = {str(k): ns[0] for k, (s, ns) in enumerate(results) if ns and (s is None or "storms" in ns[0])}
-            out = {"id": spot_id(spot), "score": sc, "rating": out_of_10(sc), "window": window(spot)}
+            out = {"id": spot_id(spot), "score": sc, "rating": out_of_10(sc), "window": labels(spot)}
             out["notes"] = notes
             out["hourly"] = [None if s is None else round(s) for s, _ in results]
             if why:
@@ -152,16 +152,16 @@ def export_scores(sessions, hours, ctx, reports, now, posted=None, sun=None, reg
                 "fire": best >= FIRE_THRESHOLD,
                 # Surf's own call, for the site's surf mode: the best break on the surf scale, and whether it's in
                 # the day's surf event (pumping, 8/10+ on that scale)
-                "surf": surf_call(sess, posted, window),
+                "surf": surf_call(sess, posted, labels),
                 # Spearfishing's own call: the best spot for everyone (not the advanced or unchecked ones)
-                "spear": spear_call(sess, window),
+                "spear": spear_call(sess, labels),
                 "lead": {
-                    "id": slug(lead, kind) if lead else None,
+                    "id": slug(lead.spot.name, kind) if lead else None,
                     "kind": kind,
-                    "name": lead,
+                    "name": lead.spot.name if lead else None,
                     "score": best,
                     "rating": out_of_10(best),
-                    "window": window(lead) if lead else None,
+                    "window": labels(lead.spot) if lead else None,
                 },
                 "conditions": {
                     "wind_kmh": round(c["wind"]),
@@ -301,7 +301,7 @@ def conditions_here(sess, spot, hours, ctx=None):
     return out
 
 
-def surf_call(sess, posted, window):
+def surf_call(sess, posted, labels):
     """The session's best surf break, or None where no break was scored."""
     if not sess.surf:
         return None
@@ -312,19 +312,19 @@ def surf_call(sess, posted, window):
         "name": sp.name,
         "score": sc,
         "rating": out_of_10(sc),
-        "window": window(sp),
+        "window": labels(sp),
         "posted": sc >= SURF_THRESHOLD,
         "in_event": bool(in_event),
     }
 
 
-def spear_call(sess, window):
+def spear_call(sess, labels):
     """The session's best spearfishing spot for everyone, or None when every one is a no-go."""
-    best = next((x for x in sess.spear if not x[1].advanced), None)
+    best = next((x for x in sess.spear if not x.spot.advanced), None)
     if not best:
         return None
     sc, sp, _ = best
-    return {"id": spot_id(sp), "name": sp.name, "score": sc, "rating": out_of_10(sc), "window": window(sp)}
+    return {"id": spot_id(sp), "name": sp.name, "score": sc, "rating": out_of_10(sc), "window": labels(sp)}
 
 
 def lifeguards(region, hours, reports):

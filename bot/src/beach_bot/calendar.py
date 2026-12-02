@@ -9,7 +9,17 @@ from datetime import datetime, timedelta
 from .config import FIRE_THRESHOLD, KEEP_THRESHOLD, SITE_URL, SLOT_NAMES, SURF_KEEP_THRESHOLD, TZ
 from .export import clock
 from .geo import wind_kind
-from .sessions import conditions, headline, later_warning, lead_kind, out_of_10, report, top_spots, window_hours
+from .sessions import (
+    conditions,
+    headline,
+    later_warning,
+    lead_call,
+    lead_kind,
+    out_of_10,
+    report,
+    top_spots,
+    window_hours,
+)
 
 
 def day_key(sess):
@@ -19,16 +29,17 @@ def day_key(sess):
 
 def session_lines(sess, hours, ctx, reports, today):
     """One session's part of the description: its call, wind, top 3 spots, ratings, swell and temperatures."""
-    lead = headline(sess)
-    keys = window_hours(sess, lead)
+    call = lead_call(sess)
+    lead = call.spot.name if call else None
+    keys = window_hours(sess, call.spot if call else None)
     c = conditions(sess, hours, keys)
     swim = sess.best_swim
     kind = lead_kind(sess)
     where = lead or "the coast"
-    b = swim[1] if swim and kind == "swim" else None  # wind direction only means something at a beach
+    b = swim.spot if swim and kind == "swim" else None  # wind direction only means something at a beach
     rel = {"cross": "cross-shore"}.get(k := wind_kind(c["wind_deg"], b.facing), k) if b else ""
     picks = {"swim": sess.swim, "pool": sess.pools}.get(kind, [])
-    spot = next((x[1] for x in picks if x[1].name == lead), None)
+    spot = next((x.spot for x in picks if x.spot.name == lead), None)
     later = later_warning(sess, spot) if spot else None
     lines = [
         f"{SLOT_NAMES[sess.slot][1].capitalize()} {clock(sess.start)}–{clock(sess.end)}: "
@@ -70,7 +81,7 @@ def day_body(sessions, hours, ctx, reports, today):
         "and the event once none are left.",
         f"Map and every spot's score: {SITE_URL}?s={top.key}",  # opens the site on the day's best session
     ]
-    location = top.best_swim[1].name + ", NSW" if top.best_swim else None
+    location = top.best_swim.spot.name + ", NSW" if top.best_swim else None
     return title, "\n".join(lines), location
 
 
@@ -78,23 +89,23 @@ def surf_day_body(sessions, hours, ctx, reports, today):
     """Title and description for a day's surf event: "🏄 Surf 8/10 Maroubra · Sat morning". Always says surf,
     so it's never read as a swim score."""
     sessions = sorted(sessions, key=lambda s: s.start)
-    top = max(sessions, key=lambda s: s.surf[0][0])
+    top = max(sessions, key=lambda s: s.surf[0].score)
     sc, spot, _ = top.surf[0]
     names = [SLOT_NAMES[s.slot][1] for s in sessions]
     when = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " & " + names[-1]
     title = f"🏄 Surf {out_of_10(sc)}/10 {spot.name} · {top.day:%a} {when}"
     lines = ["Surf's pumping. This is the surf score, on its own scale: waves, wind and swell, not a swim.", ""]
     for s in sessions:
-        keys = window_hours(s, s.surf[0][1])
+        keys = window_hours(s, s.surf[0].spot)
         c = conditions(s, hours, keys)
         lines += [
-            f"{SLOT_NAMES[s.slot][1].capitalize()} {clock(s.start)}–{clock(s.end)}: surf {out_of_10(s.surf[0][0])}/10 "
-            f"{s.surf[0][1].name}",
+            f"{SLOT_NAMES[s.slot][1].capitalize()} {clock(s.start)}–{clock(s.end)}: "
+            f"surf {out_of_10(s.surf[0].score)}/10 {s.surf[0].spot.name}",
             f"Swell: {c['hs']:.1f}m {c['swell_dir']} @ {c['period']:.0f}s (open ocean)",
             f"Wind: {c['wind_desc']} {c['wind_dir']} {c['wind']:.0f} km/h, gusts {c['gust']:.0f}",
             "Top 3 breaks:",
         ]
-        for i, (bsc, b, notes) in enumerate([x for x in s.surf if not x[1].advanced][:3], 1):
+        for i, (bsc, b, notes) in enumerate([x for x in s.surf if not x.spot.advanced][:3], 1):
             lines.append(f"  {i}. {b.name}: {out_of_10(bsc)}/10 surf" + (f" ({', '.join(notes)})" if notes else ""))
         lines.append("")
     lines += [
@@ -246,7 +257,7 @@ def sync(sessions, hours, ctx, reports, now, cal, svc=None, doubted=()):
             day_key(todays[0]) + "su",
             todays,
             lambda s: s.surf_for_calendar,
-            lambda s: bool(s.surf) and s.surf[0][0] >= SURF_KEEP_THRESHOLD,
+            lambda s: bool(s.surf) and s.surf[0].score >= SURF_KEEP_THRESHOLD,
             surf_day_body,
             "surf",
         )
