@@ -5,7 +5,8 @@ from datetime import date
 import pytest
 from conftest import make_forecast, score
 
-from beach_bot.forecast import Reports, fresh_forecasts, hourly_rain
+from beach_bot.forecast import fresh_forecasts, hourly_rain
+from beach_bot.reports import Reports
 from beach_bot.sessions import report
 
 WED = date(2026, 11, 4)
@@ -129,7 +130,7 @@ def test_a_ruled_out_spot_gives_the_reason_not_its_other_notes():
 
 def test_rain_to_come_takes_three_models_agreeing():
     """R-RF1, on Friday 13 Nov 2026's real forecast: three models had a wet night, five a dry one."""
-    from beach_bot.forecast import consensus_rain, rain_day
+    from beach_bot.series import consensus_rain, rain_day
 
     assert [rain_day(t) for t in ("2026-11-13T09:00", "2026-11-13T10:00", "2026-11-14T09:00")] == [
         "2026-11-13",

@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 
 from beach_bot.config import TZ
-from beach_bot.forecast import Context, Reports
+from beach_bot.reports import Reports
+from beach_bot.series import Context
 from beach_bot.sessions import build_sessions, score_session
 
 # A calm, warm, clean-water hour: the kind of conditions that should be worth going for

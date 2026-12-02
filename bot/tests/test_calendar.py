@@ -6,7 +6,7 @@ from conftest import make_forecast, score
 
 from beach_bot.calendar import sync
 from beach_bot.config import TZ
-from beach_bot.forecast import Reports
+from beach_bot.reports import Reports
 
 WED = date(2026, 11, 4)
 SAT = date(2026, 11, 7)
@@ -184,7 +184,8 @@ def test_pumping_surf_gets_its_own_clearly_labelled_event():
 
 def test_the_site_gets_each_sessions_surf_call_and_whether_its_in_the_surf_event():
     from beach_bot.export import export_scores
-    from beach_bot.forecast import Context, Reports
+    from beach_bot.reports import Reports
+    from beach_bot.series import Context
 
     def pumping(t, h):
         h.update(wave_height=1.6, swell_wave_direction=100, swell_wave_period=12.0)

@@ -5,7 +5,7 @@ from datetime import date
 
 from conftest import make_forecast
 
-from beach_bot.forecast import Context
+from beach_bot.series import Context
 
 WED = date(2026, 11, 4)
 

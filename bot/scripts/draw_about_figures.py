@@ -1215,7 +1215,7 @@ def sessions_fig():
 
 def warmth_fig():
     """A day going to 30 that turns with a southerly at 4pm: the temperature, and the warmth the score counts."""
-    from beach_bot.forecast import Context
+    from beach_bot.series import Context
 
     temps = {
         5: 18,

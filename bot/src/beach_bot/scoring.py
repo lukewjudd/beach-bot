@@ -6,8 +6,9 @@ from datetime import date
 from . import swell
 from .beaches import Beach, Pool, SurfSpot
 from .config import STORM_CAPE, STORM_CODE, STORM_RAIN_PROB
-from .forecast import Context, Reports, council_name
 from .geo import in_range, swell_sector, wind_kind
+from .reports import Reports, council_name
+from .series import Context
 
 # ---------------------------------------------------------------- swell reaching a spot
 # The sea is split into wave trains (the main swell, a second swell from another direction, and the local wind
@@ -190,7 +191,7 @@ BLUEBOTTLE_PENALTY = {"Maroubra": 20, "Coogee": 10, "Bronte": 10, "Tamarama": 10
 
 def lifeguards_say(b: Beach, t: str, reports: Reports, today: date):
     """The lifeguards' report for this beach this morning (R-LG1), which only covers today. Only Randwick's
-    patrolled beaches have one; `reports` is forecast.Reports."""
+    patrolled beaches have one; `reports` is Reports."""
     if not b.lifeguard or t[:10] != today.isoformat():
         return None
     return reports.lifeguards.get(b.lifeguard)

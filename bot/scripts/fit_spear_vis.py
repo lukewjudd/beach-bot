@@ -25,7 +25,7 @@ import numpy as np
 
 from beach_bot import spear
 from beach_bot.beaches import EASTERN, NORTHERN
-from beach_bot.forecast import Context
+from beach_bot.series import Context
 
 MAX_KM = 8
 # Survey sites inside Sydney Harbour or Port Hacking, and in Botany Bay or Broken Bay (by NRMN site name)

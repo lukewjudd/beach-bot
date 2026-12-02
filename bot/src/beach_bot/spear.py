@@ -84,7 +84,7 @@ def energy(h: dict, sp: SpearSpot):
 
 
 class SpearContext:
-    """Look-backs for spearfishing on top of forecast.Context: the reef's swell over the last few days and a
+    """Look-backs for spearfishing on top of Context: the reef's swell over the last few days and a
     week of rain, cached per spot and hour (every hour of a session looks back over the same days)."""
 
     def __init__(self, ctx):

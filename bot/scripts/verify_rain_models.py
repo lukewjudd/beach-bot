@@ -15,7 +15,7 @@ from collections import defaultdict
 import requests
 
 from beach_bot.config import FORECAST_RAIN_MODELS
-from beach_bot.forecast import consensus_rain, rain_day
+from beach_bot.series import consensus_rain, rain_day
 
 POINT = (-33.95, 151.17)  # Sydney Airport
 GAUGE = "ASN00066037"

@@ -3,7 +3,7 @@ from datetime import date, datetime
 
 from conftest import make_forecast, score
 
-from beach_bot.forecast import Reports
+from beach_bot.reports import Reports
 
 WED = date(2026, 11, 4)
 MON = date(2026, 11, 2)
@@ -127,7 +127,8 @@ def test_pools_feel_the_same_breeze_as_their_beach():
 
     # The Wind bar is the pool's own wind points, so it shows the sea breeze too
     from beach_bot.beaches import POOLS
-    from beach_bot.forecast import Context, Reports
+    from beach_bot.reports import Reports
+    from beach_bot.series import Context
     from beach_bot.sessions import report
 
     rj = next(p for p in POOLS if p.name == "Ross Jones Pool")
@@ -154,8 +155,8 @@ def test_the_right_tide_never_lifts_a_pool_the_wrong_one_costs():
     # 3 Dec: McIver's at low tide beat Clovelly 90 to 88 on the tide alone. The right tide doesn't make a pool swim
     # better than the beach's; the wrong one makes it worse
     from beach_bot.beaches import POOLS
-    from beach_bot.forecast import Context
     from beach_bot.scoring import pool_parts
+    from beach_bot.series import Context
 
     mcivers = next(p for p in POOLS if p.name == "McIver's Ladies Baths")
     t = f"{WED.isoformat()}T09:00"

@@ -15,7 +15,9 @@ from datetime import date, datetime, timedelta
 
 from .beaches import EASTERN
 from .config import FIRE_THRESHOLD
-from .forecast import Context, Reports, fetch_json, fetch_weather
+from .forecast import fetch_json, fetch_weather
+from .reports import Reports
+from .series import Context
 from .sessions import build_sessions, conditions, headline, lead_kind, out_of_10, score_session
 
 ICONS = {"swim": "🏖️", "pool": "🏊"}  # terminal output only; surf never leads a session

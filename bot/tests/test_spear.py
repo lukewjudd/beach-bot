@@ -7,7 +7,7 @@ from conftest import make_forecast, score
 from beach_bot.beaches import EASTERN, NORTHERN
 from beach_bot.config import TZ
 from beach_bot.export import export_scores
-from beach_bot.forecast import Reports
+from beach_bot.reports import Reports
 from beach_bot.sessions import out_of_10
 
 WED = date(2026, 11, 4)

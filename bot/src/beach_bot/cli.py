@@ -11,7 +11,8 @@ from .beaches import REGIONS
 from .calendar import event_body, sync
 from .config import DAYS_AHEAD, TZ
 from .export import export_scores, keep_this_week, load_previous, upload_scores
-from .forecast import Context, load_data
+from .forecast import load_data
+from .series import Context
 from .sessions import build_sessions, score_session
 
 

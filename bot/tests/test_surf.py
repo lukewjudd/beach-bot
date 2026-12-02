@@ -67,7 +67,8 @@ def test_surf_never_leads_or_scores_a_session():
 
 
 def test_surf_bars_shrink_with_the_waves_like_the_score():
-    from beach_bot.forecast import Context, Reports
+    from beach_bot.reports import Reports
+    from beach_bot.series import Context
     from beach_bot.sessions import report
 
     # 7 Nov 2026 at Bondi (south end): half a metre at 6-7s with a NE breeze across it, a 2/10

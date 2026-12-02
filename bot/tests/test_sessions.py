@@ -7,7 +7,8 @@ from beach_bot.beaches import BEACHES
 from beach_bot.calendar import event_body, fingerprint
 from beach_bot.config import TZ
 from beach_bot.export import export_scores
-from beach_bot.forecast import Context, Reports
+from beach_bot.reports import Reports
+from beach_bot.series import Context
 from beach_bot.sessions import build_sessions, out_of_10, report, score_session
 
 WED = date(2026, 11, 4)
