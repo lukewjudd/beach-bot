@@ -1,0 +1,31 @@
+// Pure helpers for the page: escaping, hour labels and calendar days. No state, so they're tested on their own
+// (format.test.ts)
+
+export const esc = (s: unknown) =>
+  String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
+
+// "2pm" -> 14
+export const hourOfLabel = (t: string) => (parseInt(t, 10) % 12) + (t.endsWith("pm") ? 12 : 0);
+
+// "2pm", "4pm" -> "2–4pm"; "11am", "1pm" -> "11am–1pm"
+export const span = (a: string, b: string) => (a.slice(-2) === b.slice(-2) ? `${a.slice(0, -2)}–${b}` : `${a}–${b}`);
+
+// ---------------------------------------------------------------- calendar days (from the session dates)
+export const DAY = 86_400_000;
+export const ymd = (d: Date) => d.toISOString().slice(0, 10);
+export const parse = (iso: string) => new Date(`${iso}T00:00:00Z`); // kept in UTC so day maths is exact
+export const monday = (d: Date) => new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * DAY);
+export const dayName = (d: Date, style: "short" | "long" = "short") =>
+  d.toLocaleDateString("en-AU", { weekday: style, timeZone: "UTC" });
+/** Which week a date is in, counting this week (the one `today` is in, Monday to Sunday) as 0 */
+export const weekNumber = (date: string, today: Date) =>
+  Math.floor((parse(date).getTime() - monday(today).getTime()) / (7 * DAY));
+
+// Every day has three sessions: sunrise-11am, 11am-2pm and 2pm-sunset. The key ends with the slot code
+export type SlotCode = "am" | "md" | "pm";
+export const SLOTS: Record<SlotCode, { short: string; name: string }> = {
+  am: { short: "AM", name: "Morning" },
+  md: { short: "MID", name: "Midday" },
+  pm: { short: "PM", name: "Evening" },
+};
+export const slotOfKey = (key: string) => key.slice(-2) as SlotCode;

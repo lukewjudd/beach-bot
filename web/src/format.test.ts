@@ -1,0 +1,30 @@
+import { describe, expect, test } from "vitest";
+import { dayName, esc, hourOfLabel, span, weekNumber } from "./format";
+
+describe("hour labels", () => {
+  test("read back as the hour of the day", () => {
+    expect(["6am", "11am", "12pm", "2pm", "12am"].map(hourOfLabel)).toEqual([6, 11, 12, 14, 0]);
+  });
+  test("a span says am or pm once when both ends share it", () => {
+    expect(span("2pm", "4pm")).toBe("2–4pm");
+    expect(span("11am", "1pm")).toBe("11am–1pm");
+  });
+});
+
+describe("weeks", () => {
+  const wed = new Date("2026-12-02T00:00:00Z"); // a Wednesday
+  test("this week runs Monday to Sunday", () => {
+    expect(["2026-11-30", "2026-12-02", "2026-12-06"].map((d) => weekNumber(d, wed))).toEqual([0, 0, 0]);
+  });
+  test("next Monday starts next week, and last Sunday was last week", () => {
+    expect(weekNumber("2026-12-07", wed)).toBe(1);
+    expect(weekNumber("2026-11-29", wed)).toBe(-1);
+  });
+  test("day names don't shift with the browser's time zone", () => {
+    expect(dayName(new Date("2026-12-07T00:00:00Z"), "long")).toBe("Monday");
+  });
+});
+
+test("escaping keeps spot names and notes from being read as markup", () => {
+  expect(esc(`McIver's <b>"Ladies"</b> & co`)).toBe("McIver's &lt;b&gt;&quot;Ladies&quot;&lt;/b&gt; &amp; co");
+});

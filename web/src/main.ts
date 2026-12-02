@@ -1,7 +1,9 @@
 // Beach Bot: renders scores.json as a week of days, a summary of the chosen session, a map and a list of spots.
 
 import type { Map as LeafletMap, Marker } from "leaflet";
+import { DAY, dayName, esc, hourOfLabel, monday, parse, type SlotCode, SLOTS, slotOfKey, span, weekNumber, ymd } from "./format";
 import { ICONS } from "./icons";
+import { load, save, track } from "./prefs";
 import { renderSwellChart } from "./swellchart";
 import { height, localise, setUnit, speed, speedNum, temp, units } from "./units";
 import type { Units } from "./units";
@@ -54,31 +56,6 @@ const pill = (r: number) => `<span class="pill ${ratingClass(r)}" aria-label="${
 // (waves, not a swim), so its badge is outlined rather than filled and says "surf" to screen readers
 const badge = (kind: SpotKind, r: number, label = `${r} out of 10`) =>
   `<span class="score ${kind} ${ratingClass(r)}" aria-label="${kind === "surf" ? `surf ${label}` : label}">${ICONS[kind]}<span>${r}</span></span>`;
-const esc = (s: unknown) =>
-  String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
-// GoatCounter events (index.html counts visits under the page alone, so links don't split it): link/<spot>,
-// share/<spot>, mode/<mode> and clovelly-depth. It skips localhost, and does nothing if it's blocked
-const track = (path: string, title?: string) => {
-  try {
-    (window as unknown as { goatcounter?: { count?: (o: object) => void } }).goatcounter?.count?.({ path, title, event: true });
-  } catch {
-    // blocked or not loaded: not counted
-  }
-};
-const save = (k: string, v: string) => {
-  try {
-    localStorage.setItem(k, v);
-  } catch {
-    // storage blocked: not remembered, still works for this visit
-  }
-};
-const load = (k: string) => {
-  try {
-    return localStorage.getItem(k);
-  } catch {
-    return null;
-  }
-};
 
 let data: Scores;
 let spotsById: Record<string, Spot>;
@@ -204,24 +181,11 @@ function buoyChip(s: Session) {
   return `<span class="chip" title="Measured at the ${esc(b.name)}, ${at}">${ICONS.swell}<span class="sr-only">Measured</span> ${esc(b.name.replace(/ buoy$/, ""))} buoy <b>${height(b.hs_m)}${b.dir ? ` ${esc(b.dir)}` : ""}</b>${b.period_s ? ` @ ${Math.round(b.period_s)}s` : ""} · ${at}</span>`;
 }
 
-// ---------------------------------------------------------------- dates (calendar days, from the session dates)
-const DAY = 86_400_000;
-const ymd = (d: Date) => d.toISOString().slice(0, 10);
-const parse = (iso: string) => new Date(`${iso}T00:00:00Z`); // kept in UTC so day maths is exact
+// ---------------------------------------------------------------- dates (the helpers are in format.ts)
 const today = () => parse(data.generated_at.slice(0, 10)); // generated_at is Sydney local time
-const monday = (d: Date) => new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * DAY);
-const dayName = (d: Date, style: "short" | "long" = "short") =>
-  d.toLocaleDateString("en-AU", { weekday: style, timeZone: "UTC" });
-// Every day has three sessions: sunrise-11am, 11am-2pm and 2pm-sunset. The key ends with the slot code
-type SlotCode = "am" | "md" | "pm";
-const SLOTS: Record<SlotCode, { short: string; name: string }> = {
-  am: { short: "AM", name: "Morning" },
-  md: { short: "MID", name: "Midday" },
-  pm: { short: "PM", name: "Evening" },
-};
-const slotOf = (s: Session) => s.key.slice(-2) as SlotCode;
+const slotOf = (s: Session) => slotOfKey(s.key);
 const slotName = (s: Session) => SLOTS[slotOf(s)].name;
-const weekOf = (s: Session) => Math.floor((parse(s.date).getTime() - monday(today()).getTime()) / (7 * DAY));
+const weekOf = (s: Session) => weekNumber(s.date, today());
 
 // ---------------------------------------------------------------- loading and refreshing
 // Eastern / Northern. Switching reloads the page on the other region, so the map starts fresh on its coast
@@ -652,11 +616,6 @@ function whyNotWorth(s: Session) {
 }
 
 // ---------------------------------------------------------------- hour by hour
-// "2pm" -> 14
-const hourOfLabel = (t: string) => (parseInt(t, 10) % 12) + (t.endsWith("pm") ? 12 : 0);
-
-// "2pm", "4pm" -> "2–4pm"; "11am", "1pm" -> "11am–1pm"
-const span = (a: string, b: string) => (a.slice(-2) === b.slice(-2) ? `${a.slice(0, -2)}–${b}` : `${a}–${b}`);
 
 // A row of hours for one spot: each coloured by its own score, the best two hours (what the score is) ringed,
 // storms and ruled-out hours marked, and hours already gone faded. The score stays the best stretch; this shows
@@ -1038,8 +997,6 @@ function whyNot(s: Session, spot: Spot) {
   const why = s.ruled_out?.[spot.id];
   return why ?? "not scored"; // lower case, like the notes on spots that are scored
 }
-
-const COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
 
 // Surf mode only: the week's swell, hour by hour. Redrawn when the session or the window width changes
 function renderChart(s: Session) {
