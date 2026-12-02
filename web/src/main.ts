@@ -46,7 +46,9 @@ const STALE_MINS = 90;
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
 // Traffic lights: green is worth going (the calendar's bar), amber is so-so, red is don't bother
-const ratingClass = (r: number) => (r >= 8 ? "r-green" : r >= 5 ? "r-amber" : "r-red");
+// Worth it: the bot's bar (thresholds.post, 80 points), as a rating out of 10. Green from there
+const worthIt = () => (data ? data.thresholds.post / 10 : 8);
+const ratingClass = (r: number) => (r >= worthIt() ? "r-green" : r >= 5 ? "r-amber" : "r-red");
 const pill = (r: number) => `<span class="pill ${ratingClass(r)}" aria-label="${r} out of 10">${r}</span>`;
 // A spot's score with an icon for its kind: the same badge as its pin on the map. Surf is on its own scale
 // (waves, not a swim), so its badge is outlined rather than filled and says "surf" to screen readers
@@ -182,7 +184,7 @@ const worth = (s: Session) =>
   mode === "surf"
     ? !!s.surf?.posted
     : mode === "spear"
-      ? (s.spear?.rating ?? 0) >= 8
+      ? (s.spear?.rating ?? 0) >= worthIt()
       : s.posted || (s.confidence === "low" && s.lead.score >= data.thresholds.post);
 // Ranking: score, with the favourite winning close calls like the headline does
 const rankScore = (x: SpotScore | undefined) =>
@@ -534,7 +536,7 @@ function renderWeek() {
     // A good day all day: morning, midday and evening each 8+ (green), finished ones on the call they had
     const great = (["am", "md", "pm"] as SlotCode[]).every((code) => {
       const f = daySessions.find(({ s }) => slotOf(s) === code && hasCall(s));
-      return !!f && call(f.s).rating >= 8;
+      return !!f && call(f.s).rating >= worthIt();
     });
     const slot = (code: SlotCode) => {
       // A session can have no call in this mode (no surf break scored, every spearfishing spot a no-go)
@@ -601,7 +603,7 @@ function whyWorth(s: Session) {
     Light: "good light",
   };
   const good = Object.entries(rep)
-    .filter(([k, v]) => v >= 8 && say[k])
+    .filter(([k, v]) => v >= worthIt() && say[k])
     .sort((a, b) => b[1] - a[1])
     .slice(0, 4)
     .map(([k]) => say[k]);
