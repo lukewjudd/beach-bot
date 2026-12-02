@@ -1,5 +1,6 @@
 """scores.json for the map site, and uploading it to the public bucket."""
 
+import gzip
 import json
 from datetime import timedelta
 
@@ -480,7 +481,9 @@ def load_previous(bucket, name):
     from google.cloud import storage
 
     try:
-        return json.loads(storage.Client().bucket(bucket).blob(name).download_as_bytes())
+        raw = storage.Client().bucket(bucket).blob(name).download_as_bytes()
+        # Stored gzipped (see upload_scores); the client normally unzips it, but not if it's served as stored
+        return json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
     except Exception as e:
         print(f"no previous scores ({e}); past sessions start fresh")
         return None
@@ -491,5 +494,8 @@ def upload_scores(data, bucket, name):
 
     blob = storage.Client().bucket(bucket).blob(name)
     blob.cache_control = "public, max-age=300"
-    blob.upload_from_string(json.dumps(data), content_type="application/json")
+    # Gzipped: about 14 times smaller (850 KB to 60 KB), and what's sent to every visitor is most of the bucket's
+    # cost. Storage unzips it for anything that doesn't accept gzip
+    blob.content_encoding = "gzip"
+    blob.upload_from_string(gzip.compress(json.dumps(data).encode()), content_type="application/json")
     print(f"uploaded gs://{bucket}/{name}")

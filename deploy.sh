@@ -63,6 +63,20 @@ g run jobs deploy beach-bot --source bot --region "$REGION" \
   --set-env-vars "BEACH_CALENDAR_ID=$CALENDAR_ID,BEACH_CALENDAR_ID_NORTH=$CALENDAR_ID_NORTH,BEACH_BUCKET=$BUCKET" \
   --max-retries 1 --task-timeout 600
 
+echo "→ Image cleanup"
+# Every deploy leaves a ~75 MB image in Artifact Registry, billed past the first 0.5 GB: keep the three newest
+# (the running one and two to roll back to) and let the registry delete the rest, about once a day
+POLICY=$(mktemp)
+cat > "$POLICY" <<'JSON'
+[
+  {"name": "keep-newest-3", "action": {"type": "Keep"}, "mostRecentVersions": {"keepCount": 3}},
+  {"name": "delete-older", "action": {"type": "Delete"}, "condition": {"olderThan": "1d"}}
+]
+JSON
+g artifacts repositories set-cleanup-policies cloud-run-source-deploy --location "$REGION" \
+  --policy "$POLICY" --no-dry-run >/dev/null
+rm -f "$POLICY"
+
 g run jobs add-iam-policy-binding beach-bot --region "$REGION" \
   --member "serviceAccount:$SA" --role roles/run.invoker >/dev/null
 

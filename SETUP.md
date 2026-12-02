@@ -66,7 +66,7 @@ To preview without touching the calendar, from `bot/`:
 Re-run `./deploy.sh` after any change to the bot.
 
 ## Map site
-Every run also uploads `scores.json` to the public bucket `<PROJECT>-beach-scores`. The site in `web/` reads that file. It's built and published to GitHub Pages by `.github/workflows/pages.yml` on every push to `main` that touches `web/`. In the repo's **Settings → Pages**, the source must be **GitHub Actions**.
+Every run also uploads `scores.json` to the public bucket `<PROJECT>-scores-syd` (gzipped). The site in `web/` reads that file. It's built and published to GitHub Pages by `.github/workflows/pages.yml` on every push to `main` that touches `web/`. In the repo's **Settings → Pages**, the source must be **GitHub Actions**.
 
 To work on the site locally:
 ```bash

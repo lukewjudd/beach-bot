@@ -2,6 +2,10 @@
 
 What changed and why, newest first. Dates are Sydney time.
 
+## 2026-12-02
+
+- **Cheaper to run.** The scores files are now stored gzipped (eastern 850 KB to 60 KB, northern 1.4 MB to 100 KB), so each visit downloads about 14 times less from the bucket, which was most of its cost. The deploy also sets a cleanup rule on Artifact Registry: keep the three newest bot images and delete older ones, instead of keeping all 61 (2 GB).
+
 ## 2026-12-01
 
 - **Wylie's Baths reopens Tuesday 8 December.** The wall repairs are expected to be done by then, so 7 December is the last day it's ruled out (it was 8 December, which kept the reopening day closed). Rule R-P11.
