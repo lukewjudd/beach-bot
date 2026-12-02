@@ -34,6 +34,8 @@ def load_history(start, end):
             "start_date": lead,
             "end_date": end.isoformat(),
         },
+        timeout=180,  # years of hours: slow to answer
+        tries=1,
     )
     sea = fetch_json(
         "https://marine-api.open-meteo.com/v1/marine",
@@ -49,6 +51,8 @@ def load_history(start, end):
             "start_date": lead,
             "end_date": end.isoformat(),
         },
+        timeout=180,  # years of hours: slow to answer
+        tries=1,
     )
     hours = {}
     for i, t in enumerate(wx["hourly"]["time"]):

@@ -4,6 +4,7 @@ What changed and why, newest first. Dates are Sydney time.
 
 ## 2026-12-02
 
+- **Slow feeds no longer stall a run.** About 1 run in 5 took around 8 minutes. Open-Meteo now gets 30 seconds to answer (it was 180) and is tried up to three times a few seconds apart, instead of failing the run and starting it again. Only hangs, dropped connections and server errors are retried, never "too many requests". When the wave buoys' server is down, the run now notices once, after two short tries, instead of once per region after three long ones. The backtest keeps its long timeout.
 - **Cheaper to run.** The scores files are now stored gzipped (eastern 850 KB to 60 KB, northern 1.4 MB to 100 KB), so each visit downloads about 14 times less from the bucket, which was most of its cost. The deploy also sets a cleanup rule on Artifact Registry: keep the three newest bot images and delete older ones, instead of keeping all 61 (2 GB).
 
 ## 2026-12-01

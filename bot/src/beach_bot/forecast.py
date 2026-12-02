@@ -8,6 +8,7 @@ import math
 import re
 import sys
 import tarfile
+import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from collections import defaultdict
@@ -35,19 +36,36 @@ from .config import (
     WARMTH_LAND_MIN_SEA,
 )
 
-
-def fetch_json(url, params):
-    r = requests.get(url, params=params, timeout=180)  # multi-year backtest requests are slow
-    r.raise_for_status()
-    return r.json()
+LIVE_TIMEOUT = (10, 30)  # s to connect, s to wait for an answer: Open-Meteo usually answers in under a second
+RETRY_AFTER = (3, 8)  # s before the second and third tries
 
 
-def fetch_weather(url, params):
+def fetch_json(url, params, timeout=LIVE_TIMEOUT, tries=3):
+    """Now and then a request hangs (Open-Meteo, mostly at :15 past, when the bot runs). A fresh try nearly always
+    gets through, so wait briefly and try again, rather than wait minutes and fail the whole run. Only a hang, a
+    dropped connection or a server error is tried again: never "too many requests" (Beachwatch allows 24 a
+    minute) or a bad request."""
+    for attempt in range(tries):
+        try:
+            r = requests.get(url, params=params, timeout=timeout)
+            if r.status_code < 500 or attempt == tries - 1:
+                r.raise_for_status()
+                return r.json()
+            err = requests.HTTPError(f"{r.status_code} from {url}")
+        except (requests.Timeout, requests.ConnectionError) as e:
+            if attempt == tries - 1:
+                raise
+            err = e
+        print(f"retrying {url} ({err})", file=sys.stderr)
+        time.sleep(RETRY_AFTER[min(attempt, len(RETRY_AFTER) - 1)])
+
+
+def fetch_weather(url, params, **fetch):
     """There's no model grid cell on the coast itself: the nearest land cell is ~7km inland
     (too hot, too calm) and the coastal cell is over the water (too cool, too windy). The beach
     sits between them, so average the two. Wind direction is averaged as a vector."""
-    land = fetch_json(url, {**params, "cell_selection": "land"})
-    sea = fetch_json(url, {**params, "cell_selection": "sea"})
+    land = fetch_json(url, {**params, "cell_selection": "land"}, **fetch)
+    sea = fetch_json(url, {**params, "cell_selection": "sea"}, **fetch)
     out = {**land, "hourly": {"time": land["hourly"]["time"]}}
     for k, lv in land["hourly"].items():
         if k == "time":
@@ -232,8 +250,9 @@ _BUOYS = {}
 
 
 def _buoy_features(hour):
-    """Every Sydney buoy's last day, fetched once per run (both regions read it) and tried three times: the server
-    is slow at times."""
+    """Every Sydney buoy's last day, fetched once per run (both regions read it). The server is often down, and
+    then can take a minute to say so: two short tries, and an outage is remembered for the run too, so the second
+    region doesn't wait for it again. The buoys only feed the readings on the day, so going without is cheap."""
     if hour in _BUOYS:
         return _BUOYS[hour]
     since = (datetime.fromisoformat(hour + ":00").replace(tzinfo=TZ) - timedelta(hours=24)).astimezone(UTC)
@@ -249,16 +268,17 @@ def _buoy_features(hour):
         "LATITUDE > -34.2 AND LATITUDE < -33.4 AND LONGITUDE > 151",
     }
     err = None
-    for _ in range(3):
+    for _ in range(2):
         try:
             # It turns away python-requests' own user agent
-            r = requests.get(BUOY_WFS, params=params, headers={"User-Agent": "beach-bot"}, timeout=90)
+            r = requests.get(BUOY_WFS, params=params, headers={"User-Agent": "beach-bot"}, timeout=LIVE_TIMEOUT)
             r.raise_for_status()
             _BUOYS[hour] = r.json()["features"]
             return _BUOYS[hour]
         except Exception as e:
             err = e
     print(f"wave buoys unavailable ({err})", file=sys.stderr)
+    _BUOYS[hour] = None
     return None
 
 
