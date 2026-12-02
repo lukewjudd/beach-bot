@@ -885,7 +885,10 @@ async function share(id: string, btn: HTMLElement) {
   setTimeout(() => (btn.textContent = "Share"), 2000);
 }
 
-function renderSpots(s: Session) {
+// The list is rebuilt whole, so keep keyboard focus on the control that had it (see keepFocus)
+const renderSpots = (s: Session) => keepFocus(() => drawSpots(s));
+
+function drawSpots(s: Session) {
   const byId = Object.fromEntries(s.scores.map((x) => [x.id, x]));
   const spots = data.spots.filter(shows);
   // Swims and pools first: surf is on its own scale, so a surf 8 never sits above a swim 7
@@ -1021,7 +1024,24 @@ new ResizeObserver(() => {
   }
 }).observe($("swell-chart"));
 
-function render() {
+// Sections are rebuilt whole on every change, which drops keyboard focus to the page: note the focused control by
+// its data- attributes (or, without any, its class) and its spot's card, and focus the same one in the new markup
+function keepFocus(draw: () => void) {
+  const el = document.activeElement as HTMLElement | null;
+  const attrs = el ? [...el.attributes].filter((a) => a.name.startsWith("data-")) : [];
+  const which = attrs.length
+    ? attrs.map((a) => `[${a.name}="${CSS.escape(a.value)}"]`).join("")
+    : el?.classList[0] ? `.${CSS.escape(el.classList[0])}` : "";
+  draw();
+  if (!el || !which || el.isConnected || el === document.body) return; // nothing to find, or it survived
+  const card = el.closest<HTMLElement>("[data-id]");
+  const scope = card && card !== el ? `[data-id="${CSS.escape(card.dataset.id ?? "")}"] ` : "";
+  document.querySelector<HTMLElement>(`${scope}${el.tagName.toLowerCase()}${which}`)?.focus({ preventScroll: true });
+}
+
+const render = () => keepFocus(draw);
+
+function draw() {
   const s = data.sessions[current];
   week = weekOf(s);
   renderWeek();

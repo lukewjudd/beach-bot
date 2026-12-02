@@ -8,6 +8,7 @@ What changed and why, newest first. Dates are Sydney time.
   - The About dialog's 17 drawings load the first time it opens, not with the page: the first download drops from about 191 KB to 36 KB.
   - "Worth it" (8/10) comes from the scores file's own threshold everywhere, not a literal 8 in four places.
   - The site's pure helpers (escaping, hour labels, calendar weeks) are in `format.ts`, and the browser's settings and visit counter in `prefs.ts`. The site has its first tests (Vitest, run in CI) for those helpers.
+  - Keyboard focus stays where it was when the page redraws. Picking a session, or opening or closing a spot's card, used to rebuild the button you'd just pressed and drop focus to the top of the page.
 - **Tidier bot internals, same behaviour** (chunk D of the review; the scores file is byte-for-byte the same, checked by the export test).
   - Each kind of spot says what it is (`kind`), and its map pin and swell window key come from that, instead of five separate checks (one guessed from which fields a spot had).
   - The day's reports (Beachwatch, lifeguards, council, buoys) are one plain object, `Reports`, passed as `reports`, instead of a dict that also carried attributes and travelled under the name `beachwatch`.
