@@ -4,6 +4,8 @@ What changed and why, newest first. Dates are Sydney time.
 
 ## 2026-12-02
 
+- **Tidier site, a lighter first load** (chunk E of the review).
+  - The About dialog's 17 drawings load the first time it opens, not with the page: the first download drops from about 191 KB to 36 KB.
 - **Tidier bot internals, same behaviour** (chunk D of the review; the scores file is byte-for-byte the same, checked by the export test).
   - Each kind of spot says what it is (`kind`), and its map pin and swell window key come from that, instead of five separate checks (one guessed from which fields a spot had).
   - The day's reports (Beachwatch, lifeguards, council, buoys) are one plain object, `Reports`, passed as `reports`, instead of a dict that also carried attributes and travelled under the name `beachwatch`.

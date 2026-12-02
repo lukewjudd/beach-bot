@@ -9,8 +9,6 @@ import { pickRegion, REGIONS } from "./regions";
 import "./style.css";
 import type { Scores, Session, SpearCall, Spot, SpotKind, SpotScore, SurfCall, Water } from "./types";
 
-// the About dialog's figures, drawn by bot/scripts/draw_about_figures.py
-const figures = import.meta.glob<string>("./about/*.svg", { query: "?raw", import: "default", eager: true });
 
 // Reload for new code, at most once a minute so a real outage can't loop. False if it's just done so.
 function reloadForCode() {
@@ -430,8 +428,14 @@ function toggleWind() {
 
 function wireControls() {
   const about = $("about") as HTMLDialogElement;
-  for (const el of about.querySelectorAll<HTMLElement>("[data-how]")) el.innerHTML = figures[`./about/${el.dataset.how}.svg`] ?? "";
-  $("about-open").addEventListener("click", () => about.showModal());
+  let drawn = false;
+  $("about-open").addEventListener("click", async () => {
+    about.showModal();
+    if (drawn) return;
+    drawn = true;
+    const { figures } = await import("./about-figures");
+    for (const el of about.querySelectorAll<HTMLElement>("[data-how]")) el.innerHTML = figures[`./about/${el.dataset.how}.svg`] ?? "";
+  });
   $("about-close").addEventListener("click", () => about.close());
   about.addEventListener("click", (e) => {
     if (e.target === about) about.close(); // a tap on the backdrop
