@@ -31,6 +31,14 @@ class Beach:
     # "lagoon"). Sheltered spots get no ocean swell and never lead a session (R-H1); the site has a tick for each
     water: str = "ocean"
     unpatrolled: bool = False  # Beachwatch says it has no lifeguards: a label on the site, nothing more (R-PT5)
+    # The beach's own quirks (the scorer reads these; most beaches keep the defaults):
+    wind_shelter: tuple | None = None  # (from, to): wind from here is blocked by a headland, +10 (R-W6)
+    wind_exposed: tuple | None = None  # (from, to): wind from here funnels in, -15 (R-W7)
+    southerly_change: int = 40  # points a southerly buster (gusts 54+) costs (R-W5); less where the cliffs block it
+    bluebottles: int = 5  # points when they're about (R-B1): the beaches that catch them most lose more
+    bluebottles_ne: int | None = None  # instead, when it's a north-easter bringing them (Clovelly's inlet: few)
+    swell_out: tuple | None = None  # (offshore Hs m, sectors, why): swell that rules it out whatever the beach (R-S3)
+    over_limit: str | None = None  # how a no-go over swim_limit is put, where "~1.3m at the beach" isn't apt (R-S5)
     notes: list = field(default_factory=list)
 
     @property
@@ -40,9 +48,39 @@ class Beach:
 
 
 BEACHES = [
-    Beach("Bondi (north end)", 150, {"NE": 0.3, "E": 0.5, "SE": 0.8, "S": 0.9}, 5, 20, 7, "Bondi Beach"),
-    Beach("Tamarama", 100, {"NE": 0.8, "E": 1.0, "SE": 0.9, "S": 0.6}, 1, 5, 8, "Tamarama Beach", swim_limit=0.9),
-    Beach("Bronte", 90, {"NE": 0.8, "E": 1.0, "SE": 0.9, "S": 0.6}, 1, 10, 7, "Bronte Beach"),
+    Beach(
+        "Bondi (north end)",
+        150,
+        {"NE": 0.3, "E": 0.5, "SE": 0.8, "S": 0.9},
+        5,
+        20,
+        7,
+        "Bondi Beach",
+        wind_shelter=(0, 70),  # R-W6: under Ben Buckler, out of the NE
+        wind_exposed=(160, 200),  # R-W7: a southerly blows straight up the beach
+    ),
+    Beach(
+        "Tamarama",
+        100,
+        {"NE": 0.8, "E": 1.0, "SE": 0.9, "S": 0.6},
+        1,
+        5,
+        8,
+        "Tamarama Beach",
+        swim_limit=0.9,
+        bluebottles=10,
+    ),
+    Beach(
+        "Bronte",
+        90,
+        {"NE": 0.8, "E": 1.0, "SE": 0.9, "S": 0.6},
+        1,
+        10,
+        7,
+        "Bronte Beach",
+        southerly_change=20,
+        bluebottles=10,
+    ),
     Beach(
         "Clovelly",
         120,
@@ -53,6 +91,10 @@ BEACHES = [
         "Clovelly Beach",
         lifeguard="Clovelly Beach",
         snorkel=True,
+        southerly_change=20,
+        bluebottles=8,
+        bluebottles_ne=3,  # the inlet faces south-east: a north-easter brings few in
+        swell_out=(2.5, ("E", "SE"), "too much swell in the inlet"),
     ),
     Beach(
         "Gordons Bay",
@@ -65,6 +107,7 @@ BEACHES = [
         swim_limit=0.6,
         snorkel=True,
         unpatrolled=True,
+        over_limit="waves in the bay",  # the council's words for it
     ),
     Beach(
         "Coogee",
@@ -76,6 +119,7 @@ BEACHES = [
         "Coogee Beach",
         poor_grade=True,
         lifeguard="Coogee Beach",
+        bluebottles=10,
     ),
     Beach(
         "Maroubra",
@@ -86,6 +130,7 @@ BEACHES = [
         6,
         "Maroubra Beach",
         lifeguard="Maroubra Beach",
+        bluebottles=20,  # catches the most
     ),
     Beach("Malabar", 110, {"NE": 0.25, "E": 0.45, "SE": 0.5, "S": 0.3}, 1, 5, 3, "Malabar Beach"),
     Beach(

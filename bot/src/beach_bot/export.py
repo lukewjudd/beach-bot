@@ -272,8 +272,7 @@ def conditions_here(sess, spot, hours, ctx=None):
         "wind_dir": compass(wdir),
         "wind_kind": "light" if round(kmh) < 8 else wind_kind(wdir, spot.facing),
     }
-    sheltered = getattr(spot, "wind_shelter", None) and in_range(wdir, *spot.wind_shelter)
-    sheltered = sheltered or (spot.name == "Bondi (north end)" and 0 <= wdir <= 70)  # R-W6: under Ben Buckler
+    sheltered = getattr(spot, "wind_shelter", None) and in_range(wdir, *spot.wind_shelter)  # R-W6 for beaches
     if sheltered and round(kmh) >= 8:
         out["wind_kind"] += ", sheltered"
     if isinstance(spot, SpearSpot):

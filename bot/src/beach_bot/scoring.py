@@ -108,12 +108,10 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today:
     sector = swell_sector(sdir)
     hb = at_beach(h, b)
     calm = 15 if hb < 0.5 else -20 if hb > 0.8 else 0
-    if b.name == "Clovelly" and hs > 2.5 and sector in ("E", "SE"):  # R-S3
-        calm, nogo = None, nogo or "too much swell in the inlet"
-    elif hb > b.swim_limit and b.name == "Gordons Bay":  # R-S5: the council's "waves in the bay"
-        calm, nogo = None, nogo or "waves in the bay"
-    elif hb > b.swim_limit:
-        calm, nogo = None, nogo or f"~{hb:.1f}m at the beach"
+    if b.swell_out and hs > b.swell_out[0] and sector in b.swell_out[1]:  # R-S3
+        calm, nogo = None, nogo or b.swell_out[2]
+    elif hb > b.swim_limit:  # R-S5 for Gordons Bay's wording
+        calm, nogo = None, nogo or b.over_limit or f"~{hb:.1f}m at the beach"
 
     # Wind (§4.1)
     kind = wind_kind(wdir, b.facing)
@@ -122,12 +120,12 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today:
         w -= 25
     gust = h.get("wind_gusts_10m") or 0
     w -= 15 if gust >= 45 else 8 if gust >= 35 else 0
-    if 0 <= wdir <= 70 and b.name == "Bondi (north end)":  # R-W6
+    if b.wind_shelter and in_range(wdir, *b.wind_shelter):  # R-W6
         w += 10
-    if 160 <= wdir <= 200 and b.name == "Bondi (north end)":  # R-W7
+    if b.wind_exposed and in_range(wdir, *b.wind_exposed):  # R-W7
         w -= 15
     if gust >= 54 and 160 <= wdir <= 250:  # R-W5
-        w -= 20 if b.name in ("Clovelly", "Bronte") else 40
+        w -= b.southerly_change
         notes.append("southerly change")
 
     q_notes = []
@@ -161,14 +159,14 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today:
     # some sighted takes the beach's full penalty whatever the wind's done.
     stingers = lg["stingers"] if lg else None
     if stingers == "seen":
-        extras -= BLUEBOTTLE_PENALTY.get(b.name, 5)
+        extras -= b.bluebottles
         notes.append("bluebottles reported")
     elif stingers is None and month in (11, 12, 1, 2, 3) and not b.harbour:  # they don't make it into the harbour
         w24, dirs = ctx.mean_wind(t, 24)
         ne = sum(20 <= d <= 70 for d in dirs) > len(dirs) / 2 if dirs else False
         south = sum(135 <= d <= 200 for d in dirs) > len(dirs) / 2 if dirs else False
         if (ne or south) and w24 >= 20:
-            pen = 3 if ne and b.name == "Clovelly" else BLUEBOTTLE_PENALTY.get(b.name, 5)
+            pen = b.bluebottles_ne if ne and b.bluebottles_ne is not None else b.bluebottles
             extras -= pen * (2 if w24 >= 30 else 1)
             if pen >= 8:
                 notes.append("bluebottles possible")
@@ -183,10 +181,6 @@ def score_swim_hour(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, t
     if nogo:
         return None, [nogo]  # just the reason it's a no-go
     return max(0, min(100, SWIM_BASE + sum(parts.values()))), notes
-
-
-# Bluebottle penalty by beach (R-B1): Maroubra catches the most; Clovelly's inlet only on a southerly
-BLUEBOTTLE_PENALTY = {"Maroubra": 20, "Coogee": 10, "Bronte": 10, "Tamarama": 10, "Clovelly": 8}
 
 
 def lifeguards_say(b: Beach, t: str, reports: Reports, today: date):
