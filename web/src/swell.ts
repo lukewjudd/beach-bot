@@ -49,8 +49,8 @@ export function swellLayer(map: L.Map, regionId: string): Swell {
   let last = 0;
   let travel = 0; // px the swell has moved since the layer was switched on; only ever grows
 
-  const colour = () =>
-    getComputedStyle(container).getPropertyValue("--swell") // the map's own: it changes over the aerial photo.trim() || "rgba(255, 255, 255, .6)";
+  // The map's own colour: it changes over the aerial photo
+  const colour = () => getComputedStyle(container).getPropertyValue("--swell").trim() || "rgba(255, 255, 255, .6)";
 
   function resize() {
     const dpr = window.devicePixelRatio || 1;

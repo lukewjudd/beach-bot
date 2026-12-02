@@ -1,4 +1,6 @@
-// Shape of scores.json, written by the bot (bot/src/beach_bot/export.py) on every run.
+// Shape of scores-<region>.json, written by the bot (bot/src/beach_bot/export.py) on every run. scores.sample.ts
+// (a real export, written by bot/tests/test_run.py) is type-checked against it, so a field the bot adds has to be
+// added here too. Changing the shape: see SCHEMA in bot/src/beach_bot/config.py.
 
 // The sheltered waters: beaches there get no ocean swell and never lead a session, and each has its own tick
 export type Water = "harbour" | "pittwater" | "botany" | "lagoon";
@@ -63,6 +65,10 @@ export interface Session {
   start: string;
   end: string;
   started: boolean;
+  /** Called once it started and kept as it stood until the week is out */
+  frozen?: boolean;
+  /** Called with Beachwatch's forecast for the day (the bot re-calls a frozen session once it arrives) */
+  beachwatch?: boolean;
   /** Worth it on the site: 8/10 or better */
   posted: boolean;
   /** In the shared calendar's event for the day: 9/10 or better (or still above 8 once in) */
@@ -86,7 +92,7 @@ export interface Session {
     swell_m: number;
     swell_dir: string;
     /** Where the swell comes from, in degrees, for the map's swell layer */
-    swell_deg?: number;
+    swell_deg: number;
     /** Every wave train at the middle of the best hours, for surf mode: main swell, second swell, wind chop */
     trains?: { kind: "swell" | "swell2" | "chop"; m: number; dir: string; deg: number; s: number }[];
     period_s: number;
@@ -137,9 +143,18 @@ export interface LifeguardReport {
   rips: string | null;
   bluebottles: string | null;
   description: string | null;
+  /** Wave height as a number, the largest the report gives */
+  waves_m?: number | null;
+  /** Bluebottles, as the scorer reads them: none, seen, or not said */
+  stingers?: "none" | "seen" | null;
+  /** What the swell model and the sea temperature model had for that beach at that hour */
+  modelled_m?: number | null;
+  modelled_water_c?: number | null;
 }
 
 export interface Scores {
+  /** The shape's version: the site asks for a reload when it's newer than SCHEMA in main.ts */
+  schema?: number;
   region?: { id: string; name: string; key: string };
   generated_at: string;
   thresholds: { post: number; fire: number; surf?: number };
@@ -152,6 +167,10 @@ export interface Scores {
   buoys?: Buoy[];
   /** Every forecast hour, for surf mode's swell chart */
   swell_hours?: SwellHours | null;
+  /** The bot's own memory, carried from run to run; the site doesn't read these */
+  buoy_log?: unknown[];
+  lifeguard_log?: unknown[];
+  calendar_doubted?: string[];
 }
 
 /** Hour i is `start` (Sydney local) plus i hours. Each train is [height m, from deg, period s], or null */

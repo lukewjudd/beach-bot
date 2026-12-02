@@ -37,10 +37,10 @@ from .config import (
 )
 
 LIVE_TIMEOUT = (10, 30)  # s to connect, s to wait for an answer: Open-Meteo usually answers in under a second
-RETRY_AFTER = (3, 8)  # s before the second and third tries
+RETRY_AFTER = (5, 20, 45)  # s before each further try: a hang can outlast a few seconds (2 Dec 2026: 40s)
 
 
-def fetch_json(url, params, timeout=LIVE_TIMEOUT, tries=3):
+def fetch_json(url, params, timeout=LIVE_TIMEOUT, tries=4):
     """Now and then a request hangs (Open-Meteo, mostly at :15 past, when the bot runs). A fresh try nearly always
     gets through, so wait briefly and try again, rather than wait minutes and fail the whole run. Only a hang, a
     dropped connection or a server error is tried again: never "too many requests" (Beachwatch allows 24 a
@@ -96,7 +96,28 @@ def fetch_weather(url, params, **fetch):
     return out
 
 
-def load_data(region=EASTERN):
+_RUN = {}
+
+
+def once(feed, key, fetch):
+    """A feed both regions read, fetched once per run: `key` (the hour) keeps a long local session from reusing an
+    old answer. An outage is remembered too (as the exception, raised again), so the second region doesn't wait
+    for it a second time."""
+    if (feed, key) not in _RUN:
+        try:
+            _RUN[feed, key] = fetch()
+        except Exception as e:
+            _RUN[feed, key] = e
+    if isinstance(_RUN[feed, key], Exception):
+        raise _RUN[feed, key]
+    return _RUN[feed, key]
+
+
+def load_data(region=EASTERN, now=None):
+    """Everything the run scores from, as of `now` (one clock for the whole run, so a run that straddles midnight
+    doesn't mix two todays)."""
+    now = now or datetime.now(TZ)
+    hour = now.strftime("%Y-%m-%dT%H")
     wx = fetch_weather(
         "https://api.open-meteo.com/v1/forecast",
         {
@@ -126,16 +147,16 @@ def load_data(region=EASTERN):
         },
     )
     try:
-        bw = fetch_json("https://api.beachwatch.nsw.gov.au/public/sites/geojson", {})
-        beachwatch = fresh_forecasts(bw["features"], datetime.now(TZ).date())
+        bw = once("beachwatch", hour, lambda: fetch_json("https://api.beachwatch.nsw.gov.au/public/sites/geojson", {}))
+        beachwatch = fresh_forecasts(bw["features"], now.date())
     except Exception as e:  # Beachwatch down: fall back to rain rules
         print(f"Beachwatch unavailable ({e}); using rain thresholds", file=sys.stderr)
         beachwatch = {}
     beachwatch = Reports(
         beachwatch,
-        lifeguard_reports(datetime.now(TZ).date()),
+        lifeguard_reports(now.date(), hour),
         council_statuses() if region.council_status else {},
-        buoy_readings(region.buoys, datetime.now(TZ)),
+        buoy_readings(region.buoys, now),
     )
 
     hours = {}
@@ -144,9 +165,9 @@ def load_data(region=EASTERN):
     for i, t in enumerate(sea["hourly"]["time"]):
         if t in hours:
             hours[t].update({k: v[i] for k, v in sea["hourly"].items() if k != "time"})
-    past_rain(hours, datetime.now(TZ), region.forecast_point)
-    gauge_rain(hours, region.rain_gauges)
-    measured_water(hours, region, beachwatch.lifeguards, datetime.now(TZ).date())
+    past_rain(hours, now, region.forecast_point)
+    gauge_rain(hours, region.rain_gauges, hour)
+    measured_water(hours, region, beachwatch.lifeguards, now.date())
     sun = {
         d: (datetime.fromisoformat(r), datetime.fromisoformat(s))
         for d, r, s in zip(wx["daily"]["time"], wx["daily"]["sunrise"], wx["daily"]["sunset"], strict=True)
@@ -242,19 +263,18 @@ def buoy_readings(sites, now):
     buoys give Hs from zero crossings (WHTH), the IMOS ones spectral Hs (WSSH): near enough the same thing."""
     if not sites:
         return []
-    feats = _buoy_features(now.strftime("%Y-%m-%dT%H"))
-    return parse_buoys(feats, sites) if feats is not None else []
-
-
-_BUOYS = {}
+    hour = now.strftime("%Y-%m-%dT%H")
+    try:
+        return parse_buoys(once("buoys", hour, lambda: _buoy_features(hour)), sites)
+    except Exception as e:  # the readings on the day go without
+        print(f"wave buoys unavailable ({e})", file=sys.stderr)
+        return []
 
 
 def _buoy_features(hour):
-    """Every Sydney buoy's last day, fetched once per run (both regions read it). The server is often down, and
-    then can take a minute to say so: two short tries, and an outage is remembered for the run too, so the second
-    region doesn't wait for it again. The buoys only feed the readings on the day, so going without is cheap."""
-    if hour in _BUOYS:
-        return _BUOYS[hour]
+    """Every Sydney buoy's last day. The server is often down, and then can take a minute to say so: two short
+    tries (and `once` keeps the second region from waiting for an outage again). The buoys only feed the readings
+    on the day, so going without is cheap."""
     since = (datetime.fromisoformat(hour + ":00").replace(tzinfo=TZ) - timedelta(hours=24)).astimezone(UTC)
     params = {
         "service": "WFS",
@@ -267,19 +287,15 @@ def _buoy_features(hour):
         "CQL_FILTER": f"TIME > '{since:%Y-%m-%dT%H:%M:%SZ}' AND "
         "LATITUDE > -34.2 AND LATITUDE < -33.4 AND LONGITUDE > 151",
     }
-    err = None
-    for _ in range(2):
+    for attempt in range(2):
         try:
             # It turns away python-requests' own user agent
             r = requests.get(BUOY_WFS, params=params, headers={"User-Agent": "beach-bot"}, timeout=LIVE_TIMEOUT)
             r.raise_for_status()
-            _BUOYS[hour] = r.json()["features"]
-            return _BUOYS[hour]
-        except Exception as e:
-            err = e
-    print(f"wave buoys unavailable ({err})", file=sys.stderr)
-    _BUOYS[hour] = None
-    return None
+            return r.json()["features"]
+        except Exception:
+            if attempt == 1:
+                raise
 
 
 def parse_buoys(features, sites):
@@ -304,14 +320,18 @@ def parse_buoys(features, sites):
     return sorted(out, key=lambda r: r["time"])
 
 
-def lifeguard_reports(today):
+def lifeguard_reports(today, hour=None):
     """Randwick Council's lifeguard reports (Clovelly, Coogee, Maroubra, Little Bay), or {} if the feed's down.
     It's the council's RSS feed for exactly this; the reports page itself sits behind a bot check, so only the
     feed is read."""
-    try:
+
+    def get():
         r = requests.get(LIFEGUARD_FEED, timeout=30)
         r.raise_for_status()
-        return parse_lifeguards(r.text, today)
+        return r.text
+
+    try:
+        return parse_lifeguards(once("lifeguards", hour or today.isoformat(), get), today)
     except Exception as e:
         print(f"lifeguard reports unavailable ({e})", file=sys.stderr)
         return {}
@@ -458,14 +478,18 @@ def consensus_rain(models):
     }
 
 
-def gauge_rain(hours, stations):
+def gauge_rain(hours, stations, hour=None):
     """Rain that's actually fallen, from BOM's rain gauges, over the top of the modelled rain. Storms are patchy
     (on 3 Nov 2026 Observatory Hill had 50mm and the airport 22mm), so it takes the wetter station: for water
     quality it's the runoff that matters. Comes from BOM's public FTP, which is how BOM shares data for automated
     use: one bundle with the last ~72h of half-hourly readings for every NSW station."""
-    try:
+
+    def get():
         with urllib.request.urlopen(BOM_OBS_URL, timeout=60) as r:
-            bundle = tarfile.open(fileobj=io.BytesIO(r.read()), mode="r:gz")
+            return r.read()
+
+    try:
+        bundle = tarfile.open(fileobj=io.BytesIO(once("bom", hour, get)), mode="r:gz")
         gauges = []
         for station in stations:
             f = bundle.extractfile(f"IDN60910.{station}.json")

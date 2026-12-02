@@ -9,6 +9,8 @@ How to read the confidence tags:
 
 Source IDs such as `[S4]` refer to the **Sources** list at the end.
 
+**How this file relates to the code.** The newer rules (R-P11 and later, R-R1a, R-LG, R-SP, R-SU7) describe the code as built. Many older rules are the original research record: some were built with different numbers (calm water is +15, not +20; wind points are a table in `scoring.py`), some only in part, and a few not at all. Where they differ, `bot/src/beach_bot/` is what runs and the [SRC] facts here are the evidence behind it.
+
 ---
 
 ## 0. Key findings to read first

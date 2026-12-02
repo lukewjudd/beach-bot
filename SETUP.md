@@ -1,6 +1,6 @@
 # Beach bot setup
 
-The bot runs on Google Cloud every hour from 4:15am to 9:15pm Sydney time. Each run scores every morning and evening session for the next 2 days, picks the best eastern suburbs beach for each, and adds, updates or removes events in a shared "Beach 🌊" Google Calendar. Only sessions that score **8/10 or better** get an event, so the calendar stays quiet apart from the best days. An event stays until the session drops below 7/10, so it doesn't come and go with every run. A 9/10 or 10/10 session gets a 🔥.
+The bot runs on Google Cloud every hour at a quarter past, around the clock. Each run scores the morning, midday and evening sessions for this week and next in two regions (eastern suburbs and northern beaches), uploads the scores for the map site, and keeps a shared "Beach 🌊" Google Calendar in sync for today and the next two days. Only sessions at **9/10 or better** get an event (one event a day), so the calendar stays quiet apart from the best days. An event stays until its sessions drop below 8/10, so it doesn't come and go with every run. A 10/10 gets a 🔥. The northern beaches get a calendar of their own once `CALENDAR_ID_NORTH` is set.
 
 ## 1. Create the calendar (2 min)
 1. In Google Calendar on the web, go to **Settings → Add calendar → Create new calendar** and name it `Beach 🌊`.
@@ -23,19 +23,28 @@ gcloud config set project beach-bot-luke
 Switch back to your usual profile later with `gcloud config configurations activate default`.
 
 ## 4. Deploy
-In this folder, run:
+Put the settings in `.env` in this folder (it's gitignored):
 
 ```bash
-PROJECT=beach-bot-luke CALENDAR_ID=abc123@group.calendar.google.com ./deploy.sh
+PROJECT_ID=beach-bot-luke
+CALENDAR_ID=abc123@group.calendar.google.com
+# CALENDAR_ID_NORTH=...   once the northern beaches have a calendar
+```
+
+Then run:
+
+```bash
+CLOUDSDK_ACTIVE_CONFIG_NAME=beach ./deploy.sh
 ```
 
 The script:
 - enables the APIs
 - creates a `beach-bot` service account
-- builds and deploys the Cloud Run Job
+- creates the public scores bucket and uploads the map tiles
+- builds and deploys the Cloud Run Job (keeping the three newest images)
 - creates the schedule
 
-It always uses the `beach` gcloud profile, whichever profile is active in your shell. It's safe to re-run after you change the code.
+Run it with `CLOUDSDK_ACTIVE_CONFIG_NAME=beach` so it uses the `beach` gcloud profile, whichever profile is active in your shell. It's safe to re-run after you change the code.
 
 ## 5. Share the calendar
 In the Beach calendar's settings, under **Share with specific people**:
@@ -53,11 +62,13 @@ gcloud --project beach-bot-luke run jobs execute beach-bot --region us-central1 
 
 ## Tuning
 The thresholds are in `bot/src/beach_bot/config.py`:
-- `EVENT_THRESHOLD`: how good a session has to be before it's posted.
-- `FIRE_THRESHOLD`: when a session gets a 🔥.
-- `CLOVELLY_TOLERANCE`: how close another beach's score has to be for Clovelly to still win.
+- `EVENT_THRESHOLD`: "worth it" on the site (8/10).
+- `CALENDAR_THRESHOLD`: how good a session has to be before it's posted (9/10).
+- `KEEP_THRESHOLD`: a posted session stays until it drops below this (8/10).
+- `FIRE_THRESHOLD`: when a session gets a 🔥 (10/10).
+- `FAVOURITE_TOLERANCE`: how close another beach's score has to be for a region's favourite (Clovelly in the east) to still win.
 
-The beaches themselves are in `bot/src/beach_bot/beaches.py`. The rule ids in the code (R-W1 and so on) match `beach-knowledge.md`.
+The beaches themselves are in `bot/src/beach_bot/beaches.py`. The rule ids in the code (R-W1 and so on) match `beach-knowledge.md` and `northern-beaches-knowledge.md`.
 
 To preview without touching the calendar, from `bot/`:
 - `uv run beach-bot` shows the sessions that would be posted.
@@ -66,11 +77,11 @@ To preview without touching the calendar, from `bot/`:
 Re-run `./deploy.sh` after any change to the bot.
 
 ## Map site
-Every run also uploads `scores.json` to the public bucket `<PROJECT>-scores-syd` (gzipped). The site in `web/` reads that file. It's built and published to GitHub Pages by `.github/workflows/pages.yml` on every push to `main` that touches `web/`. In the repo's **Settings → Pages**, the source must be **GitHub Actions**.
+Every run also uploads `scores-eastern.json` and `scores-northern.json` to the public bucket `<PROJECT>-scores-syd` (gzipped). The site in `web/` reads that file. It's built and published to GitHub Pages by `.github/workflows/pages.yml` on every push to `main` that touches `web/`. In the repo's **Settings → Pages**, the source must be **GitHub Actions**.
 
 To work on the site locally:
 ```bash
-cd bot && uv run beach-bot --json ../web/public/scores.json
+cd bot && uv run beach-bot --json ../web/public
 cd web && npm install && npm run dev
 ```
 

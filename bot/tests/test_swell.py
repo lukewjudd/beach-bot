@@ -67,3 +67,10 @@ def test_a_beach_open_everywhere_gets_the_whole_sea():
     everywhere = Beach("Nowhere", 90, {"NE": 1.0, "E": 1.0, "SE": 1.0, "S": 1.0}, 1, 1, 1, "")
     h = {"wave_height": 1.5, "swell_wave_height": 1.5, "swell_wave_direction": 90, "swell_wave_period": 9}
     assert abs(at_beach(h, everywhere) - 1.5) < 0.01
+
+
+def test_every_ocean_beach_and_surf_break_has_its_own_swell_window():
+    # Without one a spot quietly falls back to the hand-set prior meant for sheltered water
+    for region in (EASTERN, NORTHERN):
+        for spot in [b for b in region.beaches if not b.harbour] + list(region.surf):
+            assert swell.key(spot) in swell.WINDOWS["spots"], f"{spot.name}: run scripts/build_swell_windows.py"

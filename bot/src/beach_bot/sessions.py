@@ -258,11 +258,11 @@ def headline(sess):
 
 
 def lead_kind(sess):
-    """'swim', 'harbour' or 'pool' for the headline spot."""
+    """'swim' or 'pool' for the headline spot (sheltered water and surf never lead)."""
     name = headline(sess)
     if sess.best_pool and sess.best_pool[1].name == name and not (sess.best_swim and sess.best_swim[1].name == name):
         return "pool"
-    return sess.best_swim[1].water if sess.best_swim and sess.best_swim[1].harbour else "swim"
+    return "swim"
 
 
 def conditions(sess, hours, keys=None):

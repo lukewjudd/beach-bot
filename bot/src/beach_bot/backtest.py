@@ -14,10 +14,11 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 
 from .beaches import EASTERN
+from .config import FIRE_THRESHOLD
 from .forecast import Context, fetch_json, fetch_weather
 from .sessions import build_sessions, conditions, headline, lead_kind, out_of_10, score_session
 
-ICONS = {"swim": "🏖️", "pool": "🏊", "surf": "🏄"}  # terminal output only
+ICONS = {"swim": "🏖️", "pool": "🏊"}  # terminal output only; surf never leads a session
 
 
 def load_history(start, end):
@@ -113,19 +114,19 @@ def main():
     posted = [r for r in rows if r["posted"]]
     print(
         f"{len(rows)} sessions from {start} to {end}; {len(posted)} would have posted "
-        f"({len(posted) / len(rows):.1%}), {sum(r['rating'] >= 9 for r in posted)} with 🔥\n"
+        f"({len(posted) / len(rows):.1%}), {sum(r['rating'] >= FIRE_THRESHOLD // 10 for r in posted)} with 🔥\n"
     )
 
     by_month = defaultdict(Counter)
     for r in posted:
         by_month[r["date"][:7]]["all"] += 1
-        by_month[r["date"][:7]]["fire"] += r["rating"] >= 9
-    print("Posted per month, averaged over years (🏖️ beach / 🏊 pool / 🏄 surf):")
+        by_month[r["date"][:7]]["fire"] += r["rating"] >= FIRE_THRESHOLD // 10
+    print("Posted per month, averaged over years (🏖️ beach / 🏊 pool):")
     months = sorted({r["date"][:7] for r in rows})
     for m in sorted({m[5:] for m in months}):
         ms = [x for x in months if x[5:] == m]
         n = {k: sum(1 for r in posted if r["date"][5:7] == m and r["kind"] == k) / len(ms) for k in ICONS}
-        bars = "".join(c * round(n[k]) for k, c in (("swim", "▓"), ("pool", "▒"), ("surf", "░")))
+        bars = "".join(c * round(n[k]) for k, c in (("swim", "▓"), ("pool", "▒")))
         counts = "  ".join(f"{ICONS[k]} {n[k]:4.1f}" for k in ICONS)
         print(f"  {datetime.strptime(m, '%m'):%b}  {counts}  {bars}")
 

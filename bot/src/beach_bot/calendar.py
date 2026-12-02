@@ -24,10 +24,10 @@ def session_lines(sess, hours, ctx, beachwatch, today):
     c = conditions(sess, hours, keys)
     swim = sess.best_swim
     kind = lead_kind(sess)
-    where = (lead + (" surf" if kind == "surf" else "")) if lead else "the coast"
+    where = lead or "the coast"
     b = swim[1] if swim and kind == "swim" else None  # wind direction only means something at a beach
     rel = {"cross": "cross-shore"}.get(k := wind_kind(c["wind_deg"], b.facing), k) if b else ""
-    picks = {"swim": sess.swim, "pool": sess.pools, "surf": sess.surf}.get(kind, [])
+    picks = {"swim": sess.swim, "pool": sess.pools}.get(kind, [])
     spot = next((x[1] for x in picks if x[1].name == lead), None)
     later = later_warning(sess, spot) if spot else None
     lines = [
@@ -56,9 +56,8 @@ def day_body(sessions, hours, ctx, beachwatch, today):
     day's best call and which sessions it covers: "9/10 Clovelly · Sat morning & evening"."""
     sessions = sorted(sessions, key=lambda s: s.start)
     top = max(sessions, key=lambda s: s.best)
-    lead, kind = headline(top), lead_kind(top)
-    # Surf spots share names with beaches, so they say "surf"; pool names already say Pool or Baths
-    where = (lead + (" surf" if kind == "surf" else "")) if lead else "the coast"
+    lead = headline(top)
+    where = lead or "the coast"  # pool names already say Pool or Baths
     names = [SLOT_NAMES[s.slot][1] for s in sessions]
     when = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " & " + names[-1]
     fire = "🔥 " if top.best >= FIRE_THRESHOLD else ""
@@ -155,7 +154,7 @@ def sync(sessions, hours, ctx, beachwatch, now, cal, svc=None, doubted=()):
     svc = svc or calendar_service()
     days = sorted({s.day for s in sessions})
     if not days:
-        return set()
+        return Posted()
     # Everything on those days in one call, deleted ones too: an id that was ever used can't be inserted again
     t0 = datetime.combine(days[0], datetime.min.time(), TZ)
     t1 = datetime.combine(days[-1] + timedelta(days=1), datetime.min.time(), TZ)
@@ -238,15 +237,6 @@ def sync(sessions, hours, ctx, beachwatch, now, cal, svc=None, doubted=()):
 
     for day in days:
         todays = sorted((s for s in sessions if s.day == day), key=lambda s: s.start)
-        # Events from before days were bundled (one per session): cleared once, unless already under way
-        for s in todays:
-            if is_live(existing.get(s.key)):
-                if s.start <= now:
-                    posted.add(s.key)
-                else:
-                    svc.events().delete(calendarId=cal, eventId=s.key).execute()
-                    print(f"deleted  {s.key} (now part of the day's event)")
-
         # The day's swim event (9/10+, kept until it drops below 8), and, separately, a surf event when it's
         # pumping (8/10+ on the surf scale, kept until 7): two scales, so never in the same event
         posted |= put(

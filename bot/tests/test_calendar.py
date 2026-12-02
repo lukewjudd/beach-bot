@@ -87,20 +87,7 @@ def test_a_run_with_nothing_new_sends_nothing():
     assert svc.log == []
 
 
-def test_old_per_session_events_are_cleared_once_days_are_bundled():
-    old = {
-        "id": "beach20261107pm",
-        "status": "confirmed",
-        "start": {"dateTime": "2026-11-07T14:00:00+11:00"},
-        "end": {"dateTime": "2026-11-07T19:30:00+11:00"},
-    }
-    svc = FakeCalendar([old])
-    run(SAT, datetime(2026, 11, 7, 4, tzinfo=TZ), svc)
-    assert ("delete", "beach20261107pm") in svc.log
-    assert svc.store["beach20261107"]["status"] == "confirmed"
-
-
-def test_a_session_drops_off_below_7_and_the_event_goes_when_none_are_left():
+def test_a_session_drops_off_below_8_and_the_event_goes_when_none_are_left():
     svc = FakeCalendar()
     now = datetime(2026, 11, 7, 4, tzinfo=TZ)
     run(SAT, now, svc)

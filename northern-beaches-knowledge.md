@@ -9,6 +9,9 @@ How to read the confidence tags:
 
 Source IDs such as `[N4]` refer to the **Sources** list at the end. `[S…]` IDs refer to the sources in `beach-knowledge.md`; the Sydney-wide patterns there (§3.2 to §3.5: bluebottle mechanism, upwelling, NE sea breeze, southerly busters) apply here unchanged and are not repeated.
 
+
+**How this file relates to the code.** Like `beach-knowledge.md`, the rules here are the research record, and some were built with different numbers or only in part. Where they differ, `bot/src/beach_bot/` is what runs and the [SRC] facts here are the evidence behind it.
+
 ---
 
 ## 0. Key findings to read first

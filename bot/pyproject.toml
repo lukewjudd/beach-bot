@@ -1,7 +1,7 @@
 [project]
 name = "beach-bot"
 version = "0.1.0"
-description = "Picks the best eastern suburbs beach for each session and keeps a Google Calendar in sync."
+description = "Scores Sydney's beaches for each session, publishes the scores and keeps a Google Calendar in sync."
 requires-python = ">=3.12"
 dependencies = [
     "requests>=2.31",

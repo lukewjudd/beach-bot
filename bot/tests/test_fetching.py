@@ -1,9 +1,12 @@
 """Fetching: a hung or failing feed costs a short wait, not the whole run."""
 
+from datetime import datetime
+
 import pytest
 import requests
 
 from beach_bot import forecast
+from beach_bot.config import TZ
 
 
 class Answer:
@@ -45,11 +48,11 @@ def test_a_hung_request_is_tried_again_with_a_short_timeout(server):
     assert calls == [forecast.LIVE_TIMEOUT, forecast.LIVE_TIMEOUT]
 
 
-def test_a_server_error_is_tried_again_but_gives_up_after_three(server):
-    calls = server(Answer(502), Answer(503), Answer(503))
+def test_a_server_error_is_tried_again_but_gives_up_after_four(server):
+    calls = server(Answer(502), Answer(503), Answer(503), Answer(500))
     with pytest.raises(requests.HTTPError):
         forecast.fetch_json("https://api.open-meteo.com/v1/forecast", {})
-    assert len(calls) == 3
+    assert len(calls) == 4
 
 
 def test_too_many_requests_is_not_tried_again(server):
@@ -60,8 +63,20 @@ def test_too_many_requests_is_not_tried_again(server):
 
 
 def test_a_buoy_outage_is_remembered_for_the_run(server, monkeypatch):
-    monkeypatch.setattr(forecast, "_BUOYS", {})
+    monkeypatch.setattr(forecast, "_RUN", {})
     calls = server(requests.ConnectTimeout("down"), Answer(503))
-    assert forecast._buoy_features("2026-12-02T10") is None
-    assert forecast._buoy_features("2026-12-02T10") is None  # the second region: no waiting again
+    now = datetime(2026, 12, 2, 10, 15, tzinfo=TZ)
+    assert forecast.buoy_readings({"Sydney"}, now) == []
+    assert forecast.buoy_readings({"Sydney"}, now) == []  # the second region: no waiting again
     assert len(calls) == 2
+
+
+def test_a_feed_both_regions_read_is_fetched_once_a_run(monkeypatch):
+    monkeypatch.setattr(forecast, "_RUN", {})
+    fetches = []
+    get = lambda: fetches.append(1) or {"features": []}  # noqa: E731
+    assert forecast.once("beachwatch", "2026-12-02T10", get) == {"features": []}
+    assert forecast.once("beachwatch", "2026-12-02T10", get) == {"features": []}
+    assert len(fetches) == 1
+    forecast.once("beachwatch", "2026-12-02T11", get)  # a new hour: fetched again
+    assert len(fetches) == 2

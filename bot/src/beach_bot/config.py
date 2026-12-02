@@ -10,6 +10,10 @@ FORECAST_DAYS = 12  # the site shows this week and next (as far as the swell for
 EVENT_THRESHOLD = 80  # "worth it" on the site (8/10)
 CALENDAR_THRESHOLD = 90  # a session goes in the calendar at 9/10: an event should mean drop everything and go
 KEEP_THRESHOLD = 80  # a session in an event stays until it drops below this (8/10), so it doesn't flip-flop
+# The scores file's shape, which the site checks. Adding a field is free. Removing or renaming one needs this bumped
+# and the site updated first, and the old field kept readable for a week: frozen sessions keep the shape they were
+# written in until the week is out.
+SCHEMA = 1
 FIRE_THRESHOLD = 100  # a 🔥 in the title: 10/10, every part of the score at full marks
 # Surf is scored on its own scale (waves, not calm water), so it never leads a session or counts towards its
 # score: it's a swimming app. Surfers get their own calendar event, clearly labelled, when it's pumping.

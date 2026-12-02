@@ -4,6 +4,22 @@ What changed and why, newest first. Dates are Sydney time.
 
 ## 2026-12-02
 
+- **The hourly run can't lose its memory or skip a region** (from the architecture review, `reviews/architecture-review-2026-12.md`).
+  - Reading last run's scores now fails the run on anything but "no file yet", so Cloud Run tries again. Before, a brief storage error started the week afresh and uploaded over this week's frozen calls and the lifeguard and buoy logs.
+  - One region failing no longer stops the other from updating.
+  - A run with nothing to post to the calendar no longer crashes.
+  - Beachwatch, the BOM gauges, the lifeguard feed and the buoys are fetched once a run, not once per region.
+  - The whole run uses one clock.
+  - Open-Meteo's retries are spread over about a minute: a hang on 2 Dec outlasted three tries in 40 seconds.
+  - New tests run the whole hourly cycle against a stand-in bucket and calendar.
+- **The bot and site agree on the scores file's shape.**
+  - The file now carries a version number. A site that's older than the file reloads to get the new code instead of misreading it.
+  - A file the site can't show gives a message on first load instead of a blank page, and keeps the last good scores up on an hourly refresh.
+  - A trimmed real export (`web/src/scores.sample.ts`, written by a bot test) is type-checked against `types.ts` in CI, so a field the bot adds can't go unnoticed. `types.ts` gained the fields it was missing.
+  - The rule for changing the shape is at `SCHEMA` in `config.py`: adding a field is free, and a removed one stays readable for a week.
+  - Gone: the old `scores.json` upload, the one-off cleanup of per-session calendar events, two unused region fields, and code for sessions frozen before surf, spearfishing and swell directions were added.
+- **Deploys install what's tested.** The bot's image now installs the exact versions in `uv.lock` (the ones CI tests), not whatever was newest on deploy day, and `deploy.sh` runs the tests first. Mackenzies Bay, Turimetta and Fishermans Beach get their own swell windows; they'd been using the rough fallback for sheltered water. A test now checks every ocean beach and surf break has one.
+- **Docs match the bot again.** SETUP.md had the old thresholds, schedule, session count, a renamed setting and an old `--json` usage. Fixed, along with the package description, the deploy header, a few stale comments, and two map layers whose colour fallback had slipped inside a comment. Both knowledge files now say up front that older rules are the research record and the code is what runs.
 - **Slow feeds no longer stall a run.** About 1 run in 5 took around 8 minutes. Open-Meteo now gets 30 seconds to answer (it was 180) and is tried up to three times a few seconds apart, instead of failing the run and starting it again. Only hangs, dropped connections and server errors are retried, never "too many requests". When the wave buoys' server is down, the run now notices once, after two short tries, instead of once per region after three long ones. The backtest keeps its long timeout.
 - **Cheaper to run.** The scores files are now stored gzipped (eastern 850 KB to 60 KB, northern 1.4 MB to 100 KB), so each visit downloads about 14 times less from the bucket, which was most of its cost. The deploy also sets a cleanup rule on Artifact Registry: keep the three newest bot images and delete older ones, instead of keeping all 61 (2 GB).
 

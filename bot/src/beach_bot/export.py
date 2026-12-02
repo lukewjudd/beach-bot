@@ -1,4 +1,5 @@
-"""scores.json for the map site, and uploading it to the public bucket."""
+"""scores-<region>.json for the map site, and uploading it to the public bucket. Its shape is web/src/types.ts;
+the rule for changing it is at SCHEMA in config.py."""
 
 import gzip
 import json
@@ -13,6 +14,7 @@ from .config import (
     FAVOURITE_TOLERANCE,
     FIRE_THRESHOLD,
     LIFEGUARD_LOG_DAYS,
+    SCHEMA,
     SLOT_NAMES,
     SURF_THRESHOLD,
 )
@@ -199,13 +201,8 @@ def export_scores(sessions, hours, ctx, beachwatch, now, posted=None, sun=None, 
         )
     fav = next(b for b in region.beaches if b.name == region.favourite)
     return {
-        "region": {
-            "id": region.id,
-            "name": region.name,
-            "key": region.key,
-            "tiles": region.tiles,
-            "bounds": [list(region.bounds[0]), list(region.bounds[1])],
-        },
+        "schema": SCHEMA,
+        "region": {"id": region.id, "name": region.name, "key": region.key},
         "generated_at": now.isoformat(timespec="minutes"),
         "thresholds": {"post": EVENT_THRESHOLD, "fire": FIRE_THRESHOLD, "surf": SURF_THRESHOLD},
         # The favourite wins close calls (R-TB1); the site ranks its list the same way as the headline
@@ -477,16 +474,20 @@ def lifeguard_log(data, previous, now):
 
 
 def load_previous(bucket, name):
-    """The region's scores from the last run, or None (first run, or the bucket's unreachable)."""
+    """The region's scores from the last run, or None on the very first run (no file yet). The file is the bot's
+    only memory (the week's frozen calls, the lifeguard and buoy logs), so any other failure raises: the run
+    stops, Cloud Run tries again, and the site keeps the last good file, rather than a fresh start being
+    uploaded over the top."""
+    from google.api_core.exceptions import NotFound
     from google.cloud import storage
 
     try:
         raw = storage.Client().bucket(bucket).blob(name).download_as_bytes()
-        # Stored gzipped (see upload_scores); the client normally unzips it, but not if it's served as stored
-        return json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
-    except Exception as e:
-        print(f"no previous scores ({e}); past sessions start fresh")
+    except NotFound:
+        print(f"no previous {name}: past sessions start fresh")
         return None
+    # Stored gzipped (see upload_scores); the client normally unzips it, but not if it's served as stored
+    return json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
 
 
 def upload_scores(data, bucket, name):

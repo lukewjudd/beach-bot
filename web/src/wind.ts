@@ -34,8 +34,8 @@ export function windLayer(map: L.Map): Wind {
   let w = 0;
   let h = 0;
 
-  const colour = () =>
-    getComputedStyle(container).getPropertyValue("--wind") // the map's own: it changes over the aerial photo.trim() || "rgba(30, 60, 80, .55)";
+  // The map's own colour: it changes over the aerial photo
+  const colour = () => getComputedStyle(container).getPropertyValue("--wind").trim() || "rgba(30, 60, 80, .55)";
 
   function resize() {
     const dpr = window.devicePixelRatio || 1;

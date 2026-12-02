@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploys the beach bot as a Cloud Run Job, run by Cloud Scheduler hourly from 4:15am to 9:15pm Sydney time.
+# Deploys the beach bot as a Cloud Run Job, run by Cloud Scheduler every hour at a quarter past, Sydney time.
 # Safe to re-run: it updates whatever already exists.
 #
 # Settings come from .env (PROJECT_ID, CALENDAR_ID, and CALENDAR_ID_NORTH once the northern beaches have a
@@ -23,6 +23,10 @@ BUCKET_REGION=australia-southeast1  # Sydney, next to the people loading it (~20
 ACCOUNT=$(gcloud config get-value account 2>/dev/null)
 echo "Deploying to project '$PROJECT' as $ACCOUNT"
 g() { gcloud --project "$PROJECT" --quiet "$@"; }
+
+# It deploys the working tree as it is, so check it first: a failing test stops the deploy
+echo "→ Tests"
+(cd bot && uv run --locked pytest -q)
 
 echo "→ Enabling APIs"
 g services enable run.googleapis.com cloudscheduler.googleapis.com cloudbuild.googleapis.com \

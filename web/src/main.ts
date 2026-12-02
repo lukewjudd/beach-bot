@@ -12,18 +12,28 @@ import type { Scores, Session, SpearCall, Spot, SpotKind, SpotScore, SurfCall, W
 // the About dialog's figures, drawn by bot/scripts/draw_about_figures.py
 const figures = import.meta.glob<string>("./about/*.svg", { query: "?raw", import: "default", eager: true });
 
-// A page opened before the last deploy asks for code files that have since been replaced (the map, Clovelly's
-// underwater map), and they fail to load: reload to get the new ones, at most once a minute so a real outage can't loop
-window.addEventListener("vite:preloadError", (e) => {
+// Reload for new code, at most once a minute so a real outage can't loop. False if it's just done so.
+function reloadForCode() {
   try {
-    if (Date.now() - Number(sessionStorage.getItem("reloadedForCode") ?? 0) < 60_000) return;
+    if (Date.now() - Number(sessionStorage.getItem("reloadedForCode") ?? 0) < 60_000) return false;
     sessionStorage.setItem("reloadedForCode", String(Date.now()));
   } catch {
-    return;
+    return false;
   }
-  e.preventDefault();
   location.reload();
+  return true;
+}
+
+// A page opened before the last deploy asks for code files that have since been replaced (the map, Clovelly's
+// underwater map), and they fail to load: reload to get the new ones
+window.addEventListener("vite:preloadError", (e) => {
+  if (reloadForCode()) e.preventDefault();
 });
+
+// The scores file's shape this code reads (SCHEMA in bot/src/beach_bot/config.py). A newer one means the site has
+// been updated for it: reload to get that code rather than misread the file
+const SCHEMA = 1;
+const tooNew = (next: Scores) => (next.schema ?? 0) > SCHEMA;
 
 // Which stretch of coast: from the link, else the browser's last choice, else the eastern suburbs
 const params = new URLSearchParams(location.search);
@@ -166,7 +176,7 @@ const notesHtml = (notes: string[]) =>
 const NO_SURF: SurfCall = { id: "", name: "", score: 0, rating: 0, window: null, posted: false, in_event: false };
 const NO_SPEAR: SpearCall = { id: "", name: "", score: 0, rating: 0, window: null };
 const call = (s: Session) => (mode === "surf" ? (s.surf ?? NO_SURF) : mode === "spear" ? (s.spear ?? NO_SPEAR) : s.lead);
-// The session has a call in this mode (sessions called before a mode existed have none)
+// The session has a call in this mode (no surf break scored, or every spearfishing spot a no-go, means none)
 const hasCall = (s: Session) => mode === "swim" || !!(mode === "surf" ? s.surf : s.spear);
 // Worth it: a swim at 8/10 or better (the calendar holds out for 9; further out than it posts, it's an early guess),
 // surf that's pumping (8/10 or better on the surf scale), or a spearfishing spot at 8/10
@@ -318,13 +328,16 @@ async function start() {
     // Plain fetch so it picks up the <link rel="preload"> in index.html
     const res = await fetch(DATA_URL);
     if (!res.ok) throw new Error(String(res.status));
-    adopt(await res.json(), params.get("s"));
+    const next: Scores = await res.json();
+    if (tooNew(next) && reloadForCode()) return;
+    adopt(next, params.get("s"));
+    wireControls();
+    render();
   } catch (e) {
+    // A failed fetch, or a file this code can't read: say so rather than leave a blank page
     $("hero").innerHTML = `<p class="error">Couldn't load the latest scores (${esc((e as Error).message)}). Try again shortly.</p>`;
     return;
   }
-  wireControls();
-  render();
   openLinked();
   setInterval(renderUpdated, 60_000);
   setInterval(refresh, REFRESH_MS);
@@ -364,9 +377,17 @@ async function refresh() {
   try {
     const res = await fetch(DATA_URL, { cache: "no-cache" }); // revalidate rather than trust the 5-minute cache
     const next: Scores = await res.json();
-    if (next.generated_at !== data.generated_at) {
+    if (tooNew(next)) reloadForCode();
+    else if (next.generated_at !== data.generated_at) {
+      const was = data;
       adopt(next, data.sessions[current]?.key ?? null);
-      render();
+      try {
+        render();
+      } catch (e) {
+        adopt(was, data.sessions[current]?.key ?? null); // can't show it: keep the last good scores up
+        render();
+        console.error(e);
+      }
     }
   } catch {
     // offline or the bucket hiccuped: keep what's on screen; the stale warning covers it
@@ -512,7 +533,7 @@ function renderWeek() {
       return !!f && call(f.s).rating >= 8;
     });
     const slot = (code: SlotCode) => {
-      // A session called before surf had its own call has none to show in surf mode
+      // A session can have no call in this mode (no surf break scored, every spearfishing spot a no-go)
       const found = daySessions.find(({ s }) => slotOf(s) === code && hasCall(s));
       const live = found && !isPast(found.s);
       const name = `${dayName(d, "long")} ${SLOTS[code].name.toLowerCase()}`;
@@ -589,11 +610,11 @@ function whyWorth(s: Session) {
 function whyNotWorth(s: Session) {
   const top = `Nothing above ${call(s).rating}/10`;
   // Surf: the best break's weakest parts. Ruled-out beaches and pools are a swimming matter
-  if (mode === "surf" && !s.surf) return "No surf call: this session was called before surf had its own";
+  if (mode === "surf" && !s.surf) return "No surf call: no break was scored for this session";
   if (mode === "spear" && !s.spear) {
-    // Every spot's a no-go, or the session was called before spearfishing had its own
+    // Every spot's a no-go
     const reasons = Object.entries(s.ruled_out ?? {}).filter(([id]) => spotsById[id]?.kind === "spear");
-    if (!reasons.length) return "No spearfishing call: this session was called before spearfishing had its own";
+    if (!reasons.length) return "No spearfishing call for this session";
     const counts = new Map<string, number>();
     reasons.forEach(([, r]) => counts.set(r, (counts.get(r) ?? 0) + 1));
     const [reason] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
@@ -1045,8 +1066,7 @@ function render() {
   renderChart(s);
   const c = s.conditions;
   if (c.wind_deg !== undefined) wind?.set(c.wind_kmh, c.gust_kmh, c.wind_deg);
-  const swellDeg = c.swell_deg ?? COMPASS.indexOf(c.swell_dir) * 22.5; // older scores only have the compass point
-  if (swellDeg >= 0) swell?.set(c.swell_m, swellDeg, c.period_s);
+  swell?.set(c.swell_m, c.swell_deg, c.period_s);
   renderPins(s);
   renderSpots(s);
 }

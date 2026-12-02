@@ -3,9 +3,11 @@
 import argparse
 import json
 import os
+import sys
+import traceback
 from datetime import datetime, timedelta
 
-from .beaches import EASTERN, REGIONS
+from .beaches import REGIONS
 from .calendar import event_body, sync
 from .config import DAYS_AHEAD, TZ
 from .export import export_scores, keep_this_week, load_previous, upload_scores
@@ -22,15 +24,24 @@ def main():
     args = ap.parse_args()
 
     now = datetime.now(TZ)
+    failed = []
     for region in REGIONS:
         if args.region and region.id != args.region:
             continue
         print(f"== {region.name}")
-        run_region(region, now, args)
+        # One region failing (a feed down, a bad answer) still lets the other update; the run then fails, so
+        # Cloud Run tries again
+        try:
+            run_region(region, now, args)
+        except Exception:
+            traceback.print_exc()
+            failed.append(region.name)
+    if failed:
+        sys.exit(f"failed: {', '.join(failed)}")
 
 
 def run_region(region, now, args):
-    hours, sun, beachwatch = load_data(region)
+    hours, sun, beachwatch = load_data(region, now)
     ctx = Context(hours)
     # The site shows this week and next, Monday to Sunday; only sessions the swell forecast reaches get scored
     # (missing swell would read as dead calm)
@@ -88,8 +99,6 @@ def run_region(region, now, args):
             json.dump(data, f, indent=1)
     if bucket:
         upload_scores(data, bucket, name)
-        if region is EASTERN:  # the site's old address, for anyone with it open or bookmarked
-            upload_scores(data, bucket, "scores.json")
 
 
 if __name__ == "__main__":

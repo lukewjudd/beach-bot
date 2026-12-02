@@ -1,4 +1,4 @@
-// Self-hosted map: a Protomaps PMTiles extract of the eastern suburbs (map/ in the repo, uploaded to the bucket
+// Self-hosted map: a Protomaps PMTiles extract per region (map/ in the repo, uploaded to the bucket
 // by deploy.sh), drawn by Leaflet + protomaps-leaflet (~80KB compressed, vs ~440KB for MapLibre). Tiles are
 // read straight out of the one file with byte-range requests.
 
