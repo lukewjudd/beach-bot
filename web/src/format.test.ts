@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { dayName, esc, hourOfLabel, span, weekNumber } from "./format";
+import { dayName, esc, hourOfLabel, span, visBand, weekNumber } from "./format";
 
 describe("hour labels", () => {
   test("read back as the hour of the day", () => {
@@ -27,4 +27,8 @@ describe("weeks", () => {
 
 test("escaping keeps spot names and notes from being read as markup", () => {
   expect(esc(`McIver's <b>"Ladies"</b> & co`)).toBe("McIver's &lt;b&gt;&quot;Ladies&quot;&lt;/b&gt; &amp; co");
+});
+
+test("visibility reads as a band: a calm, dry open coast is clear, a calm harbour fair", () => {
+  expect([2, 3, 4, 5, 6, 7, 8, 9].map(visBand)).toEqual(["murky", "murky", "fair", "fair", "good", "clear", "clear", "clear"]);
 });

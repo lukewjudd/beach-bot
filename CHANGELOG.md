@@ -2,6 +2,10 @@
 
 What changed and why, newest first. Dates are Sydney time.
 
+## 2026-12-04
+
+- **Spear visibility is a band, not metres.** The site says murky, fair, good or clear instead of "about 7m". The metres came from scuba survey divers' calm-day readings, which run higher than what a spearo sees from the surface, and there's no one way to measure visibility anyway. Clear means a calm, dry day on the open coast. The score is unchanged. Rule R-SP1.
+
 ## 2026-12-02
 
 - **Tidier site, a lighter first load** (chunk E of the review).

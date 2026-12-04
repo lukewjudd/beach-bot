@@ -29,3 +29,9 @@ export const SLOTS: Record<SlotCode, { short: string; name: string }> = {
   pm: { short: "PM", name: "Evening" },
 };
 export const slotOfKey = (key: string) => key.slice(-2) as SlotCode;
+
+// Spearfishing visibility as a word, not metres. The bot's metres are a guess from swell, rain and season, fitted
+// to scuba survey divers' calm-day readings: everyone judges vis differently, and a spearo looking down from the
+// surface sees less than a diver looking across the reef. So the site says how this spot compares with the clearest
+// the model gives (a calm, dry open-coast day is about 7-8, a calm harbour day about 5) rather than a number.
+export const visBand = (m: number) => (m < 4 ? "murky" : m < 5.5 ? "fair" : m < 7 ? "good" : "clear");

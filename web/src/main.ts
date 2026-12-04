@@ -1,7 +1,7 @@
 // Beach Bot: renders scores.json as a week of days, a summary of the chosen session, a map and a list of spots.
 
 import type { Map as LeafletMap, Marker } from "leaflet";
-import { DAY, dayName, esc, hourOfLabel, monday, parse, type SlotCode, SLOTS, slotOfKey, span, weekNumber, ymd } from "./format";
+import { DAY, dayName, esc, hourOfLabel, monday, parse, type SlotCode, SLOTS, slotOfKey, span, visBand, weekNumber, ymd } from "./format";
 import { ICONS } from "./icons";
 import { load, save, track } from "./prefs";
 import { renderSwellChart } from "./swellchart";
@@ -559,10 +559,7 @@ function whyWorth(s: Session) {
     Weather: `${temp(c.air_c)} and dry`,
     "Water quality": "clean water",
     // Spearfishing
-    Visibility: (() => {
-      const vis = s.scores.find((x) => x.id === call(s).id)?.here?.vis_m;
-      return vis ? `about ${vis}m visibility` : "good visibility";
-    })(),
+    Visibility: "clear water", // the vis bar only reaches 8/10 well past the top band
     Surge: "little surge",
     Light: "good light",
   };
@@ -727,7 +724,7 @@ function renderHero(s: Session) {
                 ),
               )
               .join("")
-          : (spearHere?.vis_m != null ? chip(ICONS.spear, "Visibility", `Vis <b>about ${spearHere.vis_m}m</b>`, coast.Visibility, true) : "") +
+          : (spearHere?.vis_m != null ? chip(ICONS.spear, "Visibility", `Vis <b>${visBand(spearHere.vis_m)}</b>`, coast.Visibility, true) : "") +
             chip(ICONS.swell, "Swell", `<b>${height(c.swell_m)} ${esc(c.swell_dir)}</b> @ ${c.period_s}s`, coast[surfRep ? "Wave size" : spearRep ? "Surge" : "Calm water"], !spearHere)) +
           buoyChip(s) +
           (c.water_c != null ? chip(ICONS.water, "Water", `Water <b>${temp(c.water_c)}</b>${c.water_measured ? " lifeguards" : ""}`, water) : "") +
@@ -792,7 +789,7 @@ function here(spot: Spot, sc: SpotScore | undefined) {
   if (spot.kind === "spear") {
     // On the reef: what you'll see, the swell there, and how far it pushes you about on the bottom
     const parts = [
-      h.vis_m != null ? `About ${h.vis_m}m visibility` : "",
+      h.vis_m != null ? `Visibility ${visBand(h.vis_m)}` : "",
       h.waves_m != null ? (h.waves_m < 0.15 ? "flat on the reef" : `${feet(h.waves_m)} of swell on the reef`) : "",
       h.surge_m != null ? (h.surge_m < 0.15 ? "next to no surge" : `surge ${feet(h.surge_m)} either way`) : "",
       windWords,
