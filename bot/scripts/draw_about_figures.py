@@ -16,6 +16,8 @@ Writes web/src/about/*.svg:
   refraction.svg  plan view: 8 s and 14 s crests bending round a made-up headland (eikonal solve over its seabed)
   wind.svg    Coogee: which winds are offshore, cross-shore and onshore
   wind-water.svg  side-on: the same swell under an offshore and an onshore wind
+  wind-three.svg  what wind does to a swim: chop, chill and sand
+  wind-warm.svg  what a steady wind costs on the sand on a 21° and a 32° day
   water.svg   how much rain in a day each eastern beach can take
   warmth.svg  a day going to 30 with a southerly: the temperature and the warmth the score counts
   sky.svg     what rain, cloud, storms and air and water temperature do to a score
@@ -1437,6 +1439,132 @@ def bluebottle_fig():
     )
 
 
+def wind_three_fig():
+    """Three small panels: what wind does to a swim. Chop (direction), chill (eased by warm or muggy air), sand."""
+    pw, gap, h = 124, 14, 132
+
+    def arrow(x1, y1, x2, y2, c):
+        return f'<path d="M{x1},{y1}L{x2},{y2}" stroke="var(--{c})" stroke-width="2" marker-end="url(#hs-w3-{c})"/>'
+
+    def panel(i, title, sub1, sub2, body):
+        x = i * (pw + gap)
+        return [
+            f'<g transform="translate({x},0)">',
+            f'<rect x="0.5" y="0.5" width="{pw - 1}" height="{h - 1}" rx="6" fill="var(--surface)" '
+            'stroke="var(--line)"/>',
+            *body,
+            f'<text x="{pw / 2}" y="98" text-anchor="middle" class="hs-label">{title}</text>',
+            f'<text x="{pw / 2}" y="113" text-anchor="middle" class="hs-small">{sub1}</text>',
+            f'<text x="{pw / 2}" y="125" text-anchor="middle" class="hs-small">{sub2}</text>',
+            "</g>",
+        ]
+
+    surface = "".join(
+        f"{'M' if i == 0 else 'L'}{8 + i * 3},{58 + (5 if i % 2 else -5) * (1 if i % 4 < 2 else 0.6)}"
+        for i in range(37)
+    )
+    chop = [
+        '<rect x="8" y="58" width="108" height="26" fill="var(--hs-sea)"/>',
+        f'<path d="{surface}" fill="none" stroke="var(--accent)" stroke-width="1.5"/>',
+        arrow(30, 30, 90, 30, "r-red"),
+    ]
+    chill = [
+        '<rect x="57" y="18" width="10" height="46" rx="5" fill="none" stroke="var(--muted)" stroke-width="1.5"/>',
+        '<circle cx="62" cy="70" r="9" fill="var(--r-amber)"/>',
+        '<rect x="59.5" y="40" width="5" height="30" fill="var(--r-amber)"/>',
+        *(arrow(x, y, x + 32, y, "r-amber") for x in (14, 78) for y in (34, 52)),
+    ]
+    grains = (
+        (34, 62),
+        (46, 54),
+        (58, 49),
+        (70, 44),
+        (82, 40),
+        (94, 37),
+        (52, 60),
+        (66, 55),
+        (80, 50),
+        (96, 46),
+        (108, 43),
+        (40, 48),
+        (62, 38),
+    )
+    sand = [
+        '<path d="M8,84 Q40,60 70,74 T116,84 Z" fill="var(--hs-land)"/>',
+        *(f'<circle cx="{x}" cy="{y}" r="1.6" fill="var(--muted)"/>' for x, y in grains),
+        arrow(14, 24, 100, 24, "muted"),
+    ]
+    body = [
+        arrow_defs("hs-w3", ("r-red", "r-amber", "muted")),
+        *panel(0, "Chop", "onshore or cross", "any temperature", chop),
+        *panel(1, "Chill", "less when warm", "or muggy", chill),
+        *panel(2, "Sand", "past 22 km/h", "any temperature", sand),
+    ]
+    svg(
+        "wind-three",
+        3 * pw + 2 * gap,
+        h,
+        "Three things wind does to a swim",
+        "Chop: onshore and cross-shore wind roughs up the water. Chill: wind cools you, less so when the air is warm "
+        "or muggy. Sand: past about 22 km/h sand blows, whatever the temperature.",
+        body,
+    )
+
+
+def wind_warm_fig():
+    """What a steady offshore wind costs on the sand (chill plus sand) from 0 to 40 km/h, on a 21° and a 32° day,
+    from the bot's own wind_comfort."""
+    from beach_bot.scoring import wind_comfort
+
+    def cost(v, temp):
+        h = {"wind_speed_10m": v, "wind_gusts_10m": v, "wind_direction_10m": 270, "temperature_2m": temp}
+        chill, sand, _ = wind_comfort(h, 90, [])
+        return chill + sand
+
+    left, right, top, bottom, vmax, cmax = 40, 384, 22, 164, 40, 30
+    x = lambda v: left + (right - left) * v / vmax  # noqa: E731
+    y = lambda c: bottom - (bottom - top) * c / cmax  # noqa: E731
+
+    def line(temp):
+        return "M" + "L".join(f"{x(v / 2):.1f},{y(cost(v / 2, temp)):.1f}" for v in range(0, 2 * vmax + 1))
+
+    body = [
+        f'<rect x="{x(22):.1f}" y="{top}" width="{x(40) - x(22):.1f}" height="{bottom - top}" '
+        'fill="var(--muted)" opacity=".08"/>',
+        f'<text x="{x(22) + 4:.1f}" y="{top + 13}" class="hs-small">sand blows</text>',
+    ]
+    for c in (0, 10, 20, 30):
+        body += [
+            f'<line x1="{left}" y1="{y(c):.1f}" x2="{right}" y2="{y(c):.1f}" stroke="var(--line)"/>',
+            f'<text x="{left - 5}" y="{y(c) + 4:.1f}" text-anchor="end" class="hs-small">{c}</text>',
+        ]
+    body += [
+        f'<text x="{x(v):.1f}" y="{bottom + 15}" text-anchor="middle" class="hs-small">{v}</text>'
+        for v in (0, 10, 20, 30, 40)
+    ]
+    body += [
+        f'<line x1="{x(30):.1f}" y1="{top}" x2="{x(30):.1f}" y2="{bottom}" stroke="var(--muted)" '
+        'stroke-dasharray="3 3"/>',
+        f'<text x="{x(30) - 4:.1f}" y="{y(20):.1f}" text-anchor="end" class="hs-small">warmth stops helping</text>',
+        f'<path d="{line(21)}" fill="none" stroke="var(--r-red)" stroke-width="2.5"/>',
+        f'<path d="{line(32)}" fill="none" stroke="var(--r-green)" stroke-width="2.5"/>',
+        f'<text x="{x(40) - 2:.1f}" y="{y(cost(40, 21)) - 6:.1f}" text-anchor="end" class="hs-label">21°</text>',
+        f'<text x="{x(40) - 2:.1f}" y="{y(cost(40, 32)) + 16:.1f}" text-anchor="end" class="hs-label">32°</text>',
+        f'<text x="{(left + right) / 2:.1f}" y="{bottom + 30}" text-anchor="middle" class="hs-small">wind, km/h</text>',
+        f'<text x="12" y="{(top + bottom) / 2:.1f}" text-anchor="middle" class="hs-small" '
+        f'transform="rotate(-90 12 {(top + bottom) / 2:.1f})">points lost</text>',
+    ]
+    svg(
+        "wind-warm",
+        400,
+        214,
+        "Warm air eases the wind, up to a point",
+        "Points a steady offshore wind costs on the sand, from 0 to 40 km/h, on a 21 degree day and a 32 degree day. "
+        "The hot day costs less, and the gap stops growing at 30 km/h. From 22 km/h blowing sand costs both the same.",
+        body,
+    )
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1:  # just the named figures
         for name in sys.argv[1:]:
@@ -1451,6 +1579,8 @@ if __name__ == "__main__":
     chop_fig()
     wind_fig()
     wind_water_fig()
+    wind_three_fig()
+    wind_warm_fig()
     water_fig()
     rain_fig()
     warmth_fig()
