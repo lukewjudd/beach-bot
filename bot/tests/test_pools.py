@@ -169,3 +169,25 @@ def test_the_right_tide_never_lifts_a_pool_the_wrong_one_costs():
     assert tide_points(high_at=15) == (0, ["low tide"])  # low at 9am: nothing added
     pts, notes = tide_points(high_at=9)  # high at 9am
     assert pts == -10 and "low tide" not in notes
+
+
+def test_giles_at_high_tide_is_fine_in_a_small_swell_but_not_at_low_tide():
+    from beach_bot.beaches import POOLS
+    from beach_bot.scoring import pool_parts
+    from beach_bot.series import Context
+
+    giles = next(p for p in POOLS if p.name == "Giles Baths")
+
+    def tide_points(high_at_hour, wave_height):
+        def sea(t, h):
+            h["wave_height"] = wave_height
+            return h
+
+        hours, _ = make_forecast(WED, with_tide(high_at_hour, then=sea))
+        t = "2026-11-04T09:00"
+        parts, _, _ = pool_parts(giles, t, hours[t], Context(hours), Reports(), WED)
+        return parts["Tide"]
+
+    assert tide_points(high_at_hour=9, wave_height=0.6) == 0  # high tide, small swell
+    assert tide_points(high_at_hour=9, wave_height=1.2) == -10  # high tide, swell washing in
+    assert tide_points(high_at_hour=15.2, wave_height=0.6) == -10  # low tide: too shallow

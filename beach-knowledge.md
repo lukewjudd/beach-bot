@@ -271,6 +271,7 @@ Effective height at the beach is `Hb = Hs × k(beach, swell_sector)`. Swell sect
 - R-P3 Ross Jones, Mahon, Giles, Icebergs: IF within 3 h of high tide AND Hs ≥ 1.5 (SE/E/S) → −20. IF Hs ≥ 2.5 at high tide → NO ("unsafe in very high seas", waves over the walls). [S36, S38, S41, S43; HEURISTIC numbers]
 - R-P4 Ivor Rowe: only within ±2 h of low tide; otherwise NO. [S42]
 - R-P5 Giles: mid tide AND Hs < 1.0 → +15 (snorkel-friendly). [S38]
+  - Since 7 Dec 2026, the tide only costs Giles points at low tide (within 1.5 h; too shallow) or when Hs ≥ 1.0. High tide in a small swell is fine. Field report: a swimmer found it "glorious" 4–6pm on Fri 4 Dec 2026, at high tide with 0.5 m of swell at 4–5 s. The bot had docked those hours 10 for the tide. [FIELD; S38 says mid–high is "fun but wavy"]
 - R-P6 South Maroubra Rockpool: very low tide → NO (may be empty). [S10]
 - R-P7 Cleaning days:
   - Icebergs Thursday → NO (unless a summer Thursday with a favourable tide; treat it as NO).

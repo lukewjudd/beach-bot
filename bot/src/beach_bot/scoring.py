@@ -326,9 +326,11 @@ def pool_parts(p: Pool, t: str, h: dict, ctx: Context, reports: Reports, today: 
             if not tide_pts:
                 notes.append("low tide")
         elif p.best_tide == "mid":
-            tide_pts = 0 if min(to_high, to_low) >= 1.5 and hs < 1.0 else -10
+            # Low tide is too shallow whatever the swell; high tide only spoils it when there's swell to wash in
+            # (R-P5: Giles was "glorious" at high tide on 4 Dec 2026, 0.5m of swell, and lost 10 for it)
+            tide_pts = 0 if to_low >= 1.5 and hs < 1.0 else -10
             if not tide_pts:
-                notes.append("mid tide")
+                notes.append("mid tide" if to_high >= 1.5 else "high tide, small swell")
         elif p.best_tide == "mid_high":
             tide_pts = 0 if to_high <= 3 and hs < 1.2 else -5
             if not tide_pts:
