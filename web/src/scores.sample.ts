@@ -391,7 +391,7 @@ export const sample: Scores = {
     "id": "swim-clovelly",
     "kind": "swim",
     "name": "Clovelly",
-    "score": 75,
+    "score": 76,
     "rating": 7,
     "window": [
      "9am",
@@ -424,7 +424,7 @@ export const sample: Scores = {
     ]
    },
    "report": {
-    "Wind": 9,
+    "Wind": 10,
     "Calm water": 10,
     "Weather": 6,
     "Water quality": 10
@@ -455,25 +455,25 @@ export const sample: Scores = {
      "Water quality": 10
     },
     "harbour-shark-beach": {
-     "Wind": 9,
+     "Wind": 10,
      "Calm water": 10,
      "Weather": 6,
      "Water quality": 10
     },
     "harbour-camp-cove": {
-     "Wind": 9,
+     "Wind": 10,
      "Calm water": 10,
      "Weather": 6,
      "Water quality": 10
     },
     "harbour-parsley-bay": {
-     "Wind": 9,
+     "Wind": 10,
      "Calm water": 10,
      "Weather": 6,
      "Water quality": 10
     },
     "botany-congwong-bay": {
-     "Wind": 9,
+     "Wind": 10,
      "Calm water": 10,
      "Weather": 6,
      "Water quality": 10
@@ -512,19 +512,19 @@ export const sample: Scores = {
      "Water quality": 10
     },
     "pool-bondi-icebergs": {
-     "Wind": 8,
+     "Wind": 9,
      "Calm in the pool": 10,
      "Weather": 6,
      "Water quality": 10
     },
     "pool-bronte-baths": {
-     "Wind": 8,
+     "Wind": 9,
      "Calm in the pool": 10,
      "Weather": 6,
      "Water quality": 10
     },
     "pool-giles-baths": {
-     "Wind": 8,
+     "Wind": 9,
      "Calm in the pool": 10,
      "Tide": 9,
      "Weather": 6,
@@ -559,7 +559,7 @@ export const sample: Scores = {
    "scores": [
     {
      "id": "swim-clovelly",
-     "score": 75,
+     "score": 76,
      "rating": 7,
      "window": [
       "9am",
@@ -583,7 +583,7 @@ export const sample: Scores = {
     },
     {
      "id": "harbour-shark-beach",
-     "score": 75,
+     "score": 76,
      "rating": 7,
      "window": [
       "9am",
@@ -607,7 +607,7 @@ export const sample: Scores = {
     },
     {
      "id": "harbour-camp-cove",
-     "score": 75,
+     "score": 76,
      "rating": 7,
      "window": [
       "9am",
@@ -873,7 +873,7 @@ export const sample: Scores = {
      "hourly": [
       77,
       75,
-      75
+      74
      ],
      "here": {
       "wind_kmh": 17,
@@ -896,7 +896,7 @@ export const sample: Scores = {
      "hourly": [
       77,
       75,
-      75
+      74
      ],
      "here": {
       "wind_kmh": 17,
@@ -920,7 +920,7 @@ export const sample: Scores = {
      "hourly": [
       78,
       70,
-      70
+      69
      ],
      "here": {
       "wind_kmh": 17,

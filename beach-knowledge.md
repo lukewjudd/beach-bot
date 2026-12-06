@@ -168,6 +168,15 @@ Compute `rel = angle_diff(wind_dir, facing_bearing)`, where `facing_bearing` is 
 - R-W5: IF wind_gusts ≥ 54 km/h from S–SW AND temperature drop forecast ≥ 5 °C within 3 h → flag "southerly buster". Weekday-evening slot −40 for every beach except Bronte reef and Clovelly (−20). [S27 definition; shelter from S21, S4]
 - R-W6: IF wind_dir is 0–70° (N–NE) → Bondi North +10 (Ben Buckler shelter) [S19/S55]. Clovelly +5 (NE blows across or off the SE-facing inlet) [DERIVED]. Gordons Bay, Little Bay south beach and Bronte south end −10 (onshore; bluebottles) [DERIVED, S56].
 - R-W7: IF wind_dir is 160–200° (S) → Bondi −15 (onshore) [DERIVED]. Bronte reef +5 [S21]. Maroubra −5. Coogee 0 (the S headland gives partial shelter, HEURISTIC).
+- R-W8 Wind as chop, chill and sand (7 Dec 2026; supersedes the R-W1 to R-W3 point values and the flat gust penalty for beaches and pools; surf is unchanged). [DERIVED; field reports 3 and 4 Dec 2026]
+  - Felt speed v = mean + 0.25 × (gust − mean). Chop uses the mean (sustained wind builds chop), comfort uses v.
+  - Chop (beach): offshore 0; cross 0/4/10/18/18 and onshore 0/9/25/25/35 for under 8/15/20/28/28+ km/h. Pools take 0.35 of it.
+  - Air the wind brings: T = s·T_land + (1 − s)·T_sea, s = (1 − cos rel)/2 (0 onshore, 1 offshore). Water vapour e blends the same way (Magnus formula, from Open-Meteo `relative_humidity_2m`, land cell and blend).
+  - Felt warmth for the chill: T + 0.33 × (e − 19 hPa), Steadman's humidity term in BOM's apparent temperature. 19 hPa is the median 9am–7pm, Nov 2025 to Mar 2026; the middle 80% runs 12.6–24.7, so about ±2°. Dry air chills more. The furnace check uses plain T.
+  - Chill: 0.4 × (min(v, 30) − 8)⁺ × κ(T_felt) + 0.4 × (v − 30)⁺, with κ(T) = clamp((33 − T)/10, 0.25, 1). From Newton cooling (heat lost ∝ skin 33° − air) and Steadman's apparent temperature (about 0.19° per km/h, at about 2 Weather points per degree).
+  - Sand: min(15, 0.8 × (v − 22)⁺) + min(10, 0.5 × (gust − 45)⁺). Furnace wind (T ≥ 40, v ≥ 20): 5 more.
+  - Beach Wind = 15 − chop − chill − sand, then R-W4 to R-W7. Pool Wind = 10 − 5 (unless offshore under 25) − 0.35 × chop − chill − sand.
+  - Replay of Nov 2025 to Mar 2026 (453 sessions): 50 up a point or two, 24 down one (cool, gusty southerlies); 8+ sessions 119 → 127. Tamarama 6pm on 3 Dec with the wind that actually blew: 47 → 53. Giles 5pm on 4 Dec: 62 → 74. Humidity on top: 11 sessions up a point, 6 down; 8+ sessions 128. Neither field report moves (both hot enough to be at the 0.25 floor).
 
 ### 4.2 Swell exposure and "too rough" limits
 

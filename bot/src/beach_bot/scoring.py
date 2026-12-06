@@ -6,7 +6,7 @@ from datetime import date
 from . import swell
 from .beaches import Beach, Pool, SurfSpot
 from .config import STORM_CAPE, STORM_CODE, STORM_RAIN_PROB
-from .geo import in_range, swell_sector, wind_kind
+from .geo import angle_diff, in_range, swell_sector, wind_kind
 from .reports import Reports, council_name
 from .series import Context
 
@@ -73,22 +73,86 @@ def capped(parts, tops):
     return {k: v if v is None else min(v, tops[k]) for k, v in parts.items()}
 
 
-# Wind points at a swimming beach, by strength then direction (§4.1): (under km/h, offshore, cross, onshore).
-# Under 8 km/h it's glassy whichever way it blows. Past that, offshore keeps the water smooth while cross-shore
-# and onshore chop it up, more the stronger it gets; and past 20 km/h it's blowy on the sand whatever the water.
-WIND_POINTS = [
-    (8, 15, 15, 15),
-    (15, 12, 8, 3),
-    (20, 10, 0, -15),
-    (25, 5, -13, -20),
-    (28, -5, -13, -20),
-    (float("inf"), -5, -13, -40),
-]
+# Wind (§4.1, R-W8). Wind does three things to a swim, and only one of them depends on how warm it is:
+# - Chop: onshore and cross-shore wind roughs up the water. Offshore leaves it smooth.
+# - Chill: wind cools your skin, more so when you're wet from a swim. Newton's law of cooling: the heat it takes
+#   is proportional to skin minus air temperature (skin is about 33°), so on a hot day a breeze is welcome and on a
+#   cool one it bites. The size comes from BOM's apparent temperature (Steadman): about 0.19° colder per km/h,
+#   and the Weather part's warmth bands are worth about 2 points a degree, so about 0.4 points per km/h past a
+#   glassy 8. Warmth only softens it up to 30 km/h felt.
+# - Sand: past about 22 km/h at 10m dry sand starts to blow, and past 45 km/h gusts umbrellas and towels go with
+#   it. Warmth doesn't help with that, so a hot day only softens the chill ("up to a point").
+# Chop goes on the mean wind (it's the sustained wind that builds it). Comfort goes on a felt speed, the mean plus
+# a quarter of the gusts above it, rather than stacking a gust penalty on top: hot afternoons often carry big model
+# gusts on a moderate wind (Giles Baths, 4 Dec 2026: 13 km/h gusting 49, a "glorious" swim).
+SKIN_C = 33
+HUMIDITY_C_PER_HPA = 0.33
+TYPICAL_VAPOUR_HPA = 19
+GUST_SHARE = 0.25
+# Chop at a swimming beach, by mean wind speed: (under km/h, cross-shore, onshore). Offshore is 0
+CHOP = [(8, 0, 0), (15, 4, 9), (20, 10, 25), (28, 18, 25), (float("inf"), 18, 35)]
 
 
-def wind_points(wind, kind):
-    row = next(r for r in WIND_POINTS if wind < r[0])
-    return row[{"offshore": 1, "cross": 2, "onshore": 3}[kind]]
+def felt_wind(h: dict):
+    """The wind you feel: the mean plus a quarter of the gusts above it, km/h."""
+    v = h["wind_speed_10m"]
+    return v + GUST_SHARE * max(0, (h.get("wind_gusts_10m") or v) - v)
+
+
+def vapour_pressure(temp: float, rh: float):
+    """Water vapour in the air, hPa (Magnus formula)."""
+    return rh / 100 * 6.105 * math.exp(17.27 * temp / (237.7 + temp))
+
+
+def wind_air(h: dict, facing: int):
+    """The air the wind brings: (temperature, how warm it feels on the skin). Land air when it's offshore, sea air
+    when it's onshore, and a blend between (by the cosine of the angle off onshore). Falls back to the one series
+    when there's no land one.
+
+    How warm it feels adds humidity the way BOM's apparent temperature does (Steadman): 0.33° per hPa of water
+    vapour, against a typical Sydney summer day's 19 hPa (the median from 9am to 7pm, Nov 2025 to Mar 2026; most
+    days fall between 13 and 25). Dry air takes heat off you faster, so a dry westerly chills about 2° more than
+    the same breeze on a muggy day, and a muggy sea breeze about 2° less."""
+    sea = h["temperature_2m"]
+    land = h.get("temperature_2m_land", sea)
+    s = (1 - math.cos(math.radians(angle_diff(h["wind_direction_10m"], facing)))) / 2  # 0 onshore, 1 offshore
+    temp = s * land + (1 - s) * sea
+    rh_sea = h.get("relative_humidity_2m")
+    if rh_sea is None:
+        return temp, temp
+    rh_land = h.get("relative_humidity_2m_land", rh_sea)
+    e = s * vapour_pressure(land, rh_land) + (1 - s) * vapour_pressure(sea, rh_sea)
+    return temp, temp + HUMIDITY_C_PER_HPA * (e - TYPICAL_VAPOUR_HPA)
+
+
+def chill_share(feels: float):
+    """How much of the wind's chill still bites: all of it at 23° and under, half at 28°, and a quarter from 30.5°
+    (a breeze on a hot day is still a breeze)."""
+    return max(0.25, min(1.0, (SKIN_C - feels) / 10))
+
+
+def wind_comfort(h: dict, facing: int, notes: list):
+    """Points the wind costs on the sand, whatever the water's doing: (chill, sand, felt speed)."""
+    v = felt_wind(h)
+    temp, feels = wind_air(h, facing)
+    share = chill_share(feels)
+    # Warmth only takes the edge off up to a fresh breeze: past 30 km/h felt, the rest of the chill bites in full
+    chill = 0.4 * max(0, min(v, 30) - 8) * share + 0.4 * max(0, v - 30)
+    gust = h.get("wind_gusts_10m") or 0
+    sand = min(15, 0.8 * max(0, v - 22)) + min(10, 0.5 * max(0, gust - 45))  # flying sand, then flying umbrellas
+    if temp >= 40 and v >= 20:  # a furnace westerly (not 38°: Giles was "glorious" in one, 4 Dec 2026)
+        sand += 5
+        notes.append("hot wind")
+    elif share < 0.6 and v >= 15:
+        notes.append("warm wind")
+    return chill, sand, v
+
+
+def chop_points(v: float, kind: str):
+    if kind == "offshore":
+        return 0
+    row = next(r for r in CHOP if v < r[0])
+    return row[1 if kind == "cross" else 2]
 
 
 def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today: date):
@@ -115,11 +179,11 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today:
 
     # Wind (§4.1)
     kind = wind_kind(wdir, b.facing)
-    w = wind_points(wind, kind)
+    chill, sand, felt = wind_comfort(h, b.facing, notes)
+    w = round(15 - chop_points(wind, kind) - chill - sand)
     if wind >= 40 and b.hazard >= 6:
         w -= 25
     gust = h.get("wind_gusts_10m") or 0
-    w -= 15 if gust >= 45 else 8 if gust >= 35 else 0
     if b.wind_shelter and in_range(wdir, *b.wind_shelter):  # R-W6
         w += 10
     if b.wind_exposed and in_range(wdir, *b.wind_exposed):  # R-W7
@@ -275,7 +339,6 @@ def pool_parts(p: Pool, t: str, h: dict, ctx: Context, reports: Reports, today: 
     if storm(h):
         nogo = "storms ⚡"
     hs = h.get("wave_height") or 0
-    wind = h["wind_speed_10m"]
     hour = int(t[11:13])
     day = date.fromisoformat(t[:10])
     tide = ctx.tide(t)  # (hours to nearest high, hours to nearest low), or None without tide data
@@ -338,22 +401,11 @@ def pool_parts(p: Pool, t: str, h: dict, ctx: Context, reports: Reports, today: 
 
     # Wind: the walls keep the chop out, so direction counts for about half what it does at the beach,
     # but you're still on the deck in the same breeze
+    # Chop counts for about a third of what it does at a beach; comfort on the deck is the same as on the sand
     kind = wind_kind(h["wind_direction_10m"], p.facing)
-    w = 0
-    if kind == "offshore" and wind <= 25:
-        w += 5
-    elif kind == "onshore" and wind >= 28:
-        w -= 15
-    elif kind == "onshore" and wind >= 15:
-        w -= 8
-    if wind < 8:
-        w += 5
-    elif wind >= 28:
-        w -= 15
-    elif wind >= 20:
-        w -= 5
-    gust = h.get("wind_gusts_10m") or 0
-    w -= 10 if gust >= 45 else 5 if gust >= 35 else 0
+    chill, sand, felt = wind_comfort(h, p.facing, notes)
+    wind = h["wind_speed_10m"]
+    w = round(10 - (5 if kind != "offshore" or wind > 25 else 0) - 0.35 * chop_points(wind, kind) - chill - sand)
 
     q_notes = []
     q = water_quality(p.beach, t, ctx, reports, today, q_notes)  # R-R5: pools share the beach's water

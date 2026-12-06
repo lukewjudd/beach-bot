@@ -97,6 +97,8 @@ def fetch_weather(url, params, **fetch):
         # The land cell on its own is the day's headline high (it sits by Observatory Hill in the east): what
         # Context.warmth reads for where the day's heading. On sea-breeze days the blend runs 4-5° under it.
         out["hourly"]["temperature_2m_land"] = land["hourly"]["temperature_2m"]
+    if "relative_humidity_2m" in land["hourly"]:
+        out["hourly"]["relative_humidity_2m_land"] = land["hourly"]["relative_humidity_2m"]  # goes with the land air
     return out
 
 
@@ -127,7 +129,7 @@ def load_data(region=EASTERN, now=None):
         {
             "latitude": region.forecast_point[0],
             "longitude": region.forecast_point[1],
-            "hourly": "temperature_2m,precipitation,precipitation_probability,wind_speed_10m,"
+            "hourly": "temperature_2m,relative_humidity_2m,precipitation,precipitation_probability,wind_speed_10m,"
             "wind_direction_10m,wind_gusts_10m,cloud_cover,uv_index,weather_code,cape",
             "daily": "sunrise,sunset",
             "timezone": "Australia/Sydney",
