@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { dayName, esc, hourOfLabel, span, visBand, weekNumber } from "./format";
+import { dayName, esc, hourOfLabel, span, ratingWord, visBand, weekNumber } from "./format";
 
 describe("hour labels", () => {
   test("read back as the hour of the day", () => {
@@ -31,4 +31,10 @@ test("escaping keeps spot names and notes from being read as markup", () => {
 
 test("visibility reads as a band: a calm, dry open coast is clear, a calm harbour fair", () => {
   expect([2, 3, 4, 5, 6, 7, 8, 9].map(visBand)).toEqual(["murky", "murky", "fair", "fair", "good", "clear", "clear", "clear"]);
+});
+
+test("a rating reads as a word: under the bar is pretty good or for the desperate, not 'not worth it'", () => {
+  expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((r) => ratingWord(r))).toEqual([
+    "Miserable", "Miserable", "If you're desperate", "If you're desperate", "Pretty good", "Pretty good", "Pretty good", "Glorious", "Glorious", "Glorious",
+  ]);
 });

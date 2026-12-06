@@ -1,7 +1,7 @@
 // Beach Bot: renders scores.json as a week of days, a summary of the chosen session, a map and a list of spots.
 
 import type { Map as LeafletMap, Marker } from "leaflet";
-import { DAY, dayName, esc, hourOfLabel, monday, parse, type SlotCode, SLOTS, slotOfKey, span, visBand, weekNumber, ymd } from "./format";
+import { DAY, dayName, esc, hourOfLabel, monday, parse, type SlotCode, SLOTS, slotOfKey, span, ratingWord, visBand, weekNumber, ymd } from "./format";
 import { ICONS } from "./icons";
 import { load, save, track } from "./prefs";
 import { renderSwellChart } from "./swellchart";
@@ -47,7 +47,7 @@ const REFRESH_MS = 5 * 60_000; // the bot runs hourly; checking every 5 minutes 
 const STALE_MINS = 90;
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
-// Traffic lights: green is worth going (the calendar's bar), amber is so-so, red is don't bother
+// Traffic lights: green is glorious (the calendar's bar), amber is pretty good, red is for the desperate or miserable
 // Worth it: the bot's bar (thresholds.post, 80 points), as a rating out of 10. Green from there
 const worthIt = () => (data ? data.thresholds.post / 10 : 8);
 const ratingClass = (r: number) => (r >= worthIt() ? "r-green" : r >= 5 ? "r-amber" : "r-red");
@@ -575,7 +575,7 @@ function whyWorth(s: Session) {
 // One line on why it isn't worth it: the reason most spots are ruled out, or the weakest conditions.
 // Says what's wrong without naming a spot.
 function whyNotWorth(s: Session) {
-  const top = `Nothing above ${call(s).rating}/10`;
+  const top = `Best ${call(s).rating}/10`;
   // Surf: the best break's weakest parts. Ruled-out beaches and pools are a swimming matter
   if (mode === "surf" && !s.surf) return "No surf call: no break was scored for this session";
   if (mode === "spear" && !s.spear) {
@@ -657,6 +657,9 @@ function renderHero(s: Session) {
   const lead = call(s);
   const d = parse(s.date);
   const ok = worth(s);
+  // Glorious when it's worth it; otherwise the lead's rating in words (kept under the bar, so a 7 that wasn't
+  // posted never reads as glorious)
+  const word = ok ? ratingWord(10) : hasCall(s) ? ratingWord(Math.min(call(s).rating, worthIt() - 1), worthIt()) : "No call";
   const leadSpot = lead.id ? spotsById[lead.id] : undefined;
   const verdict = ok
     ? `<span class="verdict"><span class="where"><button type="button" class="link top-name" data-open="${esc(lead.id ?? "")}">${esc(lead.name)}</button>${leadSpot && leadSpot.kind !== "swim" && leadSpot.kind !== "surf" ? ` <span class="tag">${TAG[leadSpot.kind]}</span>` : ""} · ${lead.rating}/10</span>
@@ -695,7 +698,7 @@ function renderHero(s: Session) {
     <div class="hero-top">
     <h2 class="hero-title">${dayName(d, "long")} ${d.getUTCDate()} ${month} · ${slotName(s).toLowerCase()}</h2>
     <div class="headline">
-      <span class="flag ${ok ? "yes" : "no"}">${ok ? (s.fire && mode === "swim" ? `<span aria-hidden="true">🔥</span> Worth it` : "Worth it") : "Not worth it"}</span>
+      <span class="flag ${ok ? "yes" : word === "Pretty good" ? "good" : "no"}">${ok && s.fire && mode === "swim" ? `<span aria-hidden="true">🔥</span> ` : ""}${word}</span>
       ${verdict}
     </div>
     </div>

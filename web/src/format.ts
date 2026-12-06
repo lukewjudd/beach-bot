@@ -35,3 +35,7 @@ export const slotOfKey = (key: string) => key.slice(-2) as SlotCode;
 // surface sees less than a diver looking across the reef. So the site says how this spot compares with the clearest
 // the model gives (a calm, dry open-coast day is about 7-8, a calm harbour day about 5) rather than a number.
 export const visBand = (m: number) => (m < 4 ? "murky" : m < 5.5 ? "fair" : m < 7 ? "good" : "clear");
+
+// The headline's word for a rating out of 10. Below the bar isn't "not worth it": a 6 is a good swim, just not a
+// perfect one. 8+ glorious, 5-7 pretty good, 3-4 if you're desperate, 1-2 miserable
+export const ratingWord = (r: number, bar = 8) => (r >= bar ? "Glorious" : r >= 5 ? "Pretty good" : r >= 3 ? "If you're desperate" : "Miserable");

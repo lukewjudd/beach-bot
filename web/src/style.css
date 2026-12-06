@@ -230,6 +230,7 @@ button:disabled { opacity: .45; cursor: default; }
 .flag { font-size: 20px; font-weight: 800; letter-spacing: -.01em; padding: 2px 10px; border-radius: 8px; }
 .flag.yes { background: var(--r-green); color: var(--on-pill); }
 .flag.no { background: var(--r-red-soft); color: var(--r-red); }
+.flag.good { background: color-mix(in srgb, var(--r-amber) 16%, transparent); color: var(--r-amber); }
 .early { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 .done { margin: 8px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }
 .hero.finished .headline, .hero.finished .stats-wrap { opacity: .6; } /* a finished session reads as history */

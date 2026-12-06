@@ -2,6 +2,10 @@
 
 What changed and why, newest first. Dates are Sydney time.
 
+## 2026-12-07
+
+- **Words for every rating, not "Not worth it".** The headline says Glorious (8-10), Pretty good (5-7), If you're desperate (3-4) or Miserable (1-2). A 7 used to read "Not worth it", which sounded like a bad swim: a friend went to Giles Baths on a Friday it called that and found it glorious. The scores and the 8/10 bar are unchanged.
+
 ## 2026-12-04
 
 - **Spear visibility is a band, not metres.** The site says murky, fair, good or clear instead of "about 7m". The metres came from scuba survey divers' calm-day readings, which run higher than what a spearo sees from the surface, and there's no one way to measure visibility anyway. Clear means a calm, dry day on the open coast. The score is unchanged. Rule R-SP1.
