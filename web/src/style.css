@@ -565,7 +565,8 @@ button:disabled { opacity: .45; cursor: default; }
 /* About: a key of the page's own pills and tags, each with a few words */
 .about .key { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 7px; }
 .about .key li { display: grid; grid-template-columns: 9.5rem 1fr; align-items: center; gap: 10px; }
-.about .key.scores li { grid-template-columns: 2rem 1fr; } /* just a pill */
+.about .key.scores li { grid-template-columns: 3rem 1fr; } /* just a pill */
+.about .key.scores .pill { min-width: 3rem; }
 .about .key-what { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .about .key .lbl { font: 700 11px system-ui, sans-serif; color: var(--muted); letter-spacing: .04em; }
 .about .key-strip { display: inline-flex; gap: 3px; }
