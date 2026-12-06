@@ -62,3 +62,18 @@ def test_a_dry_wind_chills_more_than_a_muggy_one():
     dry, _ = wind_points(temp=24, speed=20, gust=30, humidity=30)
     muggy, _ = wind_points(temp=24, speed=20, gust=30, humidity=85)
     assert muggy > dry
+
+
+def test_tamarama_is_partly_sheltered_from_a_north_easterly():
+    tamarama = next(b for b in BEACHES if b.name == "Tamarama")
+
+    def points(direction):
+        def weather(t, h):
+            h.update(wind_speed_10m=22, wind_gusts_10m=32, wind_direction_10m=direction)
+            return h
+
+        hours, _ = make_forecast(DAY, weather)
+        parts, _, _ = swim_parts(tamarama, T, hours[T], Context(hours), Reports(), DAY)
+        return parts["Wind"]
+
+    assert points(20) - points(180) == 5  # NNE vs S: both cross-shore at a beach facing 100°, only one sheltered

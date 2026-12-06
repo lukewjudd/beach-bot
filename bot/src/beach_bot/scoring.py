@@ -185,7 +185,7 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today:
         w -= 25
     gust = h.get("wind_gusts_10m") or 0
     if b.wind_shelter and in_range(wdir, *b.wind_shelter):  # R-W6
-        w += 10
+        w += b.shelter_points
     if b.wind_exposed and in_range(wdir, *b.wind_exposed):  # R-W7
         w -= 15
     if gust >= 54 and 160 <= wdir <= 250:  # R-W5

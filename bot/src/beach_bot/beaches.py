@@ -32,7 +32,8 @@ class Beach:
     water: str = "ocean"
     unpatrolled: bool = False  # Beachwatch says it has no lifeguards: a label on the site, nothing more (R-PT5)
     # The beach's own quirks (the scorer reads these; most beaches keep the defaults):
-    wind_shelter: tuple | None = None  # (from, to): wind from here is blocked by a headland, +10 (R-W6)
+    wind_shelter: tuple | None = None  # (from, to): wind from here is blocked by a headland (R-W6)
+    shelter_points: int = 10  # what that shelter is worth (R-W6): 10 under a big headland, less for partial cover
     wind_exposed: tuple | None = None  # (from, to): wind from here funnels in, -15 (R-W7)
     southerly_change: int = 40  # points a southerly buster (gusts 54+) costs (R-W5); less where the cliffs block it
     bluebottles: int = 5  # points when they're about (R-B1): the beaches that catch them most lose more
@@ -69,6 +70,10 @@ BEACHES = [
         "Tamarama Beach",
         swim_limit=0.9,
         bluebottles=10,
+        # R-W6: the north cliff takes the edge off a N to NE wind. Partial cover, so half Bondi's. Field report,
+        # 3 Dec 2026: calm water and wind "present but not bad" in a ~22 km/h NNE
+        wind_shelter=(345, 50),
+        shelter_points=5,
     ),
     Beach(
         "Bronte",
