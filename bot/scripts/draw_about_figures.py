@@ -1301,9 +1301,12 @@ def sky_fig():
         ("40–60% chance of rain", -8),
         ("Heavy cloud (85%+)", -5),
         ("Air 26° or warmer", 15),
-        ("Air under 17°", -15),
-        ("Water over 22°", 5),
-        ("Water under 20°", 0),
+        ("Air 20°", 0),
+        ("Air 14° or colder", -15),
+        ("Water 23° or warmer", 10),
+        ("Water 19°", 0),
+        ("Water 16°", -10),
+        ("Water 14° or colder", -15),
     )
     row, left, right, top = 22, 158, 24, 10
     w, h = WIDTH, top + row * len(rows) + 8
@@ -1344,8 +1347,9 @@ def sky_fig():
         h,
         "What the weather does to a score",
         "Bar chart of points out of 100. Storms rule a session out. Rain falling or a 60% chance costs 20, a 40 to "
-        "60% chance costs 8, heavy cloud costs 5. Air of 26 degrees or more adds 15 and under 17 takes 15. Water "
-        "over 22 degrees adds 5; water under 20 is only noted.",
+        "60% chance costs 8, heavy cloud costs 5. Air adds up to 15 at 26 degrees, nothing at 20, and costs up to 15 "
+        "by 14. Water adds up to 10 at 23 degrees, nothing at 19, and costs 10 at 16 and 15 by 14 (half that on a "
+        "hot day). In between, every tenth of a degree counts.",
         body,
     )
 

@@ -695,8 +695,8 @@ function renderHero(s: Session) {
   const spearHere = mode === "spear" && s.spear ? s.scores.find((x) => x.id === s.spear!.id)?.here : undefined;
   const air = c.air_c >= 26 ? 10 : c.air_c >= 23 ? 8 : c.air_c >= 21 ? 6 : c.air_c >= 19 ? 4 : 2; // the scoring bands
   const rain = c.rain_pct >= 60 ? 2 : c.rain_pct >= 40 ? 5 : 10;
-  // Water: how it feels going in (20°+ green, 17-19° amber, colder red). Only a colour: cool water is never
-  // a minus in the scores
+  // Water: how it feels going in (20°+ green, 17-19° amber, colder red). The score has its own slope (R-T2):
+  // cold water costs points, warm water earns them
   const w = c.water_c;
   const water = w == null ? undefined : w >= 20 ? 8 : w >= 17 ? 6 : 3;
   // Stats on three lines by what they describe, the one that swings a session most leading each line

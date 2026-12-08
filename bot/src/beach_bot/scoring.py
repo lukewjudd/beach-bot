@@ -61,14 +61,15 @@ def storm(h: dict):
     return (h.get("cape") or 0) >= STORM_CAPE and (h.get("precipitation_probability") or 0) >= STORM_RAIN_PROB
 
 
-SWIM_BASE = 50  # where every swim hour starts: with every part at its top it's 100, a 10/10 (R-SC1)
+SWIM_BASE = 45  # where every swim hour starts: with every part at its top it's 100, a 10/10 (R-SC1)
 # The most each part can add. A part never goes past its top, so one strong part can't cover for a weak one
 # (Bondi's north-easterly bonus used to lift its wind to 25 and make a 19° water day a 10/10), and a 10/10 needs
 # every part at full marks. The site's bars are these parts out of 10.
-# Beaches and pools have the same ceiling, so a perfect pool and a perfect beach are both 10/10. Water quality, a
-# pool's Tide and Extras (bluebottles, a cleaning day) only take points away
-SWIM_TOPS = {"Calm water": 15, "Wind": 15, "Weather": 20, "Water quality": 0, "Extras": 0}
-POOL_TOPS = {"Calm in the pool": 15, "Tide": 0, "Wind": 15, "Weather": 20, "Water quality": 0, "Extras": 0}
+# Beaches and pools have the same ceiling, so a perfect pool and a perfect beach are both 10/10. Weather is the
+# biggest part (warm air and warm water: R-T2), so calm and still alone can't make a cool day glorious. Water
+# quality, a pool's Tide and Extras (bluebottles, a cleaning day) only take points away
+SWIM_TOPS = {"Calm water": 15, "Wind": 15, "Weather": 25, "Water quality": 0, "Extras": 0}
+POOL_TOPS = {"Calm in the pool": 15, "Tide": 0, "Wind": 15, "Weather": 25, "Water quality": 0, "Extras": 0}
 
 
 def capped(parts, tops):
@@ -310,7 +311,7 @@ def weather(h: dict, t: str, ctx: Context, notes: list):
     (§4.5)."""
     s = 0
     temp = ctx.warmth(t)
-    s += 15 if temp >= 26 else 10 if temp >= 23 else 5 if temp >= 21 else 0 if temp >= 19 else -8 if temp >= 17 else -15
+    s += air_points(temp)
     if (h.get("precipitation") or 0) >= 0.5 or (h.get("precipitation_probability") or 0) >= 60:
         s -= 20
         notes.append("rain about")
@@ -318,16 +319,49 @@ def weather(h: dict, t: str, ctx: Context, notes: list):
         s -= 8
     if (h.get("cloud_cover") or 0) >= 85:
         s -= 5
-    # Warm water earns a bonus; cool water is only a note, never a penalty
     sst = h.get("sea_surface_temperature")
     if sst is not None:
-        if sst > 22:
-            s += 5
-        elif sst < 20:
+        s += water_points(sst, temp)
+        if sst < 20:
             notes.append("cold water")
     if ctx.ne_days(t) >= 3:
         notes.append("cold upwelling likely")
     return s
+
+
+# Warmth (R-T2), on slopes with no steps, so a tenth of a degree is worth a fraction of a point, never a rating.
+# A perfect day needs both: air heading to 26° and water at 23° (the marine model reached 24° on 5 days last summer)
+AIR_ZERO, AIR_FULL = 20, 26  # nothing at 20°, the full 15 at 26°: 2.5 points a degree
+# Water: (°C, points), joined by straight lines. 21-26° is where most people are comfortable (NOAA's Coastal Water
+# Temperature Guide); World Aquatics requires wetsuits for races under 18° and won't race under 16°; cold shock is
+# worst at 10-15°. 19° is cool but fine: no points either way
+WATER_POINTS = ((14, -15), (16, -10), (18, -3), (19, 0), (21, 5), (23, 10))
+# A hot day makes cold water refreshing: its cost shrinks, by up to half from air heading to 24° up to 28°+. Warm
+# water's bonus is the same whatever the air, so warmer water always scores higher
+REFRESH_FROM, REFRESH_FULL, REFRESH_SHARE = 24, 28, 0.5
+
+
+def air_points(temp: float):
+    """What the air adds: up to 15 at 26°. Below 20° it costs 2.5 a degree, down to -15 at 14°."""
+    if temp >= AIR_ZERO:
+        return 15 * min(1.0, (temp - AIR_ZERO) / (AIR_FULL - AIR_ZERO))
+    return max(-15.0, 2.5 * (temp - AIR_ZERO))
+
+
+def water_points(sst: float, air: float):
+    """What the water adds or costs (WATER_POINTS): up to 10 at 23°, nothing at 19°, -15 by 14°. On a hot day cold
+    water costs up to half as much (REFRESH_SHARE), since it's refreshing then."""
+    pts = WATER_POINTS
+    if sst <= pts[0][0]:
+        p = float(pts[0][1])
+    elif sst >= pts[-1][0]:
+        p = float(pts[-1][1])
+    else:
+        (t0, p0), (t1, p1) = next((a, b) for a, b in zip(pts, pts[1:], strict=False) if sst <= b[0])
+        p = p0 + (p1 - p0) * (sst - t0) / (t1 - t0)
+    if p < 0:
+        p *= 1 - REFRESH_SHARE * min(1.0, max(0.0, (air - REFRESH_FROM) / (REFRESH_FULL - REFRESH_FROM)))
+    return p
 
 
 POOL_BASE = SWIM_BASE
@@ -565,4 +599,4 @@ def score_surf_hour(sp: SurfSpot, t: str, h: dict, ctx: Context, reports: Report
         return 10, [nogo]
     quality = parts["Wave quality"] + parts["Wind"] + parts["Weather"]
     s = 5 + parts["Wave size"] + max(0, quality) * factor + parts["Water quality"]
-    return max(10, min(100, round(s))), notes  # 1/10 is the floor
+    return max(10, min(100, s)), notes  # 1/10 is the floor

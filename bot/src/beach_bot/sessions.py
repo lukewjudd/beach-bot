@@ -1,5 +1,6 @@
 """Morning, midday and evening sessions: best windows, picks and the out-of-10 report."""
 
+import math
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from statistics import mean
@@ -154,7 +155,7 @@ def score_session(sess, hours, ctx, reports, today):
             continue
         sc, i = best
         notes = sorted({x for _, ns in results[i : i + n] for x in ns})
-        sess.swim.append(Call(round(sc), b, notes))
+        sess.swim.append(Call(int(sc), b, notes))  # rounded down: 89.6 is an 8, never a 9
         sess.windows[spot_key(b)] = (sess.hours[i], sess.hours[i + n - 1])
     sess.swim.sort(key=lambda x: -x.score)
     top = sess.best_swim
@@ -173,7 +174,7 @@ def score_session(sess, hours, ctx, reports, today):
             continue
         sc, i = best
         notes = sorted({x for _, ns in results[i : i + n] for x in ns})
-        sess.pools.append(Call(round(sc), p, notes))
+        sess.pools.append(Call(int(sc), p, notes))
         sess.windows[spot_key(p)] = (sess.hours[i], sess.hours[i + n - 1])
     sess.pools.sort(key=lambda x: -x.score)
 
@@ -182,7 +183,7 @@ def score_session(sess, hours, ctx, reports, today):
         sess.hourly[spot_key(sp)] = results
         sc, i = best_window(sess, [r[0] for r in results])  # never None: surf always scores
         notes = sorted({x for _, ns in results[i : i + n] for x in ns})
-        sess.surf.append(Call(round(sc), sp, notes))
+        sess.surf.append(Call(int(sc), sp, notes))
         sess.windows[spot_key(sp)] = (sess.hours[i], sess.hours[i + n - 1])
     sess.surf.sort(key=lambda x: (x.spot.advanced, -x.score))  # the surf call is always a break for everyone
 
@@ -196,7 +197,7 @@ def score_session(sess, hours, ctx, reports, today):
             continue
         sc, i = best
         notes = sorted({x for _, ns in results[i : i + n] for x in ns})
-        sess.spear.append(Call(round(sc), sp, notes))
+        sess.spear.append(Call(int(sc), sp, notes))
         sess.windows[spot_key(sp)] = (sess.hours[i], sess.hours[i + n - 1])
     sess.spear.sort(key=lambda x: (x.spot.advanced, -x.score))  # the spear call is a spot for everyone
 
@@ -319,8 +320,9 @@ BAR_TOPS = {  # the score's own tops (scoring.SWIM_TOPS, POOL_TOPS), in the orde
 
 
 def bar(points, top):
-    """A part's points as an out-of-10 bar; None (the part that rules a spot out) is 1."""
-    return 1 if points is None else max(1, min(10, round(10 - (top - points) / BAR_STEP)))
+    """A part's points as an out-of-10 bar; None (the part that rules a spot out) is 1. Rounded down, so 10 means
+    the part lost nothing: a point short is a 9."""
+    return 1 if points is None else max(1, min(10, math.floor(10 - (top - points) / BAR_STEP + 1e-9)))
 
 
 def report(sess, hours, ctx, reports, today, spot=None):

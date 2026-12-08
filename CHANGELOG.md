@@ -4,6 +4,8 @@ What changed and why, newest first. Dates are Sydney time.
 
 ## 2026-12-09
 
+- **Warm air and warm water count on a slope, with no steps.** Water was worth 5 over 22° and nothing under, so 21.9° and 22.1° were a whole rating apart (Shelly a 10 and the east a 9 on Sunday, from 0.4° of model water). Now water adds up to 10 at 23°, nothing at 19°, and costs from there down: 10 at 16°, where World Aquatics won't race. On a hot day cold water is refreshing, so it costs half. Air adds up to 15 at 26° on the same kind of slope. The site shows the water to a tenth of a degree. Rule R-T2.
+- **A 10 has to be perfect.** The first fix for 10s started every hour 5 points higher, which let a glassy 20° morning with 19.7° water score a Glorious 8. Weather now carries more of the score (25 of it), and scores and bars round down: 89.6 is an 8, not a 9. Last summer replayed: two 10s (Clovelly, 23 Dec midday and 11 Feb morning), Glorious sessions 207, calendar posts 115. Rule R-SC1.
 - **A perfect hour is 10/10 at any beach or pool.** An ordinary beach used to top out at 95 and a pool at 90, so only the snorkelling spots could ever reach 10: Mahon Pool on Thursday morning showed bars of 8 to 10 and scored a 6. Every hour now starts at 50 instead of 45, pools get the same 15 for wind as beaches, and pools no longer lose 5 for any breeze that isn't offshore. Snorkelling is a label only, with no points either way: it's a different activity and doesn't make a swim nicer. Last summer replayed: about half the sessions up a rating, 38 up two, none down; Glorious (8+) sessions 162 → 220, calendar posts (still 9+) 71 → 113, and pools lead 30 sessions instead of 7. Rule R-SC1.
 
 ## 2026-12-08

@@ -368,7 +368,7 @@ export const sample: Scores = {
    "surf": {
     "id": "surf-mackenzies",
     "name": "Mackenzies",
-    "score": 45,
+    "score": 44,
     "rating": 4,
     "window": [
      "6am",
@@ -391,7 +391,7 @@ export const sample: Scores = {
     "id": "swim-clovelly",
     "kind": "swim",
     "name": "Clovelly",
-    "score": 79,
+    "score": 77,
     "rating": 7,
     "window": [
      "9am",
@@ -409,7 +409,7 @@ export const sample: Scores = {
     "swell_deg": 156,
     "period_s": 7,
     "air_c": 21,
-    "water_c": 20,
+    "water_c": 19.7,
     "water_measured": false,
     "rain_pct": 25,
     "uv": 5,
@@ -424,9 +424,9 @@ export const sample: Scores = {
     ]
    },
    "report": {
-    "Wind": 10,
+    "Wind": 9,
     "Calm water": 10,
-    "Weather": 6,
+    "Weather": 5,
     "Water quality": 10
    },
    "coast": {
@@ -439,7 +439,7 @@ export const sample: Scores = {
     "swim-bondi-north-end": {
      "Wind": 10,
      "Calm water": 7,
-     "Weather": 6,
+     "Weather": 5,
      "Water quality": 10
     },
     "swim-tamarama": {
@@ -455,39 +455,39 @@ export const sample: Scores = {
      "Water quality": 10
     },
     "harbour-shark-beach": {
-     "Wind": 10,
+     "Wind": 9,
      "Calm water": 10,
-     "Weather": 6,
+     "Weather": 5,
      "Water quality": 10
     },
     "harbour-camp-cove": {
-     "Wind": 10,
+     "Wind": 9,
      "Calm water": 10,
-     "Weather": 6,
+     "Weather": 5,
      "Water quality": 10
     },
     "harbour-parsley-bay": {
-     "Wind": 10,
+     "Wind": 9,
      "Calm water": 10,
-     "Weather": 6,
+     "Weather": 5,
      "Water quality": 10
     },
     "botany-congwong-bay": {
-     "Wind": 10,
+     "Wind": 9,
      "Calm water": 10,
-     "Weather": 6,
+     "Weather": 5,
      "Water quality": 10
     },
     "botany-frenchmans-bay": {
-     "Wind": 10,
+     "Wind": 9,
      "Calm water": 10,
-     "Weather": 6,
+     "Weather": 5,
      "Water quality": 10
     },
     "botany-yarra-bay": {
-     "Wind": 10,
+     "Wind": 9,
      "Calm water": 10,
-     "Weather": 6,
+     "Weather": 5,
      "Water quality": 8
     },
     "surf-bondi-south-end": {
@@ -512,22 +512,22 @@ export const sample: Scores = {
      "Water quality": 10
     },
     "pool-bondi-icebergs": {
-     "Wind": 10,
+     "Wind": 9,
      "Calm in the pool": 10,
-     "Weather": 6,
+     "Weather": 5,
      "Water quality": 10
     },
     "pool-bronte-baths": {
-     "Wind": 10,
+     "Wind": 9,
      "Calm in the pool": 10,
-     "Weather": 6,
+     "Weather": 5,
      "Water quality": 10
     },
     "pool-giles-baths": {
-     "Wind": 10,
+     "Wind": 9,
      "Calm in the pool": 10,
      "Tide": 9,
-     "Weather": 6,
+     "Weather": 5,
      "Water quality": 10
     },
     "spear-north-bondi": {
@@ -559,7 +559,7 @@ export const sample: Scores = {
    "scores": [
     {
      "id": "swim-clovelly",
-     "score": 79,
+     "score": 77,
      "rating": 7,
      "window": [
       "9am",
@@ -572,7 +572,7 @@ export const sample: Scores = {
      "hourly": [
       72,
       72,
-      72
+      73
      ],
      "here": {
       "wind_kmh": 8,
@@ -583,7 +583,7 @@ export const sample: Scores = {
     },
     {
      "id": "harbour-watsons-bay",
-     "score": 79,
+     "score": 77,
      "rating": 7,
      "window": [
       "9am",
@@ -595,7 +595,7 @@ export const sample: Scores = {
      "hourly": [
       72,
       72,
-      72
+      73
      ],
      "here": {
       "wind_kmh": 8,
@@ -606,7 +606,7 @@ export const sample: Scores = {
     },
     {
      "id": "botany-frenchmans-bay",
-     "score": 79,
+     "score": 77,
      "rating": 7,
      "window": [
       "9am",
@@ -618,7 +618,7 @@ export const sample: Scores = {
      "hourly": [
       72,
       72,
-      72
+      73
      ],
      "here": {
       "wind_kmh": 8,
@@ -643,7 +643,7 @@ export const sample: Scores = {
    "end": "2026-11-02T14:00:00+11:00",
    "started": true,
    "beachwatch": true,
-   "posted": true,
+   "posted": false,
    "in_event": false,
    "confidence": "high",
    "sun": {
@@ -668,7 +668,7 @@ export const sample: Scores = {
    "surf": {
     "id": "surf-bondi-south-end",
     "name": "Bondi (south end)",
-    "score": 34,
+    "score": 33,
     "rating": 3,
     "window": [
      "12pm",
@@ -691,8 +691,8 @@ export const sample: Scores = {
     "id": "swim-clovelly",
     "kind": "swim",
     "name": "Clovelly",
-    "score": 81,
-    "rating": 8,
+    "score": 75,
+    "rating": 7,
     "window": [
      "11am",
      "1pm"
@@ -709,7 +709,7 @@ export const sample: Scores = {
     "swell_deg": 157,
     "period_s": 7,
     "air_c": 21,
-    "water_c": 20,
+    "water_c": 19.8,
     "water_measured": false,
     "rain_pct": 36,
     "uv": 8,
@@ -726,68 +726,68 @@ export const sample: Scores = {
    "report": {
     "Wind": 9,
     "Calm water": 10,
-    "Weather": 7,
+    "Weather": 5,
     "Water quality": 10
    },
    "coast": {
-    "Wind": 6,
+    "Wind": 5,
     "Calm water": 10,
-    "Weather": 7,
+    "Weather": 5,
     "Water quality": 10
    },
    "reports": {
     "swim-bondi-north-end": {
-     "Wind": 10,
+     "Wind": 9,
      "Calm water": 7,
-     "Weather": 7,
+     "Weather": 5,
      "Water quality": 10
     },
     "swim-tamarama": {
-     "Wind": 6,
+     "Wind": 5,
      "Calm water": 7,
-     "Weather": 7,
+     "Weather": 5,
      "Water quality": 10
     },
     "swim-bronte": {
-     "Wind": 6,
+     "Wind": 5,
      "Calm water": 8,
-     "Weather": 7,
+     "Weather": 5,
      "Water quality": 10
     },
     "harbour-shark-beach": {
-     "Wind": 8,
+     "Wind": 7,
      "Calm water": 10,
-     "Weather": 7,
+     "Weather": 5,
      "Water quality": 10
     },
     "harbour-camp-cove": {
-     "Wind": 8,
+     "Wind": 7,
      "Calm water": 10,
-     "Weather": 7,
+     "Weather": 5,
      "Water quality": 10
     },
     "harbour-parsley-bay": {
-     "Wind": 8,
+     "Wind": 7,
      "Calm water": 10,
-     "Weather": 7,
+     "Weather": 5,
      "Water quality": 10
     },
     "botany-congwong-bay": {
-     "Wind": 8,
+     "Wind": 7,
      "Calm water": 10,
-     "Weather": 7,
+     "Weather": 5,
      "Water quality": 10
     },
     "botany-frenchmans-bay": {
      "Wind": 9,
      "Calm water": 10,
-     "Weather": 7,
+     "Weather": 5,
      "Water quality": 10
     },
     "botany-yarra-bay": {
      "Wind": 9,
      "Calm water": 10,
-     "Weather": 7,
+     "Weather": 5,
      "Water quality": 8
     },
     "surf-bondi-south-end": {
@@ -814,20 +814,20 @@ export const sample: Scores = {
     "pool-bondi-icebergs": {
      "Wind": 8,
      "Calm in the pool": 10,
-     "Weather": 7,
+     "Weather": 5,
      "Water quality": 10
     },
     "pool-bronte-baths": {
      "Wind": 8,
      "Calm in the pool": 10,
-     "Weather": 7,
+     "Weather": 5,
      "Water quality": 10
     },
     "pool-giles-baths": {
      "Wind": 8,
      "Calm in the pool": 10,
      "Tide": 10,
-     "Weather": 7,
+     "Weather": 5,
      "Water quality": 10
     },
     "spear-north-bondi": {
@@ -859,8 +859,8 @@ export const sample: Scores = {
    "scores": [
     {
      "id": "swim-clovelly",
-     "score": 81,
-     "rating": 8,
+     "score": 75,
+     "rating": 7,
      "window": [
       "11am",
       "1pm"
@@ -870,9 +870,9 @@ export const sample: Scores = {
       "good snorkelling"
      ],
      "hourly": [
-      82,
-      80,
-      79
+      76,
+      75,
+      75
      ],
      "here": {
       "wind_kmh": 17,
@@ -883,8 +883,8 @@ export const sample: Scores = {
     },
     {
      "id": "harbour-watsons-bay",
-     "score": 81,
-     "rating": 8,
+     "score": 75,
+     "rating": 7,
      "window": [
       "11am",
       "1pm"
@@ -893,9 +893,9 @@ export const sample: Scores = {
       "cold water"
      ],
      "hourly": [
-      82,
-      80,
-      79
+      76,
+      75,
+      75
      ],
      "here": {
       "wind_kmh": 17,
@@ -906,8 +906,8 @@ export const sample: Scores = {
     },
     {
      "id": "botany-frenchmans-bay",
-     "score": 81,
-     "rating": 8,
+     "score": 75,
+     "rating": 7,
      "window": [
       "11am",
       "1pm"
@@ -916,9 +916,9 @@ export const sample: Scores = {
       "cold water"
      ],
      "hourly": [
-      82,
-      80,
-      79
+      76,
+      75,
+      75
      ],
      "here": {
       "wind_kmh": 17,

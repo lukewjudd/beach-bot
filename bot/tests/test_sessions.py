@@ -63,7 +63,7 @@ def test_a_gusty_onshore_wind_is_not_worth_it():
     assert not sessions["pm"].is_good
 
 
-def test_cool_water_is_noted_but_not_penalised():
+def test_water_temperature_counts_on_a_slope_not_in_steps():
     def water(temp):
         def tweak(t, h):
             h["sea_surface_temperature"] = temp
@@ -71,11 +71,15 @@ def test_cool_water_is_noted_but_not_penalised():
 
         return tweak
 
-    warmish, _ = score(*make_forecast(WED, water(21.0)), WED)
-    cool, _ = score(*make_forecast(WED, water(18.5)), WED)
+    def best(temp):
+        sessions, _ = score(*make_forecast(WED, water(temp)), WED)
+        return sessions["am"].best_swim
 
-    assert cool["am"].best_swim[0] == warmish["am"].best_swim[0]
-    assert "cold water" in cool["am"].best_swim[2]
+    # Either side of 22° is a fraction of a point apart, not a rating (it was 5 points: Sunday 13 Dec 2026)
+    assert 0 <= best(22.1)[0] - best(21.9)[0] <= 1
+    # Warmer water earns more; cold water earns nothing, and says so
+    assert best(18.5)[0] <= best(21.0)[0] - 5
+    assert "cold water" in best(18.5)[2]
 
 
 def test_the_site_and_calendar_agree_on_what_is_worth_it(real_forecast):

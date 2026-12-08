@@ -110,7 +110,7 @@ def export_scores(sessions, hours, ctx, reports, now, posted=None, sun=None, reg
             why = {str(k): ns[0] for k, (s, ns) in enumerate(results) if ns and (s is None or "storms" in ns[0])}
             out = {"id": spot_id(spot), "score": sc, "rating": out_of_10(sc), "window": labels(spot)}
             out["notes"] = notes
-            out["hourly"] = [None if s is None else round(s) for s, _ in results]
+            out["hourly"] = [None if s is None else int(s) for s, _ in results]  # never rounded up into a 10
             if why:
                 out["why"] = why
             if later := later_warning(sess, spot):
@@ -170,7 +170,7 @@ def export_scores(sessions, hours, ctx, reports, now, posted=None, sun=None, reg
                     "swell_deg": c["swell_deg"],  # where it comes FROM, for the map's swell layer
                     "period_s": round(c["period"]),
                     "air_c": round(c["air"]),
-                    "water_c": round(c["sea"]) if c["sea"] else None,
+                    "water_c": round(c["sea"], 1) if c["sea"] else None,
                     "water_measured": c["sea_measured"],  # today's lifeguard reports, not the model
                     "rain_pct": round(c["rain_prob"]),
                     "uv": round(c["uv"]),
