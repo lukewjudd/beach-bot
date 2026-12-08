@@ -84,3 +84,25 @@ def test_calm_water_is_a_slope():
     assert all(b <= a for a, b in zip(pts, pts[1:], strict=False))  # more wave is never calmer
     assert slope(CALM_POINTS, 0.2) == 15 and abs(slope(CALM_POINTS, 0.65)) < 1e-9 and slope(CALM_POINTS, 1.1) == -20
     assert abs(slope(CALM_POINTS, 0.505) - slope(CALM_POINTS, 0.495)) < 1  # 0.5m is not a line any more
+
+
+def test_clean_waves_count_smaller_but_are_no_safer():
+    from beach_bot.scoring import swim_parts
+
+    bronte = next(b for b in BEACHES if b.name == "Bronte")
+
+    def parts(period, wind_dir, height=1.0):
+        def sea(t, h):
+            h.update(wave_height=height, swell_wave_height=height, swell_wave_direction=100, swell_wave_period=period)
+            h.update(wave_period=period, wind_speed_10m=14, wind_gusts_10m=20, wind_direction_10m=wind_dir)
+            return h
+
+        hours, _ = make_forecast(DAY, sea)
+        return swim_parts(bronte, T, hours[T], Context(hours), Reports(), DAY)
+
+    clean, notes, _ = parts(13, 280)  # long-period groundswell under an offshore westerly
+    messy, _, _ = parts(6, 100)  # short wind swell under an onshore easterly, same height offshore
+    assert clean["Calm water"] > messy["Calm water"] + 10
+    assert "clean waves" in notes
+    _, _, nogo = parts(13, 280, height=3.0)  # big and clean is still too big
+    assert nogo

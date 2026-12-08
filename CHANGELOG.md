@@ -4,6 +4,7 @@ What changed and why, newest first. Dates are Sydney time.
 
 ## 2026-12-09
 
+- **Clean waves don't count against a swim like messy ones.** Calm water only looked at size, and long-period swell is scored taller at the beach, so the crispest groundswell mornings lost the most. Now waves count smaller the cleaner they are (long period, no chop): a fully clean set counts as half its height. The swim limit still goes on the real height. Last summer replayed: open beaches up about 2 points on average, and on the cleanest morning (16 Mar, 1.1m of 12-second groundswell, glassy) Bronte and Maroubra go from 56 to 82. Rule R-S8.
 - **The sky and rain chips are coloured by what they cost**: 10 less half the points, so a grey sky is amber (green on a hot day) and rain that's likely is red. Rain's colour used to jump at 40% and 60%.
 - **Calm water slides with the waves.** It was full marks under 0.5m at the beach, nothing to 0.8m and −20 past it, so 0.49m and 0.51m were 15 points apart. Now it's a straight line from full marks at 0.35m to nothing at 0.65m and −20 at 0.95m, centred on the old lines. Last summer replayed: beaches average half a point to a point lower (most calm hours sat just under 0.5m), 9+ sessions 123 → 117, the two 10s unchanged. Rule R-S1.
 - **The Sun line shows the sky**: sunny, mostly sunny, partly cloudy, mostly cloudy or overcast, as the sun sees it, so thin high cloud doesn't read as grey.

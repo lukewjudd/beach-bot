@@ -174,19 +174,26 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today:
     wdir = h["wind_direction_10m"]
     month = int(t[5:7])
 
-    # Swell at the beach (§4.2, R-S7)
+    # The wind's chop on the water (§4.1, R-W6), needed for how clean the waves are as well as for the Wind part
+    kind = wind_kind(wdir, b.facing)
+    chop = 0 if b.no_chop and in_range(wdir, *b.no_chop) else chop_points(wind, kind)
+
+    # Swell at the beach (§4.2, R-S7), and how clean it is (R-S8): crisp, well-spaced waves under an offshore are a
+    # joy to swim in, so they count smaller than the same height of messy wind swell. The swim limit below still
+    # goes on the real height: clean waves are no safer
     sector = swell_sector(sdir)
     hb = at_beach(h, b)
-    calm = slope(CALM_POINTS, hb)
+    clean = clean_waves(h, chop)
+    calm = slope(CALM_POINTS, hb * (1 - CLEAN_SHARE * clean))
+    if clean >= 0.5 and hb >= 0.4:
+        notes.append("clean waves")
     if b.swell_out and hs > b.swell_out[0] and sector in b.swell_out[1]:  # R-S3
         calm, nogo = None, nogo or b.swell_out[2]
     elif hb > b.swim_limit:  # R-S5 for Gordons Bay's wording
         calm, nogo = None, nogo or b.over_limit or f"~{hb:.1f}m at the beach"
 
     # Wind (§4.1)
-    kind = wind_kind(wdir, b.facing)
     chill, sand, felt = wind_comfort(h, b.facing, notes, b.sandy)
-    chop = 0 if b.no_chop and in_range(wdir, *b.no_chop) else chop_points(wind, kind)  # R-W6
     w = 15 - chop - chill - sand
     if wind >= 40 and b.hazard >= 6:
         w -= 25
@@ -366,6 +373,19 @@ SUN_LOST_MAX, SUN_LOST_POWER = 0.75, 3.4
 # a lively swim worth nothing at 0.65m, dodging waves by 0.95m. Past the beach's swim_limit it's ruled out (R-S5):
 # that's a safety call, not a score
 CALM_POINTS = ((0.35, 15), (0.65, 0), (0.95, -20))
+
+
+# Clean waves (R-S8): 0 to 1, the period part times the wind part. Period: nothing at 7 s (short, choppy wind swell),
+# fully clean from 12 s (long, even lines well apart). Wind: clean when it raises no chop, messy once the chop is
+# a cross-shore 20 km/h's worth (18 points). A fully clean set counts as 60% of its height for calm water
+CLEAN_PERIOD_FROM, CLEAN_PERIOD_FULL, CLEAN_CHOP_MESSY, CLEAN_SHARE = 7, 12, 18, 0.5
+
+
+def clean_waves(h: dict, chop: float):
+    """How clean the waves are this hour, 0 to 1 (R-S8): long period and no chop."""
+    period = surf_period(h)
+    per = clamp01((period - CLEAN_PERIOD_FROM) / (CLEAN_PERIOD_FULL - CLEAN_PERIOD_FROM))
+    return per * (1 - clamp01(chop / CLEAN_CHOP_MESSY))
 
 
 def slope(table, x: float):
