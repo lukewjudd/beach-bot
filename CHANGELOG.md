@@ -4,6 +4,7 @@ What changed and why, newest first. Dates are Sydney time.
 
 ## 2026-12-09
 
+- **The sky and rain chips are coloured by what they cost**: 10 less half the points, so a grey sky is amber (green on a hot day) and rain that's likely is red. Rain's colour used to jump at 40% and 60%.
 - **Calm water slides with the waves.** It was full marks under 0.5m at the beach, nothing to 0.8m and −20 past it, so 0.49m and 0.51m were 15 points apart. Now it's a straight line from full marks at 0.35m to nothing at 0.65m and −20 at 0.95m, centred on the old lines. Last summer replayed: beaches average half a point to a point lower (most calm hours sat just under 0.5m), 9+ sessions 123 → 117, the two 10s unchanged. Rule R-S1.
 - **The Sun line shows the sky**: sunny, mostly sunny, partly cloudy, mostly cloudy or overcast, as the sun sees it, so thin high cloud doesn't read as grey.
 - **Rain and cloud on slopes too.** A chance of rain costs nothing at 20% and the full 20 by 60%, instead of jumping at 40% and 60%. Cloud costs by the sunshine it blocks (Kasten and Czeplak's curve): partly cloudy barely, a full grey sky 8, half that on a hot day, and thin high cloud hardly at all. It used to be 5 for any hour over 85% total cloud, so Saturday, which BOM calls partly cloudy, lost 5 all day for high cloud. The wind's chill now starts at 11 km/h, Beaufort's light breeze, which nobody finds chilly. About draws five skies, clear to grey, and what each costs. Rules R-WX1, R-WX2.

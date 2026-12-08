@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { dayName, esc, hourOfLabel, span, ratingWord, skyWord, visBand, weekNumber } from "./format";
+import { chipRating, cloudCost, dayName, esc, hourOfLabel, rainCost, span, ratingWord, skyWord, visBand, weekNumber } from "./format";
 
 describe("hour labels", () => {
   test("read back as the hour of the day", () => {
@@ -41,4 +41,13 @@ test("a rating reads as a word: under the bar is pretty good or for the desperat
 
 test("the sky in a word", () => {
   expect([0, 20, 50, 80, 95].map(skyWord)).toEqual(["Sunny", "Mostly sunny", "Partly cloudy", "Mostly cloudy", "Overcast"]);
+});
+
+test("chip colours follow what rain and cloud cost", () => {
+  expect(chipRating(cloudCost(100, 20))).toBe(6); // a grey sky: amber
+  expect(chipRating(cloudCost(100, 30))).toBe(8); // halved on a hot day: green
+  expect(chipRating(cloudCost(40, 20))).toBeGreaterThan(9.5); // partly cloudy: barely
+  expect(chipRating(rainCost(60))).toBe(0); // likely rain: red
+  expect(chipRating(rainCost(40))).toBe(5); // a 40% chance: amber
+  expect(rainCost(39)).toBeLessThan(rainCost(41)); // no steps
 });

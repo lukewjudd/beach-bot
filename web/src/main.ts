@@ -1,7 +1,7 @@
 // Beach Bot: renders scores.json as a week of days, a summary of the chosen session, a map and a list of spots.
 
 import type { Map as LeafletMap, Marker } from "leaflet";
-import { DAY, dayName, esc, hourOfLabel, monday, parse, type SlotCode, SLOTS, slotOfKey, span, ratingWord, skyWord, visBand, weekNumber, ymd } from "./format";
+import { DAY, dayName, esc, hourOfLabel, monday, parse, type SlotCode, SLOTS, slotOfKey, span, ratingWord, skyWord, visBand, chipRating, cloudCost, rainCost, weekNumber, ymd } from "./format";
 import { ICONS } from "./icons";
 import { countVisit, isReturn, load, save, track } from "./prefs";
 import { renderSwellChart } from "./swellchart";
@@ -694,7 +694,7 @@ function renderHero(s: Session) {
   const coast = surfRep ?? spearRep ?? s.coast ?? s.report;
   const spearHere = mode === "spear" && s.spear ? s.scores.find((x) => x.id === s.spear!.id)?.here : undefined;
   const air = c.air_c >= 26 ? 10 : c.air_c >= 23 ? 8 : c.air_c >= 21 ? 6 : c.air_c >= 19 ? 4 : 2; // the scoring bands
-  const rain = c.rain_pct >= 60 ? 2 : c.rain_pct >= 40 ? 5 : 10;
+  const rain = chipRating(rainCost(c.rain_pct));
   // Water: how it feels going in (20°+ green, 17-19° amber, colder red). The score has its own slope (R-T2):
   // cold water costs points, warm water earns them
   const w = c.water_c;
@@ -746,7 +746,7 @@ function renderHero(s: Session) {
       ${line(
         "Sun",
         (s.sun && slot !== "md" ? chip(ICONS.sun, morning ? "Sunrise" : "Sunset", morning ? `Sunrise <b>${s.sun.rise}</b>` : `Sunset <b>${s.sun.set}</b>`) : "") +
-          (c.cloud_pct != null ? chip(ICONS.cloud, "Sky", `<b>${skyWord(c.cloud_pct)}</b>`) : "") +
+          (c.cloud_pct != null ? chip(ICONS.cloud, "Sky", `<b>${skyWord(c.cloud_pct)}</b>`, chipRating(cloudCost(c.cloud_pct, c.air_c))) : "") +
           chip(ICONS.uv, "UV", `UV <b>${c.uv}</b>`),
       )}
     </div>

@@ -34,6 +34,14 @@ export const slotOfKey = (key: string) => key.slice(-2) as SlotCode;
 // to scuba survey divers' calm-day readings: everyone judges vis differently, and a spearo looking down from the
 // surface sees less than a diver looking across the reef. So the site says how this spot compares with the clearest
 // the model gives (a calm, dry open-coast day is about 7-8, a calm harbour day about 5) rather than a number.
+// What rain and cloud cost a swim, as the bot scores them (R-WX1, R-WX2): rain nothing at a 20% chance up to 20 at
+// 60%; cloud up to 8 for a grey sky on Kasten and Czeplak's curve, half on a day heading past 28°
+export const rainCost = (pct: number) => 20 * Math.min(1, Math.max(0, (pct - 20) / 40));
+export const cloudCost = (pct: number, air: number) =>
+  8 * Math.pow(Math.min(1, pct / 100), 3.4) * (1 - 0.5 * Math.min(1, Math.max(0, (air - 24) / 4)));
+// A chip's colour from the points it costs: 10 less half of them, so a grey sky (8) is amber and a wet one (20) red
+export const chipRating = (cost: number) => 10 - cost / 2;
+
 // The sky in a word, from its cover as the sun sees it (the bot's R-WX2: high thin cloud counts for little). A label
 // only: the score itself slides with the cover
 export const skyWord = (pct: number) =>
