@@ -413,6 +413,7 @@ export const sample: Scores = {
     "water_measured": false,
     "rain_pct": 25,
     "uv": 5,
+    "cloud_pct": 44,
     "trains": [
      {
       "kind": "swell",
@@ -431,7 +432,7 @@ export const sample: Scores = {
    },
    "coast": {
     "Wind": 10,
-    "Calm water": 10,
+    "Calm water": 9,
     "Weather": 4,
     "Water quality": 10
    },
@@ -450,7 +451,7 @@ export const sample: Scores = {
     },
     "swim-bronte": {
      "Wind": 10,
-     "Calm water": 7,
+     "Calm water": 8,
      "Weather": 4,
      "Water quality": 10
     },
@@ -713,6 +714,7 @@ export const sample: Scores = {
     "water_measured": false,
     "rain_pct": 36,
     "uv": 8,
+    "cloud_pct": 18,
     "trains": [
      {
       "kind": "swell",
@@ -731,7 +733,7 @@ export const sample: Scores = {
    },
    "coast": {
     "Wind": 6,
-    "Calm water": 10,
+    "Calm water": 9,
     "Weather": 4,
     "Water quality": 10
    },
@@ -744,7 +746,7 @@ export const sample: Scores = {
     },
     "swim-tamarama": {
      "Wind": 6,
-     "Calm water": 7,
+     "Calm water": 8,
      "Weather": 4,
      "Water quality": 10
     },

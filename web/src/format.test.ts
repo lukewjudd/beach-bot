@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { dayName, esc, hourOfLabel, span, ratingWord, visBand, weekNumber } from "./format";
+import { dayName, esc, hourOfLabel, span, ratingWord, skyWord, visBand, weekNumber } from "./format";
 
 describe("hour labels", () => {
   test("read back as the hour of the day", () => {
@@ -37,4 +37,8 @@ test("a rating reads as a word: under the bar is pretty good or for the desperat
   expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((r) => ratingWord(r))).toEqual([
     "Miserable", "Miserable", "If you're desperate", "If you're desperate", "Pretty good", "Pretty good", "Pretty good", "Glorious", "Glorious", "Glorious",
   ]);
+});
+
+test("the sky in a word", () => {
+  expect([0, 20, 50, 80, 95].map(skyWord)).toEqual(["Sunny", "Mostly sunny", "Partly cloudy", "Mostly cloudy", "Overcast"]);
 });

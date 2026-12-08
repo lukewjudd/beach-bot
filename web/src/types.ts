@@ -102,6 +102,7 @@ export interface Session {
     water_measured?: boolean;
     rain_pct: number;
     uv: number;
+    cloud_pct?: number; // the sky as the sun sees it: high thin cloud counts for little (R-WX2)
   };
   report: Record<string, number>;
   /** The typical beach: the median of each row across every beach */

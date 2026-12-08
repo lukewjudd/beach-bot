@@ -1,7 +1,7 @@
 // Beach Bot: renders scores.json as a week of days, a summary of the chosen session, a map and a list of spots.
 
 import type { Map as LeafletMap, Marker } from "leaflet";
-import { DAY, dayName, esc, hourOfLabel, monday, parse, type SlotCode, SLOTS, slotOfKey, span, ratingWord, visBand, weekNumber, ymd } from "./format";
+import { DAY, dayName, esc, hourOfLabel, monday, parse, type SlotCode, SLOTS, slotOfKey, span, ratingWord, skyWord, visBand, weekNumber, ymd } from "./format";
 import { ICONS } from "./icons";
 import { countVisit, isReturn, load, save, track } from "./prefs";
 import { renderSwellChart } from "./swellchart";
@@ -746,6 +746,7 @@ function renderHero(s: Session) {
       ${line(
         "Sun",
         (s.sun && slot !== "md" ? chip(ICONS.sun, morning ? "Sunrise" : "Sunset", morning ? `Sunrise <b>${s.sun.rise}</b>` : `Sunset <b>${s.sun.set}</b>`) : "") +
+          (c.cloud_pct != null ? chip(ICONS.cloud, "Sky", `<b>${skyWord(c.cloud_pct)}</b>`) : "") +
           chip(ICONS.uv, "UV", `UV <b>${c.uv}</b>`),
       )}
     </div>

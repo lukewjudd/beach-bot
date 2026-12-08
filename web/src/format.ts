@@ -34,6 +34,11 @@ export const slotOfKey = (key: string) => key.slice(-2) as SlotCode;
 // to scuba survey divers' calm-day readings: everyone judges vis differently, and a spearo looking down from the
 // surface sees less than a diver looking across the reef. So the site says how this spot compares with the clearest
 // the model gives (a calm, dry open-coast day is about 7-8, a calm harbour day about 5) rather than a number.
+// The sky in a word, from its cover as the sun sees it (the bot's R-WX2: high thin cloud counts for little). A label
+// only: the score itself slides with the cover
+export const skyWord = (pct: number) =>
+  pct < 15 ? "Sunny" : pct < 40 ? "Mostly sunny" : pct < 70 ? "Partly cloudy" : pct < 90 ? "Mostly cloudy" : "Overcast";
+
 export const visBand = (m: number) => (m < 4 ? "murky" : m < 5.5 ? "fair" : m < 7 ? "good" : "clear");
 
 // The headline's word for a rating out of 10. Below the bar isn't "not worth it": a 6 is a good swim, just not a

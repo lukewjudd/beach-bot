@@ -174,6 +174,7 @@ def export_scores(sessions, hours, ctx, reports, now, posted=None, sun=None, reg
                     "water_measured": c["sea_measured"],  # today's lifeguard reports, not the model
                     "rain_pct": round(c["rain_prob"]),
                     "uv": round(c["uv"]),
+                    "cloud_pct": round(100 * c["cloud"]),  # the sky as the sun sees it (R-WX2)
                     "trains": swell_trains(hours, keys),
                 },
                 "report": report(sess, hours, ctx, reports, now.date()),
