@@ -166,6 +166,24 @@ def key(spot):
     return ref(spot)
 
 
+@cache
+def effective_fetch(key, direction):
+    """Open water upwind of a spot, in km, for wind from `direction` (R-W10): the US Army Shore Protection Manual's
+    effective fetch, rays every 6° across 42° either side of the wind, weighted toward the middle (cos² over cos),
+    from the same coastline rays as the swell window (capped at its 30 km). None where there's no window (the
+    harbour)."""
+    spot = WINDOWS["spots"].get(key)
+    if spot is None:
+        return None
+    km, step = spot["km"], WINDOWS["step"]
+    num = den = 0.0
+    for a in range(-42, 43, 6):
+        c = math.cos(math.radians(a))
+        num += km[round((direction + a) / step) % len(km)] * c * c
+        den += c
+    return num / den
+
+
 def exposure(spot, key, direction, period):
     """Share of a wave train's height that reaches the spot (0 to about 1)."""
     if key not in WINDOWS["spots"]:  # harbour beaches

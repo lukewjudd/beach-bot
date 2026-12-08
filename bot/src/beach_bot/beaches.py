@@ -32,11 +32,8 @@ class Beach:
     water: str = "ocean"
     unpatrolled: bool = False  # Beachwatch says it has no lifeguards: a label on the site, nothing more (R-PT5)
     # The beach's own quirks (the scorer reads these; most beaches keep the defaults):
-    wind_shelter: tuple | None = None  # (from, to): wind from here is blocked by a headland (R-W6)
-    shelter_points: int = 10  # what that shelter is worth (R-W6): 10 under a big headland, less for partial cover
     sandy: bool = True  # False where people sit on concrete, not sand: a strong wind blows no sand at them (R-W8)
     tide_note: bool = False  # say "high tide" or "low tide" around them: a label only, no points (R-S9)
-    no_chop: tuple | None = None  # (from, to): wind from here can't raise chop on the water (R-W6); it still blows
     southerly_change: int = 40  # points a southerly buster (gusts 54+) costs (R-W5); less where the cliffs block it
     bluebottles: int = 5  # points when they're about (R-B1): the beaches that catch them most lose more
     bluebottles_ne: int | None = None  # instead, when it's a north-easter bringing them (Clovelly's inlet: few)
@@ -59,7 +56,6 @@ BEACHES = [
         20,
         7,
         "Bondi Beach",
-        wind_shelter=(0, 70),  # R-W6: under Ben Buckler, out of the NE
     ),
     Beach(
         "Tamarama",
@@ -71,10 +67,6 @@ BEACHES = [
         "Tamarama Beach",
         swim_limit=0.9,
         bluebottles=10,
-        # R-W6: the north cliff takes the edge off a N to NE wind. Partial cover, so half Bondi's. Field report,
-        # 3 Dec 2026: calm water and wind "present but not bad" in a ~22 km/h NNE
-        wind_shelter=(345, 50),
-        shelter_points=5,
     ),
     Beach(
         "Bronte",
@@ -98,9 +90,6 @@ BEACHES = [
         lifeguard="Clovelly Beach",
         snorkel=True,
         southerly_change=20,
-        # R-W6: a N to NE wind blows across the narrow inlet and the north wall keeps it off the water. Webcam,
-        # 8 Dec 2026 4pm: lightly rippled and people swimming in NE 24 km/h gusting 35 (BOM Little Bay)
-        no_chop=(0, 70),
         sandy=False,  # everyone sits on the concrete promenade
         tide_note=True,  # high tide with a swell washes over the ledges (webcam, 9 Dec 2026); low tide shows the rocks
         bluebottles=8,

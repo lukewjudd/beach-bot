@@ -145,25 +145,13 @@ def test_clovelly_says_high_or_low_tide_but_scores_the_same():
     assert any(v == [] for v in out.values())  # mid tide says nothing
 
 
-def test_north_bondi_shelter_grows_with_the_wind_and_a_southerly_is_just_chop():
-    from beach_bot.geo import sector_share
-    from beach_bot.scoring import swim_parts
+def test_chop_scales_with_measured_fetch():
+    from beach_bot.scoring import fetch_share
 
     bondi = next(b for b in BEACHES if b.name == "Bondi (north end)")
-    plain = replace(bondi, wind_shelter=None)
-
-    def rule(speed, direction):  # what the beach's own wind rules add at this wind
-        def w(t, h):
-            h.update(wind_speed_10m=speed, wind_gusts_10m=speed + 5, wind_direction_10m=direction)
-            return h
-
-        hours, _ = make_forecast(DAY, w)
-        ctx = Context(hours)
-        wind = [swim_parts(x, T, hours[T], ctx, Reports(), DAY)[0]["Wind"] for x in (bondi, plain)]
-        return wind[0] - wind[1]
-
-    assert abs(rule(6, 30)) < 0.01  # Ben Buckler's shelter is worth nothing on a glassy day
-    assert abs(rule(25, 30) - 10) < 0.01  # and the full 10 in a proper north-easter
-    assert 0 < rule(12, 30) < 10
-    assert abs(rule(20, 180)) < 0.01  # a southerly costs its chop, nothing more (R-W7 is gone)
-    assert abs(sector_share(69, (0, 70)) - sector_share(71, (0, 70))) < 0.1  # no edge at 70°
+    harbour = next(b for b in BEACHES if b.harbour)
+    assert fetch_share(bondi, 30) < 0.1  # under Ben Buckler in a north-easter
+    assert 0.5 < fetch_share(bondi, 164) < 1  # across the bay and out past the south headland
+    assert fetch_share(harbour, 90) == 1  # no coastline measured: the old chop
+    shares = [fetch_share(bondi, d) for d in range(100, 140)]
+    assert all(abs(b - a) < 0.2 for a, b in zip(shares, shares[1:], strict=False))  # no steps degree to degree

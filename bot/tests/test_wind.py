@@ -64,36 +64,23 @@ def test_a_dry_wind_chills_more_than_a_muggy_one():
     assert muggy > dry
 
 
-def test_tamarama_is_partly_sheltered_from_a_north_easterly():
+def test_tamarama_is_sheltered_from_a_north_easterly_by_measured_fetch():
+    from beach_bot.scoring import fetch_share
+
     tamarama = next(b for b in BEACHES if b.name == "Tamarama")
-
-    def points(direction):
-        def weather(t, h):
-            h.update(wind_speed_10m=22, wind_gusts_10m=32, wind_direction_10m=direction)
-            return h
-
-        hours, _ = make_forecast(DAY, weather)
-        parts, _, _ = swim_parts(tamarama, T, hours[T], Context(hours), Reports(), DAY)
-        return parts["Wind"]
-
-    assert points(20) - points(180) == 5  # NNE vs S: both cross-shore at a beach facing 100°, only one sheltered
+    # The north cliff: barely any open water upwind in a north-north-easterly, the open sea in an easterly
+    # (field report, 3 Dec 2026: calm water in a ~22 km/h NNE)
+    assert fetch_share(tamarama, 20) < 0.1
+    assert fetch_share(tamarama, 100) > 0.8
 
 
 def test_a_north_easterly_raises_no_chop_in_clovellys_inlet():
+    from beach_bot.scoring import fetch_share
+
     clovelly = next(b for b in BEACHES if b.name == "Clovelly")
-
-    def points(direction):
-        def weather(t, h):
-            h.update(wind_speed_10m=24, wind_gusts_10m=35, wind_direction_10m=direction)
-            return h
-
-        hours, _ = make_forecast(DAY, weather)
-        parts, _, _ = swim_parts(clovelly, T, hours[T], Context(hours), Reports(), DAY)
-        return parts["Wind"]
-
-    # NE and S are both cross-shore at an inlet facing 120°; the NE can't reach the water, but still blows on the sand
-    assert points(45) - points(195) >= 10  # the southerly's chop
-    assert points(45) < 15
+    # The inlet's north wall: no open water upwind (webcam, 8 Dec 2026: lightly rippled in a 24 km/h NE)
+    assert fetch_share(clovelly, 45) < 0.05
+    assert fetch_share(clovelly, 135) > 0.3  # the mouth opens to the south-east
 
 
 def test_no_sand_blows_on_clovellys_concrete():

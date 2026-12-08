@@ -425,7 +425,7 @@ export const sample: Scores = {
     ]
    },
    "report": {
-    "Wind": 10,
+    "Wind": 9,
     "Calm water": 10,
     "Weather": 5,
     "Water quality": 10
@@ -603,7 +603,7 @@ export const sample: Scores = {
      "here": {
       "wind_kmh": 8,
       "wind_dir": "NE",
-      "wind_kind": "onshore",
+      "wind_kind": "onshore, sheltered",
       "waves_m": 0.3
      }
     },
@@ -734,7 +734,7 @@ export const sample: Scores = {
     "Water quality": 10
    },
    "coast": {
-    "Wind": 6,
+    "Wind": 7,
     "Calm water": 9,
     "Weather": 4,
     "Water quality": 10
@@ -747,13 +747,13 @@ export const sample: Scores = {
      "Water quality": 10
     },
     "swim-tamarama": {
-     "Wind": 6,
+     "Wind": 7,
      "Calm water": 8,
      "Weather": 4,
      "Water quality": 10
     },
     "swim-bronte": {
-     "Wind": 5,
+     "Wind": 6,
      "Calm water": 8,
      "Weather": 4,
      "Water quality": 10
@@ -875,13 +875,37 @@ export const sample: Scores = {
      ],
      "hourly": [
       70,
-      68,
-      69
+      67,
+      68
      ],
      "here": {
       "wind_kmh": 17,
       "wind_dir": "ENE",
       "wind_kind": "cross, sheltered",
+      "waves_m": 0.3
+     }
+    },
+    {
+     "id": "swim-gordons-bay",
+     "score": 68,
+     "rating": 6,
+     "window": [
+      "11am",
+      "1pm"
+     ],
+     "notes": [
+      "cold water",
+      "good snorkelling"
+     ],
+     "hourly": [
+      70,
+      67,
+      68
+     ],
+     "here": {
+      "wind_kmh": 17,
+      "wind_dir": "ENE",
+      "wind_kind": "onshore, sheltered",
       "waves_m": 0.3
      }
     },
@@ -900,29 +924,6 @@ export const sample: Scores = {
       70,
       68,
       69
-     ],
-     "here": {
-      "wind_kmh": 17,
-      "wind_dir": "ENE",
-      "wind_kind": "offshore",
-      "waves_m": 0.0
-     }
-    },
-    {
-     "id": "harbour-watsons-bay",
-     "score": 67,
-     "rating": 6,
-     "window": [
-      "11am",
-      "1pm"
-     ],
-     "notes": [
-      "cold water"
-     ],
-     "hourly": [
-      69,
-      66,
-      66
      ],
      "here": {
       "wind_kmh": 17,

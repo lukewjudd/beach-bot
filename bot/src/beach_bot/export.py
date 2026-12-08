@@ -4,7 +4,7 @@ config.py). What carries from run to run is in history.py, and the bucket in sto
 from datetime import timedelta
 
 from . import swell
-from .beaches import EASTERN, Pool, SpearSpot, SurfSpot
+from .beaches import EASTERN, Beach, Pool, SpearSpot, SurfSpot
 from .config import (
     DAYS_AHEAD,
     EVENT_THRESHOLD,
@@ -15,7 +15,7 @@ from .config import (
     SURF_THRESHOLD,
 )
 from .geo import compass, in_range, wind_kind
-from .scoring import at_beach, at_break, surf_period, whole_points
+from .scoring import at_beach, at_break, fetch_share, surf_period, whole_points
 from .sessions import (
     coast_report,
     conditions,
@@ -269,9 +269,10 @@ def conditions_here(sess, spot, hours, ctx=None):
         "wind_dir": compass(wdir),
         "wind_kind": "light" if round(kmh) < 8 else wind_kind(wdir, spot.facing),
     }
-    sheltered = any(  # R-W6 for beaches
-        getattr(spot, f, None) and in_range(wdir, *getattr(spot, f)) for f in ("wind_shelter", "no_chop")
-    )
+    if isinstance(spot, Beach):  # R-W10: little open water upwind for this wind
+        sheltered = fetch_share(spot, wdir) < 0.5
+    else:
+        sheltered = getattr(spot, "wind_shelter", None) and in_range(wdir, *spot.wind_shelter)
     if sheltered and round(kmh) >= 8:
         out["wind_kind"] += ", sheltered"
     if isinstance(spot, SpearSpot):

@@ -94,8 +94,10 @@ def test_a_pool_can_make_a_session_worth_it_when_the_beaches_are_blown_out():
     sessions, _ = score(hours, sun, WED)
 
     am = sessions["am"]
-    best_ocean = max(sc for sc, b, _ in am.swim if not b.harbour)
-    assert best_ocean < am.best_pool[0]
+    # The open beaches: a sheltered corner like Clovelly's inlet holds up in an easterly (R-W10)
+    open_beaches = {"Bondi (north end)", "Bronte", "Coogee", "Maroubra", "Tamarama"}
+    best_open = max(sc for sc, b, _ in am.swim if b.name in open_beaches)
+    assert best_open < am.best_pool[0]
     assert am.is_good == (am.best >= 80)
 
 

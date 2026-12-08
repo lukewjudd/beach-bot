@@ -179,7 +179,7 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today:
 
     # The wind's chop on the water (§4.1, R-W6), needed for how clean the waves are as well as for the Wind part
     kind = wind_kind(wdir, b.facing)  # a label now (the snorkelling note); chop slides with the angle
-    chop = chop_points(wind, wdir, b.facing) * (1 - sector_share(wdir, b.no_chop))
+    chop = beach_chop(b, wind, wdir)
 
     # Swell at the beach (§4.2, R-S7), and how clean it is (R-S8): crisp, well-spaced waves under an offshore are a
     # joy to swim in, so they count smaller than the same height of messy wind swell. The swim limit below still
@@ -206,9 +206,6 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today:
     # A gale at a dangerous beach (hazard 6+): nothing at 35 km/h, the full 25 by 45
     if b.hazard >= 6:
         w -= BLOWN_OUT * clamp01((wind - BLOWN_OUT_FROM) / (BLOWN_OUT_FULL - BLOWN_OUT_FROM))
-    # A headland's shelter (R-W6) matters as much as the wind does: nothing in a glassy breeze, the full amount once
-    # it blows, easing in over 15° at the sector's edges
-    w += b.shelter_points * wind_rule_share(wind) * sector_share(wdir, b.wind_shelter)
     # A southerly buster (R-W5): from gusts of 48 km/h to the full cost at 60, from the south to south-west
     gust = h.get("wind_gusts_10m") or 0
     buster = clamp01((gust - BUSTER_FROM) / (BUSTER_FULL - BUSTER_FROM)) * sector_share(wdir, (160, 250))
@@ -402,10 +399,29 @@ BLOWN_OUT, BLOWN_OUT_FROM, BLOWN_OUT_FULL = 25, 35, 45
 BUSTER_FROM, BUSTER_FULL = 48, 60  # km/h gusts: a southerly buster (R-W5), centred on the old 54
 
 
-def wind_rule_share(wind: float):
-    """0 to 1: how much a wind-direction rule (a headland's shelter) counts at this speed. It follows the chop
-    curve: nothing when glassy (8 km/h), the full amount by 17.5 km/h, when the chop does."""
-    return clamp01(slope(CHOP_SPEED, wind) / slope(CHOP_SPEED, 17.5))
+# Fetch (R-W10): chop needs open water upwind to build. Short-fetch wind waves grow with the square root of the fetch
+# (the Shore Protection Manual's fetch-limited growth), so the chop points, set on open beaches, scale by
+# sqrt(fetch / 25 km): an open beach straight onshore measures 24-27 km. A bay corner behind a headland measures
+# well under 1 km and gets little chop: this replaced the hand-set shelters at Bondi's north end, Tamarama and
+# Clovelly (R-W6)
+FETCH_OPEN = 25
+
+
+def beach_chop(b, wind: float, wind_dir: float):
+    """Chop at a beach (R-W9, R-W10). Where the coastline is measured, the fetch says it all: it shrinks for a
+    side-on wind (half its rays run into the coast) and is nil offshore, so it replaces the angle share. The
+    harbour beaches, with no coastline measured, keep the angle share."""
+    km = swell.effective_fetch(swell.key(b), round(wind_dir))
+    if km is None:
+        return chop_points(wind, wind_dir, b.facing)
+    return slope(CHOP_SPEED, wind) * math.sqrt(min(1.0, km / FETCH_OPEN))
+
+
+def fetch_share(spot, wind_dir: float):
+    """0 to 1: how much of an open beach's chop this wind can raise at this spot. 1 where there's no coastline to
+    measure (the harbour beaches keep their old chop)."""
+    km = swell.effective_fetch(swell.key(spot), round(wind_dir))
+    return 1.0 if km is None else math.sqrt(min(1.0, km / FETCH_OPEN))
 
 
 def slope(table, x: float):
