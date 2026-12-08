@@ -329,7 +329,7 @@ def test_a_light_breeze_is_good_whichever_way_it_blows():
 
 def test_the_bars_add_up_to_the_score():
     # Each bar step is 5 of the score's points, so the bars account for the score to within the extras
-    # (snorkelling, bluebottles) and rounding
+    # (bluebottles) and rounding
     def mixed(t, h):
         h.update(wind_speed_10m=17.0, wind_direction_10m=100, wind_gusts_10m=28.0, temperature_2m=22.0)
         h.update(wave_height=1.1, precipitation_probability=45)

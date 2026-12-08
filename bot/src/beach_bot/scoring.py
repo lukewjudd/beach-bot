@@ -61,12 +61,14 @@ def storm(h: dict):
     return (h.get("cape") or 0) >= STORM_CAPE and (h.get("precipitation_probability") or 0) >= STORM_RAIN_PROB
 
 
-SWIM_BASE = 45  # where every swim hour starts; the parts' best add up to 100
+SWIM_BASE = 50  # where every swim hour starts: with every part at its top it's 100, a 10/10 (R-SC1)
 # The most each part can add. A part never goes past its top, so one strong part can't cover for a weak one
 # (Bondi's north-easterly bonus used to lift its wind to 25 and make a 19° water day a 10/10), and a 10/10 needs
 # every part at full marks. The site's bars are these parts out of 10.
-SWIM_TOPS = {"Calm water": 15, "Wind": 15, "Weather": 20, "Water quality": 0, "Extras": 5}
-POOL_TOPS = {"Calm in the pool": 15, "Tide": 0, "Wind": 10, "Weather": 20, "Water quality": 0, "Extras": 0}
+# Beaches and pools have the same ceiling, so a perfect pool and a perfect beach are both 10/10. Water quality, a
+# pool's Tide and Extras (bluebottles, a cleaning day) only take points away
+SWIM_TOPS = {"Calm water": 15, "Wind": 15, "Weather": 20, "Water quality": 0, "Extras": 0}
+POOL_TOPS = {"Calm in the pool": 15, "Tide": 0, "Wind": 15, "Weather": 20, "Water quality": 0, "Extras": 0}
 
 
 def capped(parts, tops):
@@ -159,7 +161,7 @@ def chop_points(v: float, kind: str):
 
 def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today: date):
     """The points for each part of a swim hour: (parts, notes, nogo). parts holds Calm water, Wind, Weather and
-    Water quality (what the site's bars show) and Extras (snorkelling, bluebottles); a part that rules the hour
+    Water quality (what the site's bars show) and Extras (bluebottles); a part that rules the hour
     out is None, and nogo says why."""
     notes, nogo = [], None
     if storm(h):
@@ -209,16 +211,13 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today:
     elif council_closed(b.name, "beaches", t, reports, today) and not storm(h):
         nogo = "closed by council"
 
-    # Snorkelling (R-S4, R-R4): small swell, and clear water. Rain and runoff cloud it for a couple of days.
+    # Snorkelling (R-S4, R-R4): small swell, and clear water. Rain and runoff cloud it for a couple of days. A label
+    # only: it's a different activity, and doesn't make a swim any nicer
     extras = 0
     if b.snorkel:
-        murky = ctx.rain(t, 0, 48) >= 10 or beachwatch_says(b, t, reports, today) == "Possible"
-        if murky:
+        if ctx.rain(t, 0, 48) >= 10 or beachwatch_says(b, t, reports, today) == "Possible":
             notes.append("murky for snorkelling")
-            if not beachwatch_says(b, t, reports, today):
-                extras -= 10
         elif hs < 1.0 and not (kind == "onshore" and wind >= 15):
-            extras += 5
             notes.append("good snorkelling")
     wx = None if storm(h) else weather(h, t, ctx, notes)
 
@@ -331,7 +330,7 @@ def weather(h: dict, t: str, ctx: Context, notes: list):
     return s
 
 
-POOL_BASE = 45
+POOL_BASE = SWIM_BASE
 
 
 def pool_parts(p: Pool, t: str, h: dict, ctx: Context, reports: Reports, today: date):
@@ -402,13 +401,11 @@ def pool_parts(p: Pool, t: str, h: dict, ctx: Context, reports: Reports, today: 
             if not tide_pts:
                 notes.append("wave pool fun")
 
-    # Wind: the walls keep the chop out, so direction counts for about half what it does at the beach,
-    # but you're still on the deck in the same breeze
-    # Chop counts for about a third of what it does at a beach; comfort on the deck is the same as on the sand
+    # Wind: the walls keep most of the chop out (about a third of a beach's), but you're on the deck in the same
+    # breeze, so comfort counts the same as on the sand
     kind = wind_kind(h["wind_direction_10m"], p.facing)
     chill, sand, felt = wind_comfort(h, p.facing, notes)
-    wind = h["wind_speed_10m"]
-    w = round(10 - (5 if kind != "offshore" or wind > 25 else 0) - 0.35 * chop_points(wind, kind) - chill - sand)
+    w = round(15 - 0.35 * chop_points(h["wind_speed_10m"], kind) - chill - sand)
 
     q_notes = []
     q = water_quality(p.beach, t, ctx, reports, today, q_notes)  # R-R5: pools share the beach's water

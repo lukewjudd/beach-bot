@@ -304,7 +304,7 @@ def out_of_10(score):
 
 
 # Each bar is one part of the score, out of 10: 10 is the most that part can add, and every step down is 5 points
-# the score didn't get. So a spot with every bar at 10 scores about 95-100, and two bars at 8 cost it 20 points.
+# the score didn't get. So a spot with every bar at 10 scores 100, and two bars at 8 cost it 20 points.
 # Water quality, and a pool's Tide, can only take points away, so they're 10 until they do.
 # Surf is scored differently: from 5, with the wave size setting a ceiling that scales the quality, wind and
 # weather points (tiny waves keep a third of them). So a surf bar is what the part actually adds after that
