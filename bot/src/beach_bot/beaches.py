@@ -35,6 +35,7 @@ class Beach:
     wind_shelter: tuple | None = None  # (from, to): wind from here is blocked by a headland (R-W6)
     shelter_points: int = 10  # what that shelter is worth (R-W6): 10 under a big headland, less for partial cover
     sandy: bool = True  # False where people sit on concrete, not sand: a strong wind blows no sand at them (R-W8)
+    tide_note: bool = False  # say "high tide" or "low tide" around them: a label only, no points (R-S9)
     no_chop: tuple | None = None  # (from, to): wind from here can't raise chop on the water (R-W6); it still blows
     wind_exposed: tuple | None = None  # (from, to): wind from here funnels in, -15 (R-W7)
     southerly_change: int = 40  # points a southerly buster (gusts 54+) costs (R-W5); less where the cliffs block it
@@ -103,6 +104,7 @@ BEACHES = [
         # 8 Dec 2026 4pm: lightly rippled and people swimming in NE 24 km/h gusting 35 (BOM Little Bay)
         no_chop=(0, 70),
         sandy=False,  # everyone sits on the concrete promenade
+        tide_note=True,  # high tide with a swell washes over the ledges (webcam, 9 Dec 2026); low tide shows the rocks
         bluebottles=8,
         bluebottles_ne=3,  # the inlet faces south-east: a north-easter brings few in
         swell_out=(2.5, ("E", "SE"), "too much swell in the inlet"),

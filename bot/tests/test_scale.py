@@ -1,5 +1,6 @@
 """A perfect hour is 100 (10/10) at any beach or pool, and snorkelling never changes a swim's score (R-SC1)."""
 
+import math
 from dataclasses import replace
 from datetime import date
 
@@ -106,3 +107,39 @@ def test_clean_waves_count_smaller_but_are_no_safer():
     assert "clean waves" in notes
     _, _, nogo = parts(13, 280, height=3.0)  # big and clean is still too big
     assert nogo
+
+
+def test_chop_slides_with_wind_speed_and_angle():
+    from beach_bot.scoring import chop_points
+
+    assert chop_points(7, 90, 90) == 0  # glassy
+    assert abs(chop_points(15.1, 90, 90) - chop_points(14.9, 90, 90)) < 1  # 15 km/h isn't a line
+    assert abs(chop_points(18, 46, 90) - chop_points(18, 44, 90)) < 1  # nor is 45° off onshore
+    assert chop_points(18, 90, 90) > chop_points(18, 180, 90) > chop_points(18, 270, 90) == 0  # on, side, off
+    speeds = [chop_points(v / 2, 90, 90) for v in range(0, 90)]
+    assert all(b >= a for a, b in zip(speeds, speeds[1:], strict=False))
+
+
+def test_clovelly_says_high_or_low_tide_but_scores_the_same():
+    from dataclasses import replace as copy
+
+    from beach_bot.scoring import swim_parts
+
+    clovelly = next(b for b in BEACHES if b.name == "Clovelly")
+
+    def tides(t, h):
+        hr = int(t[11:13]) + int(t[8:10]) * 24
+        h["sea_level_height_msl"] = math.cos(2 * math.pi * (hr - 10) / 12.4)  # high at 10am on day 0
+        return h
+
+    hours, _ = make_forecast(DAY, tides)
+    ctx = Context(hours)
+    out = {}
+    for t in hours:
+        if t.startswith("2026-01-14"):
+            parts, notes, _ = swim_parts(clovelly, t, hours[t], ctx, Reports(), DAY)
+            plain, _, _ = swim_parts(copy(clovelly, tide_note=False), t, hours[t], ctx, Reports(), DAY)
+            assert parts == plain  # a label, no points
+            out[t[11:13]] = [n for n in notes if "tide" in n]
+    assert any(v == ["high tide"] for v in out.values()) and any(v == ["low tide"] for v in out.values())
+    assert any(v == [] for v in out.values())  # mid tide says nothing
