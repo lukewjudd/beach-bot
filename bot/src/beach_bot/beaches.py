@@ -37,7 +37,6 @@ class Beach:
     sandy: bool = True  # False where people sit on concrete, not sand: a strong wind blows no sand at them (R-W8)
     tide_note: bool = False  # say "high tide" or "low tide" around them: a label only, no points (R-S9)
     no_chop: tuple | None = None  # (from, to): wind from here can't raise chop on the water (R-W6); it still blows
-    wind_exposed: tuple | None = None  # (from, to): wind from here funnels in, -15 (R-W7)
     southerly_change: int = 40  # points a southerly buster (gusts 54+) costs (R-W5); less where the cliffs block it
     bluebottles: int = 5  # points when they're about (R-B1): the beaches that catch them most lose more
     bluebottles_ne: int | None = None  # instead, when it's a north-easter bringing them (Clovelly's inlet: few)
@@ -61,7 +60,6 @@ BEACHES = [
         7,
         "Bondi Beach",
         wind_shelter=(0, 70),  # R-W6: under Ben Buckler, out of the NE
-        wind_exposed=(160, 200),  # R-W7: a southerly blows straight up the beach
     ),
     Beach(
         "Tamarama",

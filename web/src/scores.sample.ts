@@ -438,7 +438,7 @@ export const sample: Scores = {
    },
    "reports": {
     "swim-bondi-north-end": {
-     "Wind": 10,
+     "Wind": 9,
      "Calm water": 7,
      "Weather": 5,
      "Water quality": 10

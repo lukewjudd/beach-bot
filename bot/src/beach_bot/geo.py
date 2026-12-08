@@ -10,6 +10,17 @@ def in_range(deg, lo, hi):
     return lo <= deg <= hi if lo <= hi else deg >= lo or deg <= hi
 
 
+def sector_share(deg, rng, ramp=15):
+    """How far a direction is inside a sector (lo, hi), 0 to 1, with no step at its edges: 1 inside, falling to 0
+    by `ramp` degrees outside. None for no sector."""
+    if not rng:
+        return 0.0
+    lo, hi = rng
+    if in_range(deg, lo, hi):
+        return 1.0
+    return max(0.0, 1 - min(angle_diff(deg, lo), angle_diff(deg, hi)) / ramp)
+
+
 def swell_sector(deg):
     if 22.5 <= deg < 67.5:
         return "NE"

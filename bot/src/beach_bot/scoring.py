@@ -6,7 +6,7 @@ from datetime import date
 from . import swell
 from .beaches import Beach, Pool, SurfSpot
 from .config import STORM_CAPE, STORM_CODE, STORM_RAIN_PROB
-from .geo import angle_diff, in_range, swell_sector, wind_kind
+from .geo import angle_diff, in_range, sector_share, swell_sector, wind_kind
 from .reports import Reports, council_name
 from .series import Context
 
@@ -179,7 +179,7 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today:
 
     # The wind's chop on the water (§4.1, R-W6), needed for how clean the waves are as well as for the Wind part
     kind = wind_kind(wdir, b.facing)  # a label now (the snorkelling note); chop slides with the angle
-    chop = 0 if b.no_chop and in_range(wdir, *b.no_chop) else chop_points(wind, wdir, b.facing)
+    chop = chop_points(wind, wdir, b.facing) * (1 - sector_share(wdir, b.no_chop))
 
     # Swell at the beach (§4.2, R-S7), and how clean it is (R-S8): crisp, well-spaced waves under an offshore are a
     # joy to swim in, so they count smaller than the same height of messy wind swell. The swim limit below still
@@ -203,15 +203,17 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today:
     # Wind (§4.1)
     chill, sand, felt = wind_comfort(h, b.facing, notes, b.sandy)
     w = 15 - chop - chill - sand
-    if wind >= 40 and b.hazard >= 6:
-        w -= 25
+    # A gale at a dangerous beach (hazard 6+): nothing at 35 km/h, the full 25 by 45
+    if b.hazard >= 6:
+        w -= BLOWN_OUT * clamp01((wind - BLOWN_OUT_FROM) / (BLOWN_OUT_FULL - BLOWN_OUT_FROM))
+    # A headland's shelter (R-W6) matters as much as the wind does: nothing in a glassy breeze, the full amount once
+    # it blows, easing in over 15° at the sector's edges
+    w += b.shelter_points * wind_rule_share(wind) * sector_share(wdir, b.wind_shelter)
+    # A southerly buster (R-W5): from gusts of 48 km/h to the full cost at 60, from the south to south-west
     gust = h.get("wind_gusts_10m") or 0
-    if b.wind_shelter and in_range(wdir, *b.wind_shelter):  # R-W6
-        w += b.shelter_points
-    if b.wind_exposed and in_range(wdir, *b.wind_exposed):  # R-W7
-        w -= 15
-    if gust >= 54 and 160 <= wdir <= 250:  # R-W5
-        w -= b.southerly_change
+    buster = clamp01((gust - BUSTER_FROM) / (BUSTER_FULL - BUSTER_FROM)) * sector_share(wdir, (160, 250))
+    w -= b.southerly_change * buster
+    if buster >= 0.5:
         notes.append("southerly change")
 
     q_notes = []
@@ -394,6 +396,16 @@ def clean_waves(h: dict, chop: float):
     period = surf_period(h)
     per = clamp01((period - CLEAN_PERIOD_FROM) / (CLEAN_PERIOD_FULL - CLEAN_PERIOD_FROM))
     return per * (1 - clamp01(chop / CLEAN_CHOP_MESSY))
+
+
+BLOWN_OUT, BLOWN_OUT_FROM, BLOWN_OUT_FULL = 25, 35, 45
+BUSTER_FROM, BUSTER_FULL = 48, 60  # km/h gusts: a southerly buster (R-W5), centred on the old 54
+
+
+def wind_rule_share(wind: float):
+    """0 to 1: how much a wind-direction rule (a headland's shelter) counts at this speed. It follows the chop
+    curve: nothing when glassy (8 km/h), the full amount by 17.5 km/h, when the chop does."""
+    return clamp01(slope(CHOP_SPEED, wind) / slope(CHOP_SPEED, 17.5))
 
 
 def slope(table, x: float):
