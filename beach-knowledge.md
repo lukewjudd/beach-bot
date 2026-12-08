@@ -202,7 +202,7 @@ Effective height at the beach is `Hb = Hs × k(beach, swell_sector)`. Swell sect
 | Little Bay | 0.35 | 0.4 | 0.35 | 0.2 |
 
 **Swim/snorkel limits on `Hb` [HEURISTIC]**, anchored where sources give numbers:
-- R-S1 Calm swim: Hb < 0.5 m → +20; 0.5–0.8 → 0; 0.8–1.2 → −20; >1.2 m → NO (patrolled exposed beaches: swim between the flags only; Beachsafe hazard ≥6 at Bondi South, Tamarama, Bronte, Maroubra [S1–S3, S7]).
+- R-S1 Calm swim, on a slope (2026-12-09; replaces +15 under 0.5 m, 0 to 0.8 m, −20 over): straight lines through (0.35 m, +15), (0.65 m, 0), (0.95 m, −20), flat past the ends; over the beach's swim limit it's ruled out (R-S5), a safety call rather than a score. Centred on the old 0.5 m and 0.8 m lines, so only the jumps go. Replay of Nov 2025 to Mar 2026: 9+ sessions 123 → 117, 8+ 207 → 203, two 10s unchanged; beaches average 0.5–1 point lower, because most calm hours sat just under the old 0.5 m line and took full marks (0.45 m isn't as calm as 0.2 m). Patrolled exposed beaches: swim between the flags only; Beachsafe hazard ≥6 at Bondi South, Tamarama, Bronte, Maroubra [S1–S3, S7].
 - R-S2 Tamarama: one step stricter (NO at Hb > 0.9 m). [Hazard 8; highest rescue rate, S2]
 - R-S3 Clovelly swim: NO only when **Hs > 2.5 m from SE/E** (inside-bay Hb > ~0.8). Randwick lifeguards logged Clovelly as "rough" at a 2 m report. [S52] Beachsafe calls it the quietest patrolled beach [S4].
 - R-S4 Snorkel at Clovelly: Hs < 1.0 m → +25; 1.0–1.5 → 0; 1.5–2.0 → −25; >2.0 → NO. [HEURISTIC; S46 says visibility holds with surge; S52 says rough at 2 m]

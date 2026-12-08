@@ -177,7 +177,7 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today:
     # Swell at the beach (§4.2, R-S7)
     sector = swell_sector(sdir)
     hb = at_beach(h, b)
-    calm = 15 if hb < 0.5 else -20 if hb > 0.8 else 0
+    calm = slope(CALM_POINTS, hb)
     if b.swell_out and hs > b.swell_out[0] and sector in b.swell_out[1]:  # R-S3
         calm, nogo = None, nogo or b.swell_out[2]
     elif hb > b.swim_limit:  # R-S5 for Gordons Bay's wording
@@ -361,6 +361,23 @@ HIGH_CLOUD_SHARE = 0.3
 SUN_LOST_MAX, SUN_LOST_POWER = 0.75, 3.4
 
 
+# Calm water (R-S1), on a slope: (metres of wave at the beach, points), joined by straight lines and flat past the
+# ends. Centred on the old steps (15 under 0.5m, -20 over 0.8m), so on average only the jumps go: flat under 0.35m,
+# a lively swim worth nothing at 0.65m, dodging waves by 0.95m. Past the beach's swim_limit it's ruled out (R-S5):
+# that's a safety call, not a score
+CALM_POINTS = ((0.35, 15), (0.65, 0), (0.95, -20))
+
+
+def slope(table, x: float):
+    """x on a table of (x, points) joined by straight lines, flat past either end: a rule with no steps."""
+    if x <= table[0][0]:
+        return float(table[0][1])
+    for (x0, p0), (x1, p1) in zip(table, table[1:], strict=False):
+        if x <= x1:
+            return p0 + (p1 - p0) * (x - x0) / (x1 - x0)
+    return float(table[-1][1])
+
+
 def whole_points(score: float):
     """A score as the whole points it has earned, to a tenth of a point: 89.6 is 89 (an 8, never a 9), but 99.997
     is 100, so a wisp of cloud worth a thousandth of a point can't cost a rating."""
@@ -402,14 +419,7 @@ def cloud_cost(h: dict, air: float):
 def water_points(sst: float, air: float):
     """What the water adds or costs (WATER_POINTS): up to 10 at 23°, nothing at 19°, -15 by 14°. On a hot day cold
     water costs up to half as much (REFRESH_SHARE), since it's refreshing then."""
-    pts = WATER_POINTS
-    if sst <= pts[0][0]:
-        p = float(pts[0][1])
-    elif sst >= pts[-1][0]:
-        p = float(pts[-1][1])
-    else:
-        (t0, p0), (t1, p1) = next((a, b) for a, b in zip(pts, pts[1:], strict=False) if sst <= b[0])
-        p = p0 + (p1 - p0) * (sst - t0) / (t1 - t0)
+    p = slope(WATER_POINTS, sst)
     if p < 0:
         p *= 1 - REFRESH_SHARE * heat(air)
     return p

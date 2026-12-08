@@ -21,6 +21,7 @@ from .geo import compass, wind_words
 from .scoring import (
     POOL_TOPS,
     SWIM_TOPS,
+    cloud_cover,
     pool_parts,
     score_pool_hour,
     score_surf_hour,
@@ -293,6 +294,7 @@ def conditions(sess, hours, keys=None):
         "swell_deg": round(hs[len(hs) // 2].get("swell_wave_direction") or 0),
         "rain_prob": max(h.get("precipitation_probability") or 0 for h in hs),
         "uv": max(h.get("uv_index") or 0 for h in hs),
+        "cloud": mean(cloud_cover(h) for h in hs),  # as the sun sees it (R-WX2): high thin cloud counts for little
     }
 
 

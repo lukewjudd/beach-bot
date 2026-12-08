@@ -74,3 +74,13 @@ def test_rain_chance_costs_on_a_slope():
     assert RAIN_COST * rain_share({"precipitation_probability": 40}) == RAIN_COST / 2
     assert rain_share({"precipitation_probability": 39}) < rain_share({"precipitation_probability": 41})
     assert rain_share({"precipitation_probability": 10, "precipitation": 0.5}) == 1  # it's raining
+
+
+def test_calm_water_is_a_slope():
+    from beach_bot.scoring import CALM_POINTS, slope
+
+    heights = [i / 100 for i in range(0, 151)]
+    pts = [slope(CALM_POINTS, hb) for hb in heights]
+    assert all(b <= a for a, b in zip(pts, pts[1:], strict=False))  # more wave is never calmer
+    assert slope(CALM_POINTS, 0.2) == 15 and abs(slope(CALM_POINTS, 0.65)) < 1e-9 and slope(CALM_POINTS, 1.1) == -20
+    assert abs(slope(CALM_POINTS, 0.505) - slope(CALM_POINTS, 0.495)) < 1  # 0.5m is not a line any more

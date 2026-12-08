@@ -343,7 +343,7 @@ def test_the_bars_add_up_to_the_score():
     sessions, ctx = score(hours, sun, WED)
     for sc, b, _ in sessions["am"].swim:
         bars = report(sessions["am"], hours, ctx, Reports(), WED, b)
-        expected = 95 - 5 * sum(10 - v for v in bars.values())
+        expected = 100 - 5 * sum(10 - v for v in bars.values())  # every bar at 10 is 100
         assert abs(sc - expected) <= 12, (b.name, sc, bars)
 
 
