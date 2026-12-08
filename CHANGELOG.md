@@ -2,6 +2,10 @@
 
 What changed and why, newest first. Dates are Sydney time.
 
+## 2026-12-08
+
+- **Clicking "Beach Bot" reloads the page.** It opens the plain page, so a shared session or spot link clears. Your mode and region stay.
+
 ## 2026-12-07
 
 - **Coming back to an open tab after half an hour counts as a visit.** GoatCounter only counted page loads, so someone who keeps the tab open and checks it each morning counted once. A quick switch away and back still doesn't count.
