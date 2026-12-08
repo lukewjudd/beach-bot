@@ -661,6 +661,7 @@ class Region:
     tiles: str  # map/<tiles>.pmtiles
     bounds: tuple  # ((south, west), (north, east)) the map can pan within; inside the tiles' bbox
     rain_gauges: tuple = ("94768", "94767")  # BOM stations: Observatory Hill, Sydney Airport
+    bom_town: str = "Bondi"  # BOM's town forecast whose highs the air temperature is anchored to (R-T4)
     spear: list = field(default_factory=list)  # shore spearfishing spots (spearspots.py)
     council_status: bool = False  # the council posts each beach's and rockpool's status (R-LG3)
     buoys: tuple = ("Sydney",)  # wave buoys, by their site_name in the national feed (R-LG4)
@@ -1469,6 +1470,7 @@ NORTHERN = Region(
     tiles="northern-beaches",
     bounds=((-33.87, 151.05), (-33.53, 151.45)),  # = the northern-beaches.pmtiles bbox
     rain_gauges=("94759", "94768"),  # Terrey Hills, Observatory Hill
+    bom_town="Mona Vale",
     council_status=True,
     buoys=("Collaroy Narrabeen", "Sydney"),
 )

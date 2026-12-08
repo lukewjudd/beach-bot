@@ -22,6 +22,8 @@ import requests
 from .beaches import EASTERN
 from .config import (
     BOM_OBS_URL,
+    BOM_SHIFT_MAX,
+    BOM_TOWNS_URL,
     BUOY_LAYER,
     BUOY_WFS,
     COUNCIL_STATUS_PAGES,
@@ -171,6 +173,7 @@ def load_data(region=EASTERN, now=None):
     for i, t in enumerate(sea["hourly"]["time"]):
         if t in hours:
             hours[t].update({k: v[i] for k, v in sea["hourly"].items() if k != "time"})
+    anchor_to_bom(hours, bom_highs(region.bom_town, hour))
     past_rain(hours, now, region.forecast_point)
     gauge_rain(hours, region.rain_gauges, hour)
     measured_water(hours, region, reports.lifeguards, now.date())
@@ -431,6 +434,52 @@ def past_rain(hours, now, point):
     for t, mm in consensus_rain(ahead).items():
         if t in hours:
             hours[t]["precipitation"] = mm
+
+
+def bom_highs(town, hour=None):
+    """BOM's forecast high for each of the next 7 days at a town ({"2026-12-09": 28, ...}), from its town
+    forecasts on the public FTP. Empty if the feed's down or the town isn't in it."""
+
+    def get():
+        with urllib.request.urlopen(BOM_TOWNS_URL, timeout=60) as r:
+            return r.read()
+
+    try:
+        return parse_bom_highs(once("bom-towns", hour, get), town)
+    except Exception as e:  # keep the model's temperatures
+        print(f"BOM town forecasts unavailable ({e}); using the model's temperatures", file=sys.stderr)
+        return {}
+
+
+def parse_bom_highs(xml_bytes, town):
+    root = ET.fromstring(xml_bytes)
+    area = next((a for a in root.iter("area") if a.get("description") == town), None)
+    highs = {}
+    for fp in area.findall("forecast-period") if area is not None else []:
+        high = next((e.text for e in fp.findall("element") if e.get("type") == "air_temperature_maximum"), None)
+        if high is not None:
+            highs[fp.get("start-time-local")[:10]] = float(high)
+    return highs
+
+
+def anchor_to_bom(hours, highs):
+    """Shift each day's air temperature so the model's high matches BOM's for the region's town (R-T4). Models
+    disagree most about the sea breeze (9 Dec 2026: ECMWF had Sydney at 23°, GFS 31°, BOM 29), and BOM's
+    forecasters see them all. The whole day moves by the same amount, land and beach air alike, so the model's
+    shape (when the sea breeze comes in) stays. Hours keep the shift as bom_shift."""
+    for day, high in highs.items():
+        keys = [t for t in hours if t.startswith(day)]
+        daytime = [hours[t].get("temperature_2m_land") for t in keys if 9 <= int(t[11:13]) <= 17]
+        daytime = [v for v in daytime if v is not None]
+        if not daytime:
+            continue
+        shift = max(-BOM_SHIFT_MAX, min(BOM_SHIFT_MAX, high - max(daytime)))
+        for t in keys:
+            h = hours[t]
+            for k in ("temperature_2m", "temperature_2m_land"):
+                if h.get(k) is not None:
+                    h[k] += shift
+            h["bom_shift"] = shift
 
 
 def gauge_rain(hours, stations, hour=None):

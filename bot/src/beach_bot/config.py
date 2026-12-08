@@ -41,6 +41,9 @@ WARMTH_LAND_MIN_SEA = 20
 
 # BOM rain gauges (each region lists its own), from the NSW observations bundle on BOM's public FTP
 BOM_OBS_URL = "ftp://ftp.bom.gov.au/anon/gen/fwo/IDN60910.tgz"
+# BOM's town forecasts for NSW (7 days, a high for each), on the same public FTP (R-T4)
+BOM_TOWNS_URL = "ftp://ftp.bom.gov.au/anon/gen/fwo/IDN11060.xml"
+BOM_SHIFT_MAX = 6  # degrees: a bigger gap than this is more likely a bad read than a better forecast
 # Past rain the gauges don't cover is read across these models (75th percentile); one model alone under-reads storms
 RAIN_MODELS = ("best_match", "ecmwf_ifs025", "icon_seamless", "gem_seamless", "jma_seamless", "ukmo_seamless")
 # Rain still to come is a vote of these eight (R-RF1): a rain day (9am to 9am) gets the third-wettest model's total,
