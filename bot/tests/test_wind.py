@@ -92,7 +92,7 @@ def test_a_north_easterly_raises_no_chop_in_clovellys_inlet():
         return parts["Wind"]
 
     # NE and S are both cross-shore at an inlet facing 120°; the NE can't reach the water, but still blows on the sand
-    assert points(45) - points(195) >= 15
+    assert points(45) - points(195) >= 10  # the southerly's chop
     assert points(45) < 15
 
 

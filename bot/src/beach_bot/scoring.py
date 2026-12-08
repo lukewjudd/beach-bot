@@ -93,8 +93,12 @@ CHILL_FROM = 11  # km/h felt: Beaufort's light breeze (6-11, "felt on the face")
 HUMIDITY_C_PER_HPA = 0.33
 TYPICAL_VAPOUR_HPA = 19
 GUST_SHARE = 0.25
-# Chop at a swimming beach, by mean wind speed: (under km/h, cross-shore, onshore). Offshore is 0
-CHOP = [(8, 0, 0), (15, 4, 9), (20, 10, 25), (28, 18, 25), (float("inf"), 18, 35)]
+# Chop at a swimming beach (R-W9), on slopes with no steps. By mean wind speed, straight onshore: (km/h, points),
+# through the old table's values: glassy under 8, building fast to 17.5 km/h, then more slowly as it whitecaps.
+# By direction, the share of that: (degrees off straight onshore, share): full onshore, half side-on, nothing once
+# it blows off the land. Centred on the old 45° and 135° lines
+CHOP_SPEED = ((8, 0), (12, 9), (17.5, 25), (28, 30), (35, 35))
+CHOP_ANGLE = ((22.5, 1.0), (67.5, 0.5), (112.5, 0.5), (157.5, 0.0))
 
 
 def felt_wind(h: dict):
@@ -154,11 +158,10 @@ def wind_comfort(h: dict, facing: int, notes: list, sandy: bool = True):
     return chill, sand, v
 
 
-def chop_points(v: float, kind: str):
-    if kind == "offshore":
-        return 0
-    row = next(r for r in CHOP if v < r[0])
-    return row[1 if kind == "cross" else 2]
+def chop_points(v: float, wind_dir: float, facing: int):
+    """Points the wind's chop costs a swim (R-W9): its speed curve times the share its direction gets onto the
+    water."""
+    return slope(CHOP_SPEED, v) * slope(CHOP_ANGLE, angle_diff(wind_dir, facing))
 
 
 def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today: date):
@@ -175,8 +178,8 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today:
     month = int(t[5:7])
 
     # The wind's chop on the water (§4.1, R-W6), needed for how clean the waves are as well as for the Wind part
-    kind = wind_kind(wdir, b.facing)
-    chop = 0 if b.no_chop and in_range(wdir, *b.no_chop) else chop_points(wind, kind)
+    kind = wind_kind(wdir, b.facing)  # a label now (the snorkelling note); chop slides with the angle
+    chop = 0 if b.no_chop and in_range(wdir, *b.no_chop) else chop_points(wind, wdir, b.facing)
 
     # Swell at the beach (§4.2, R-S7), and how clean it is (R-S8): crisp, well-spaced waves under an offshore are a
     # joy to swim in, so they count smaller than the same height of messy wind swell. The swim limit below still
@@ -191,6 +194,11 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today:
         calm, nogo = None, nogo or b.swell_out[2]
     elif hb > b.swim_limit:  # R-S5 for Gordons Bay's wording
         calm, nogo = None, nogo or b.over_limit or f"~{hb:.1f}m at the beach"
+
+    # High or low tide (R-S9): a label only, within an hour and a half of the turn
+    tide = ctx.tide(t) if b.tide_note else None
+    if tide is not None and min(abs(tide[0]), abs(tide[1])) <= 1.5:
+        notes.append("high tide" if abs(tide[0]) <= abs(tide[1]) else "low tide")
 
     # Wind (§4.1)
     chill, sand, felt = wind_comfort(h, b.facing, notes, b.sandy)
@@ -518,9 +526,8 @@ def pool_parts(p: Pool, t: str, h: dict, ctx: Context, reports: Reports, today: 
 
     # Wind: the walls keep most of the chop out (about a third of a beach's), but you're on the deck in the same
     # breeze, so comfort counts the same as on the sand
-    kind = wind_kind(h["wind_direction_10m"], p.facing)
     chill, sand, felt = wind_comfort(h, p.facing, notes)
-    w = 15 - 0.35 * chop_points(h["wind_speed_10m"], kind) - chill - sand
+    w = 15 - 0.35 * chop_points(h["wind_speed_10m"], h["wind_direction_10m"], p.facing) - chill - sand
 
     q_notes = []
     q = water_quality(p.beach, t, ctx, reports, today, q_notes)  # R-R5: pools share the beach's water
