@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 128" role="img" aria-labelledby="cloud-t cloud-d" class="how-swell">
+<title id="cloud-t">What cloud costs a swim</title>
+<desc id="cloud-d">Five skies and the points each costs: clear 0, partly cloudy −0.4, high thin cloud −0.1, mostly cloudy −3.7, and a full grey sky −8, half that on a hot day.</desc>
+<g transform="translate(0,0)">
+<rect x="0.5" y="0.5" width="71" height="127" rx="6" fill="var(--surface)" stroke="var(--line)"/>
+<clipPath id="hs-cl-0"><rect x="1" y="1" width="70" height="70" rx="5"/></clipPath>
+<g clip-path="url(#hs-cl-0)"><circle cx="50" cy="24" r="8" fill="var(--r-amber)"/><line x1="61.0" y1="24.0" x2="65.0" y2="24.0" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="57.8" y1="31.8" x2="60.6" y2="34.6" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="50.0" y1="35.0" x2="50.0" y2="39.0" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="42.2" y1="31.8" x2="39.4" y2="34.6" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="39.0" y1="24.0" x2="35.0" y2="24.0" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="42.2" y1="16.2" x2="39.4" y2="13.4" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="50.0" y1="13.0" x2="50.0" y2="9.0" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="57.8" y1="16.2" x2="60.6" y2="13.4" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/></g>
+<line x1="1" y1="70.5" x2="71" y2="70.5" stroke="var(--line)"/>
+<text x="36.0" y="88" text-anchor="middle" class="hs-small">Clear</text>
+<text x="36.0" y="107" text-anchor="middle" class="hs-label">0</text>
+<text x="36.0" y="121" text-anchor="middle" class="hs-small"></text>
+</g>
+<g transform="translate(82,0)">
+<rect x="0.5" y="0.5" width="71" height="127" rx="6" fill="var(--surface)" stroke="var(--line)"/>
+<clipPath id="hs-cl-1"><rect x="1" y="1" width="70" height="70" rx="5"/></clipPath>
+<g clip-path="url(#hs-cl-1)"><circle cx="50" cy="24" r="8" fill="var(--r-amber)"/><line x1="61.0" y1="24.0" x2="65.0" y2="24.0" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="57.8" y1="31.8" x2="60.6" y2="34.6" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="50.0" y1="35.0" x2="50.0" y2="39.0" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="42.2" y1="31.8" x2="39.4" y2="34.6" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="39.0" y1="24.0" x2="35.0" y2="24.0" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="42.2" y1="16.2" x2="39.4" y2="13.4" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="50.0" y1="13.0" x2="50.0" y2="9.0" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="57.8" y1="16.2" x2="60.6" y2="13.4" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><g fill="var(--muted)" opacity="0.85"><circle cx="14.8" cy="47.6" r="4.8"/><circle cx="20.4" cy="43.6" r="6.4"/><circle cx="27.6" cy="46.0" r="5.6"/><circle cx="32.4" cy="48.4" r="4.0"/><rect x="10.8" y="46.0" width="24.8" height="4.8" rx="2.4"/></g></g>
+<line x1="1" y1="70.5" x2="71" y2="70.5" stroke="var(--line)"/>
+<text x="36.0" y="88" text-anchor="middle" class="hs-small">Partly</text>
+<text x="36.0" y="107" text-anchor="middle" class="hs-label">−0.4</text>
+<text x="36.0" y="121" text-anchor="middle" class="hs-small">cloudy</text>
+</g>
+<g transform="translate(164,0)">
+<rect x="0.5" y="0.5" width="71" height="127" rx="6" fill="var(--surface)" stroke="var(--line)"/>
+<clipPath id="hs-cl-2"><rect x="1" y="1" width="70" height="70" rx="5"/></clipPath>
+<g clip-path="url(#hs-cl-2)"><circle cx="50" cy="24" r="8" fill="var(--r-amber)"/><line x1="61.0" y1="24.0" x2="65.0" y2="24.0" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="57.8" y1="31.8" x2="60.6" y2="34.6" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="50.0" y1="35.0" x2="50.0" y2="39.0" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="42.2" y1="31.8" x2="39.4" y2="34.6" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="39.0" y1="24.0" x2="35.0" y2="24.0" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="42.2" y1="16.2" x2="39.4" y2="13.4" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="50.0" y1="13.0" x2="50.0" y2="9.0" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><line x1="57.8" y1="16.2" x2="60.6" y2="13.4" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round"/><path d="M6,20 q12,-5 26,-1 t22,-2" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-linecap="round" opacity=".55"/><path d="M16,34 q12,-5 26,-1 t22,-2" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-linecap="round" opacity=".55"/><path d="M4,48 q12,-5 26,-1 t22,-2" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-linecap="round" opacity=".55"/><path d="M22,58 q12,-5 26,-1 t22,-2" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-linecap="round" opacity=".55"/></g>
+<line x1="1" y1="70.5" x2="71" y2="70.5" stroke="var(--line)"/>
+<text x="36.0" y="88" text-anchor="middle" class="hs-small">High, thin</text>
+<text x="36.0" y="107" text-anchor="middle" class="hs-label">−0.1</text>
+<text x="36.0" y="121" text-anchor="middle" class="hs-small">cloud</text>
+</g>
+<g transform="translate(246,0)">
+<rect x="0.5" y="0.5" width="71" height="127" rx="6" fill="var(--surface)" stroke="var(--line)"/>
+<clipPath id="hs-cl-3"><rect x="1" y="1" width="70" height="70" rx="5"/></clipPath>
+<g clip-path="url(#hs-cl-3)"><circle cx="50" cy="24" r="8" fill="var(--r-amber)" opacity=".45"/><line x1="61.0" y1="24.0" x2="65.0" y2="24.0" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round" opacity=".45"/><line x1="57.8" y1="31.8" x2="60.6" y2="34.6" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round" opacity=".45"/><line x1="50.0" y1="35.0" x2="50.0" y2="39.0" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round" opacity=".45"/><line x1="42.2" y1="31.8" x2="39.4" y2="34.6" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round" opacity=".45"/><line x1="39.0" y1="24.0" x2="35.0" y2="24.0" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round" opacity=".45"/><line x1="42.2" y1="16.2" x2="39.4" y2="13.4" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round" opacity=".45"/><line x1="50.0" y1="13.0" x2="50.0" y2="9.0" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round" opacity=".45"/><line x1="57.8" y1="16.2" x2="60.6" y2="13.4" stroke="var(--r-amber)" stroke-width="1.5" stroke-linecap="round" opacity=".45"/><g fill="var(--muted)" opacity="0.85"><circle cx="34.8" cy="30.5" r="7.5"/><circle cx="43.5" cy="24.2" r="10.0"/><circle cx="54.8" cy="28.0" r="8.8"/><circle cx="62.2" cy="31.8" r="6.2"/><rect x="28.5" y="28.0" width="38.8" height="7.5" rx="3.8"/></g><g fill="var(--muted)" opacity="0.85"><circle cx="10.1" cy="52.2" r="6.6"/><circle cx="17.8" cy="46.7" r="8.8"/><circle cx="27.7" cy="50.0" r="7.7"/><circle cx="34.3" cy="53.3" r="5.5"/><rect x="4.6" y="50.0" width="34.1" height="6.6" rx="3.3"/></g></g>
+<line x1="1" y1="70.5" x2="71" y2="70.5" stroke="var(--line)"/>
+<text x="36.0" y="88" text-anchor="middle" class="hs-small">Mostly</text>
+<text x="36.0" y="107" text-anchor="middle" class="hs-label">−3.7</text>
+<text x="36.0" y="121" text-anchor="middle" class="hs-small">cloudy</text>
+</g>
+<g transform="translate(328,0)">
+<rect x="0.5" y="0.5" width="71" height="127" rx="6" fill="var(--surface)" stroke="var(--line)"/>
+<clipPath id="hs-cl-4"><rect x="1" y="1" width="70" height="70" rx="5"/></clipPath>
+<g clip-path="url(#hs-cl-4)"><rect x="0" y="0" width="72" height="72" fill="var(--muted)" opacity=".35"/><g fill="var(--muted)" opacity="0.6"><circle cx="9.0" cy="24.0" r="6.0"/><circle cx="16.0" cy="19.0" r="8.0"/><circle cx="25.0" cy="22.0" r="7.0"/><circle cx="31.0" cy="25.0" r="5.0"/><rect x="4.0" y="22.0" width="31.0" height="6.0" rx="3.0"/></g><g fill="var(--muted)" opacity="0.6"><circle cx="41.2" cy="44.4" r="7.2"/><circle cx="49.6" cy="38.4" r="9.6"/><circle cx="60.4" cy="42.0" r="8.4"/><circle cx="67.6" cy="45.6" r="6.0"/><rect x="35.2" y="42.0" width="37.2" height="7.2" rx="3.6"/></g></g>
+<line x1="1" y1="70.5" x2="71" y2="70.5" stroke="var(--line)"/>
+<text x="36.0" y="88" text-anchor="middle" class="hs-small">Grey sky</text>
+<text x="36.0" y="107" text-anchor="middle" class="hs-label">−8</text>
+<text x="36.0" y="121" text-anchor="middle" class="hs-small">half if hot</text>
+</g>
+</svg>

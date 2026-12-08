@@ -20,7 +20,9 @@ Writes web/src/about/*.svg:
   wind-warm.svg  what a steady wind costs on the sand on a 21° and a 32° day
   water.svg   how much rain in a day each eastern beach can take
   warmth.svg  a day going to 30 with a southerly: the temperature and the warmth the score counts
-  sky.svg     what rain, cloud, storms and air and water temperature do to a score
+  sky.svg     what rain, cloud, storms and air temperature do to a score
+  sea-temp.svg  what the water temperature adds or costs, on a mild day and a hot day
+  cloud.svg   five skies, clear to grey, and what each costs a swim
   pools.svg   a day's tide: when swell washes over the pool walls, and the low-tide pools
   bluebottles.svg  Maroubra: the winds that blow bluebottles in
 
@@ -1294,19 +1296,16 @@ def warmth_fig():
 
 
 def sky_fig():
-    """What the sky and the water temperature do to the score (points out of 100), as in scoring.weather()."""
+    """What the sky and the air temperature do to the score (points out of 100), as in scoring.weather()."""
     rows = (
         ("Storms about", None),
         ("Raining, or 60%+ chance", -20),
-        ("40–60% chance of rain", -8),
-        ("Heavy cloud (85%+)", -5),
+        ("40% chance of rain", -10),
+        ("20% chance or less", 0),
+        ("Full grey sky", -8),
         ("Air 26° or warmer", 15),
         ("Air 20°", 0),
         ("Air 14° or colder", -15),
-        ("Water 23° or warmer", 10),
-        ("Water 19°", 0),
-        ("Water 16°", -10),
-        ("Water 14° or colder", -15),
     )
     row, left, right, top = 22, 158, 24, 10
     w, h = WIDTH, top + row * len(rows) + 8
@@ -1328,7 +1327,7 @@ def sky_fig():
                 'fill="var(--r-red)">ruled out</text>'
             )
         elif pts == 0:
-            body.append(f'<text x="{mid + 6:.1f}" y="{y + 13}" class="hs-small">noted, no penalty</text>')
+            body.append(f'<text x="{mid + 6:.1f}" y="{y + 13}" class="hs-small">no points either way</text>')
         else:
             c = "r-green" if pts > 0 else "r-red"
             x = mid if pts > 0 else mid + pts * per
@@ -1346,10 +1345,9 @@ def sky_fig():
         w,
         h,
         "What the weather does to a score",
-        "Bar chart of points out of 100. Storms rule a session out. Rain falling or a 60% chance costs 20, a 40 to "
-        "60% chance costs 8, heavy cloud costs 5. Air adds up to 15 at 26 degrees, nothing at 20, and costs up to 15 "
-        "by 14. Water adds up to 10 at 23 degrees, nothing at 19, and costs 10 at 16 and 15 by 14 (half that on a "
-        "hot day). In between, every tenth of a degree counts.",
+        "Bar chart of points out of 100. Storms rule a session out. Rain falling or a 60% chance costs 20, a 40% "
+        "chance 10 and 20% nothing. A full grey sky costs 8. Air adds up to 15 at 26 degrees, nothing at 20, and "
+        "costs up to 15 by 14. In between, every tenth of a degree counts. Water and cloud have their own charts.",
         body,
     )
 
@@ -1569,6 +1567,132 @@ def wind_warm_fig():
     )
 
 
+def sea_temp_fig():
+    """What the water temperature adds or costs (scoring.water_points), on a mild day and a hot day."""
+    from beach_bot.scoring import water_points
+
+    left, right, top, bottom, t0, t1, p0, p1 = 40, 384, 14, 164, 14, 25, -15, 10
+    x = lambda t: left + (right - left) * (t - t0) / (t1 - t0)  # noqa: E731
+    y = lambda p: bottom - (bottom - top) * (p - p0) / (p1 - p0)  # noqa: E731
+
+    def line(air):
+        return "M" + "L".join(
+            f"{x(t / 10):.1f},{y(water_points(t / 10, air)):.1f}" for t in range(10 * t0, 10 * t1 + 1)
+        )
+
+    body = [  # where most people are comfortable (NOAA: 21-26°)
+        f'<rect x="{x(21):.1f}" y="{top}" width="{x(25) - x(21):.1f}" height="{bottom - top}" '
+        'fill="var(--r-green)" opacity=".08"/>',
+        f'<text x="{x(23):.1f}" y="{y(-11):.1f}" text-anchor="middle" class="hs-small">comfortable</text>',
+        f'<rect x="{x(14):.1f}" y="{top}" width="{x(18) - x(14):.1f}" height="{bottom - top}" '
+        'fill="var(--r-red)" opacity=".06"/>',
+        f'<text x="{x(16):.1f}" y="{y(8):.1f}" text-anchor="middle" class="hs-small">wetsuit water</text>',
+    ]
+    for pt in (-15, -10, -5, 0, 5, 10):
+        body += [
+            f'<line x1="{left}" y1="{y(pt):.1f}" x2="{right}" y2="{y(pt):.1f}" '
+            f'stroke="var(--line)"{' stroke-width="1.5"' if pt == 0 else ""}/>',
+            f'<text x="{left - 5}" y="{y(pt) + 4:.1f}" text-anchor="end" class="hs-small">{pt:+d}</text>'.replace(
+                "+0", "0"
+            ),
+        ]
+    body += [
+        f'<text x="{x(t):.1f}" y="{bottom + 15}" text-anchor="middle" class="hs-small">{t}°</text>'
+        for t in (14, 16, 18, 20, 22, 24)
+    ]
+    body += [
+        f'<path d="{line(20)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>',
+        f'<path d="{line(28)}" fill="none" stroke="var(--r-amber)" stroke-width="2.5" stroke-dasharray="6 4"/>',
+        f'<text x="{x(15.2):.1f}" y="{y(water_points(15.2, 20)) + 16:.1f}" class="hs-label">mild day</text>',
+        f'<text x="{x(14.6):.1f}" y="{y(water_points(14.6, 28)) - 8:.1f}" class="hs-label">hot day</text>',
+        f'<text x="{(left + right) / 2:.1f}" y="{bottom + 30}" text-anchor="middle" class="hs-small">water</text>',
+        f'<text x="12" y="{(top + bottom) / 2:.1f}" text-anchor="middle" class="hs-small" '
+        f'transform="rotate(-90 12 {(top + bottom) / 2:.1f})">points</text>',
+    ]
+    svg(
+        "sea-temp",
+        400,
+        214,
+        "What the water temperature is worth",
+        "Line chart of points against water temperature from 14 to 25 degrees. Nothing at 19, rising to 10 at 23 and "
+        "costing 10 at 16 and 15 by 14. On a hot day the cold side costs half as much; the warm side is the same.",
+        body,
+    )
+
+
+def cloud_fig():
+    """Five skies, clear to grey, and what each costs a swim (scoring.cloud_cost on a mild day)."""
+    from beach_bot.scoring import cloud_cost
+
+    pw, gap, h, sky_h = 72, 10, 128, 70
+
+    def cost(low=0, high=0):
+        c = cloud_cost({"cloud_cover_low": low, "cloud_cover_mid": 0, "cloud_cover_high": high}, 20)
+        return "0" if c < 0.05 else f"−{c:.1f}".replace(".0", "")
+
+    def sun(cx=50, cy=24, faded=False):
+        op = ' opacity=".45"' if faded else ""
+        rays = "".join(
+            f'<line x1="{cx + 11 * math.cos(a):.1f}" y1="{cy + 11 * math.sin(a):.1f}" '
+            f'x2="{cx + 15 * math.cos(a):.1f}" y2="{cy + 15 * math.sin(a):.1f}" stroke="var(--r-amber)" '
+            f'stroke-width="1.5" stroke-linecap="round"{op}/>'
+            for a in (k * math.pi / 4 for k in range(8))
+        )
+        return f'<circle cx="{cx}" cy="{cy}" r="8" fill="var(--r-amber)"{op}/>' + rays
+
+    def cumulus(cx, cy, size=1.0, op=0.85):
+        puffs = ((-9, 2, 6), (-2, -3, 8), (7, 0, 7), (13, 3, 5))
+        circles = "".join(
+            f'<circle cx="{cx + dx * size:.1f}" cy="{cy + dy * size:.1f}" r="{r * size:.1f}"/>' for dx, dy, r in puffs
+        )
+        base = (
+            f'<rect x="{cx - 14 * size:.1f}" y="{cy:.1f}" width="{31 * size:.1f}" height="{6 * size:.1f}" '
+            f'rx="{3 * size:.1f}"/>'
+        )
+        return f'<g fill="var(--muted)" opacity="{op}">{circles}{base}</g>'
+
+    def wisps():
+        return "".join(
+            f'<path d="M{x},{y} q12,-5 26,-1 t22,-2" fill="none" stroke="var(--muted)" stroke-width="1.4" '
+            'stroke-linecap="round" opacity=".55"/>'
+            for x, y in ((6, 20), (16, 34), (4, 48), (22, 58))
+        )
+
+    def panel(i, title, pts, sub, art):
+        x = i * (pw + gap)
+        return [
+            f'<g transform="translate({x},0)">',
+            f'<rect x="0.5" y="0.5" width="{pw - 1}" height="{h - 1}" rx="6" fill="var(--surface)" '
+            'stroke="var(--line)"/>',
+            f'<clipPath id="hs-cl-{i}"><rect x="1" y="1" width="{pw - 2}" height="{sky_h}" rx="5"/></clipPath>',
+            f'<g clip-path="url(#hs-cl-{i})">{art}</g>',
+            f'<line x1="1" y1="{sky_h + 0.5}" x2="{pw - 1}" y2="{sky_h + 0.5}" stroke="var(--line)"/>',
+            f'<text x="{pw / 2}" y="{sky_h + 18}" text-anchor="middle" class="hs-small">{title}</text>',
+            f'<text x="{pw / 2}" y="{sky_h + 37}" text-anchor="middle" class="hs-label">{pts}</text>',
+            f'<text x="{pw / 2}" y="{sky_h + 51}" text-anchor="middle" class="hs-small">{sub}</text>',
+            "</g>",
+        ]
+
+    grey = '<rect x="0" y="0" width="72" height="72" fill="var(--muted)" opacity=".35"/>'
+    skies = (
+        ("Clear", cost(), "", sun()),
+        ("Partly", cost(low=40), "cloudy", sun() + cumulus(22, 46, 0.8)),
+        ("High, thin", cost(high=100), "cloud", sun() + wisps()),
+        ("Mostly", cost(low=80), "cloudy", sun(faded=True) + cumulus(46, 28, 1.25) + cumulus(20, 50, 1.1)),
+        ("Grey sky", cost(low=100), "half if hot", grey + cumulus(18, 22, 1.0, 0.6) + cumulus(52, 42, 1.2, 0.6)),
+    )
+    body = [x for k, (t, pts, sub, art) in enumerate(skies) for x in panel(k, t, pts, sub, art)]
+    svg(
+        "cloud",
+        5 * pw + 4 * gap,
+        h,
+        "What cloud costs a swim",
+        f"Five skies and the points each costs: clear {skies[0][1]}, partly cloudy {skies[1][1]}, high thin cloud "
+        f"{skies[2][1]}, mostly cloudy {skies[3][1]}, and a full grey sky {skies[4][1]}, half that on a hot day.",
+        body,
+    )
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1:  # just the named figures
         for name in sys.argv[1:]:
@@ -1589,5 +1713,7 @@ if __name__ == "__main__":
     rain_fig()
     warmth_fig()
     sky_fig()
+    sea_temp_fig()
+    cloud_fig()
     pools_fig()
     bluebottle_fig()

@@ -278,7 +278,7 @@
     <h4>7. How warm will it feel?</h4>
     <p>A swim feels different at 19° and 29°. But a session's coldest hour isn't the whole story: a 7am dip on a
       day heading to 30° is a warm-day swim. So mornings count the warmth still to come (to early afternoon) and
-      evenings keep the afternoon's, both 3° under, so only properly warm days get the full bonus. After a
+      evenings keep the afternoon's, both 3° under, so only properly warm days get full points. After a
       southerly change, an evening counts the temperature it actually is.</p>
     <figure class="how-swell-fig">
       <div data-how="warmth"></div>
@@ -286,20 +286,27 @@
     </figure>
 
     <h4>8. The sky</h4>
-    <p>Storms rule a session out: lightning and water don't mix. Rain and heavy cloud cost points. Warm air and warm
-      water add them, a little for every degree, with no steps: a perfect day needs air heading to 26° and water
-      at 23°. 19° water is cool but fine. Colder costs: wetsuit water at 16° costs 10. On a hot day cold water is
-      refreshing, so it costs half. After a few days of north-easterlies the bot also warns that cold upwelling is
-      likely.</p>
+    <p>Storms rule a session out. Everything else slides, with no steps. Rain costs nothing at a 20% chance and 20
+      by 60%. Cloud costs by the sun it blocks: up to 8 for a grey sky, half on a hot day. Warm air and water add
+      points: a perfect day needs air heading to 26° and water at 23°, and on a hot day cold water costs half.
+      After a few days of north-easterlies the bot also warns that cold upwelling is likely.</p>
     <figure class="how-swell-fig">
       <div data-how="sky"></div>
       <figcaption>What the weather does to a score, in points out of 100. In between, it slides.</figcaption>
+    </figure>
+    <figure class="how-swell-fig">
+      <div data-how="sea-temp"></div>
+      <figcaption>Points the water adds or costs. On a hot day, cold water costs half.</figcaption>
+    </figure>
+    <figure class="how-swell-fig">
+      <div data-how="cloud"></div>
+      <figcaption>What each sky costs. Cloud only bites once it covers most of the sun.</figcaption>
     </figure>
 
     <h4>9. Ocean pools and the tide</h4>
     <p>Pools stay flat when the beaches are rough, so they're scored differently: the walls keep the chop out, and
       what matters is big swell washing over them, which happens around high tide. Some pools are best at a
-      particular tide (Wylie's and McIver's at low, Giles at mid): the wrong tide costs them points, but the right one
+      particular tide (Wylie's and McIver's at low, Giles anywhere but low, Mahon mid to high): the wrong tide costs them points, but the right one
       adds none, since it doesn't make the swim better than a calm beach. Some are drained for cleaning one day a week,
       and the gated ones keep opening hours. A perfect hour is 10/10 at a pool, the same as at a beach.</p>
     <figure class="how-swell-fig">
@@ -322,7 +329,8 @@
       a beach, it's out for the rest of the day (its ocean pools aren't: they have walls). If they've seen
       bluebottles, it loses the points whatever the wind's done, and if they've seen none, the wind-based guess is
       dropped. Their report shows under the beach's conditions for today's sessions, and their wave height is kept
-      next to the swell model's so the model can be checked against it over time.</p>
+      next to the swell model's so the model can be checked against it over time. Their water temperature replaces
+      the forecast's for the day.</p>
 
     <h3>Where the numbers come from</h3>
     <ul>
@@ -342,6 +350,9 @@
         <a href="https://portal.aodn.org.au" target="_blank" rel="noopener">Australian Ocean Data Network</a> (CC BY 4.0).</li>
       <li>Local knowledge: how each beach faces, what swell reaches it, ocean pool tides and cleaning days, gathered
         from councils, Beachsafe and surf guides.</li>
+      <li>Cloud and sunshine: Kasten and Czeplak (1980), how much sunshine cloud cover blocks.</li>
+      <li>Water comfort: <a href="https://www.ncei.noaa.gov/products/coastal-water-temperature-guide" target="_blank"
+        rel="noopener">NOAA's Coastal Water Temperature Guide</a> and World Aquatics' open-water limits.</li>
       <li>Wave physics: Rick Salmon, <a href="https://pordlabs.ucsd.edu/rsalmon/111.textbook.pdf" target="_blank"
         rel="noopener"><i>Introduction to Ocean Waves</i></a> (Scripps Institution of Oceanography, UC San Diego):
         how swell sorts itself out on the way from a distant storm, wave speed by depth, refraction and the energy

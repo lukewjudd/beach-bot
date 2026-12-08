@@ -27,6 +27,7 @@ from .scoring import (
     score_swim_hour,
     surf_parts,
     swim_parts,
+    whole_points,
 )
 from .spear import WEIGHTS as SPEAR_WEIGHTS
 from .spear import SpearContext, score_spear_hour, spear_parts
@@ -155,7 +156,7 @@ def score_session(sess, hours, ctx, reports, today):
             continue
         sc, i = best
         notes = sorted({x for _, ns in results[i : i + n] for x in ns})
-        sess.swim.append(Call(int(sc), b, notes))  # rounded down: 89.6 is an 8, never a 9
+        sess.swim.append(Call(whole_points(sc), b, notes))  # 89.6 is an 8, never a 9
         sess.windows[spot_key(b)] = (sess.hours[i], sess.hours[i + n - 1])
     sess.swim.sort(key=lambda x: -x.score)
     top = sess.best_swim
@@ -174,7 +175,7 @@ def score_session(sess, hours, ctx, reports, today):
             continue
         sc, i = best
         notes = sorted({x for _, ns in results[i : i + n] for x in ns})
-        sess.pools.append(Call(int(sc), p, notes))
+        sess.pools.append(Call(whole_points(sc), p, notes))
         sess.windows[spot_key(p)] = (sess.hours[i], sess.hours[i + n - 1])
     sess.pools.sort(key=lambda x: -x.score)
 
@@ -183,7 +184,7 @@ def score_session(sess, hours, ctx, reports, today):
         sess.hourly[spot_key(sp)] = results
         sc, i = best_window(sess, [r[0] for r in results])  # never None: surf always scores
         notes = sorted({x for _, ns in results[i : i + n] for x in ns})
-        sess.surf.append(Call(int(sc), sp, notes))
+        sess.surf.append(Call(whole_points(sc), sp, notes))
         sess.windows[spot_key(sp)] = (sess.hours[i], sess.hours[i + n - 1])
     sess.surf.sort(key=lambda x: (x.spot.advanced, -x.score))  # the surf call is always a break for everyone
 
@@ -197,7 +198,7 @@ def score_session(sess, hours, ctx, reports, today):
             continue
         sc, i = best
         notes = sorted({x for _, ns in results[i : i + n] for x in ns})
-        sess.spear.append(Call(int(sc), sp, notes))
+        sess.spear.append(Call(whole_points(sc), sp, notes))
         sess.windows[spot_key(sp)] = (sess.hours[i], sess.hours[i + n - 1])
     sess.spear.sort(key=lambda x: (x.spot.advanced, -x.score))  # the spear call is a spot for everyone
 

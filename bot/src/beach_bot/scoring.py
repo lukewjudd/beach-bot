@@ -89,6 +89,7 @@ def capped(parts, tops):
 # a quarter of the gusts above it, rather than stacking a gust penalty on top: hot afternoons often carry big model
 # gusts on a moderate wind (Giles Baths, 4 Dec 2026: 13 km/h gusting 49, a "glorious" swim).
 SKIN_C = 33
+CHILL_FROM = 11  # km/h felt: Beaufort's light breeze (6-11, "felt on the face") doesn't chill anyone
 HUMIDITY_C_PER_HPA = 0.33
 TYPICAL_VAPOUR_HPA = 19
 GUST_SHARE = 0.25
@@ -141,7 +142,7 @@ def wind_comfort(h: dict, facing: int, notes: list, sandy: bool = True):
     temp, feels = wind_air(h, facing)
     share = chill_share(feels)
     # Warmth only takes the edge off up to a fresh breeze: past 30 km/h felt, the rest of the chill bites in full
-    chill = 0.4 * max(0, min(v, 30) - 8) * share + 0.4 * max(0, v - 30)
+    chill = 0.4 * max(0, min(v, 30) - CHILL_FROM) * share + 0.4 * max(0, v - 30)
     gust = h.get("wind_gusts_10m") or 0
     sand = sandy * min(15, 0.8 * max(0, v - 22))  # flying sand
     sand += min(10, 0.5 * max(0, gust - 45))  # flying umbrellas
@@ -186,7 +187,7 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today:
     kind = wind_kind(wdir, b.facing)
     chill, sand, felt = wind_comfort(h, b.facing, notes, b.sandy)
     chop = 0 if b.no_chop and in_range(wdir, *b.no_chop) else chop_points(wind, kind)  # R-W6
-    w = round(15 - chop - chill - sand)
+    w = 15 - chop - chill - sand
     if wind >= 40 and b.hazard >= 6:
         w -= 25
     gust = h.get("wind_gusts_10m") or 0
@@ -312,13 +313,11 @@ def weather(h: dict, t: str, ctx: Context, notes: list):
     s = 0
     temp = ctx.warmth(t)
     s += air_points(temp)
-    if (h.get("precipitation") or 0) >= 0.5 or (h.get("precipitation_probability") or 0) >= 60:
-        s -= 20
+    rain = rain_share(h)
+    s -= RAIN_COST * rain
+    if rain >= 1:
         notes.append("rain about")
-    elif (h.get("precipitation_probability") or 0) >= 40:
-        s -= 8
-    if (h.get("cloud_cover") or 0) >= 85:
-        s -= 5
+    s -= cloud_cost(h, temp)
     sst = h.get("sea_surface_temperature")
     if sst is not None:
         s += water_points(sst, temp)
@@ -348,6 +347,58 @@ def air_points(temp: float):
     return max(-15.0, 2.5 * (temp - AIR_ZERO))
 
 
+# Rain (R-WX1), on a slope: a chance of rain costs nothing at 20% and the full 20 at 60%; rain in the forecast hour
+# costs the full 20 by 0.5mm. The bigger of the two counts
+RAIN_COST = 20
+RAIN_CHANCE_FROM, RAIN_CHANCE_FULL, RAIN_MM_FULL = 20, 60, 0.5
+
+# Cloud (R-WX2): how much sunshine it takes. Layers overlap at random, and high cloud (thin cirrus) counts for 0.3 of
+# its cover. The sun it blocks follows Kasten and Czeplak (1980): sunshine falls by 0.75 x cover^3.4, so a partly
+# cloudy sky takes little and only a full grey sky takes the lot (a quarter still gets through). Overcast costs up
+# to 8, and a hot day halves that (from 24° to 28°: cloud takes the sting out of it)
+CLOUD_COST = 8
+HIGH_CLOUD_SHARE = 0.3
+SUN_LOST_MAX, SUN_LOST_POWER = 0.75, 3.4
+
+
+def whole_points(score: float):
+    """A score as the whole points it has earned, to a tenth of a point: 89.6 is 89 (an 8, never a 9), but 99.997
+    is 100, so a wisp of cloud worth a thousandth of a point can't cost a rating."""
+    return int(round(score, 1))
+
+
+def clamp01(x: float):
+    return min(1.0, max(0.0, x))
+
+
+def heat(air: float):
+    """0 on a day heading to 24° or cooler, 1 from 28°: how much a hot day eases cloud and cold water."""
+    return clamp01((air - REFRESH_FROM) / (REFRESH_FULL - REFRESH_FROM))
+
+
+def rain_share(h: dict):
+    """0 to 1: how much of the rain cost this hour takes (R-WX1)."""
+    chance = h.get("precipitation_probability") or 0
+    mm = h.get("precipitation") or 0
+    return max(clamp01((chance - RAIN_CHANCE_FROM) / (RAIN_CHANCE_FULL - RAIN_CHANCE_FROM)), clamp01(mm / RAIN_MM_FULL))
+
+
+def cloud_cover(h: dict):
+    """0 to 1: the sky's cover as far as the sun's concerned. With layers, they overlap at random and high cloud
+    counts for HIGH_CLOUD_SHARE; without them (old data), the total."""
+    if h.get("cloud_cover_low") is None:
+        return clamp01((h.get("cloud_cover") or 0) / 100)
+    clear = (1 - (h.get("cloud_cover_low") or 0) / 100) * (1 - (h.get("cloud_cover_mid") or 0) / 100)
+    clear *= 1 - HIGH_CLOUD_SHARE * (h.get("cloud_cover_high") or 0) / 100
+    return clamp01(1 - clear)
+
+
+def cloud_cost(h: dict, air: float):
+    """Points the cloud costs (R-WX2): up to CLOUD_COST for a full grey sky, on Kasten and Czeplak's curve."""
+    lost = SUN_LOST_MAX * cloud_cover(h) ** SUN_LOST_POWER
+    return CLOUD_COST * lost / SUN_LOST_MAX * (1 - 0.5 * heat(air))
+
+
 def water_points(sst: float, air: float):
     """What the water adds or costs (WATER_POINTS): up to 10 at 23°, nothing at 19°, -15 by 14°. On a hot day cold
     water costs up to half as much (REFRESH_SHARE), since it's refreshing then."""
@@ -360,7 +411,7 @@ def water_points(sst: float, air: float):
         (t0, p0), (t1, p1) = next((a, b) for a, b in zip(pts, pts[1:], strict=False) if sst <= b[0])
         p = p0 + (p1 - p0) * (sst - t0) / (t1 - t0)
     if p < 0:
-        p *= 1 - REFRESH_SHARE * min(1.0, max(0.0, (air - REFRESH_FROM) / (REFRESH_FULL - REFRESH_FROM)))
+        p *= 1 - REFRESH_SHARE * heat(air)
     return p
 
 
@@ -439,7 +490,7 @@ def pool_parts(p: Pool, t: str, h: dict, ctx: Context, reports: Reports, today: 
     # breeze, so comfort counts the same as on the sand
     kind = wind_kind(h["wind_direction_10m"], p.facing)
     chill, sand, felt = wind_comfort(h, p.facing, notes)
-    w = round(15 - 0.35 * chop_points(h["wind_speed_10m"], kind) - chill - sand)
+    w = 15 - 0.35 * chop_points(h["wind_speed_10m"], kind) - chill - sand
 
     q_notes = []
     q = water_quality(p.beach, t, ctx, reports, today, q_notes)  # R-R5: pools share the beach's water

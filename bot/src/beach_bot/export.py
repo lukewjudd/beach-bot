@@ -15,7 +15,7 @@ from .config import (
     SURF_THRESHOLD,
 )
 from .geo import compass, in_range, wind_kind
-from .scoring import at_beach, at_break, surf_period
+from .scoring import at_beach, at_break, surf_period, whole_points
 from .sessions import (
     coast_report,
     conditions,
@@ -110,7 +110,7 @@ def export_scores(sessions, hours, ctx, reports, now, posted=None, sun=None, reg
             why = {str(k): ns[0] for k, (s, ns) in enumerate(results) if ns and (s is None or "storms" in ns[0])}
             out = {"id": spot_id(spot), "score": sc, "rating": out_of_10(sc), "window": labels(spot)}
             out["notes"] = notes
-            out["hourly"] = [None if s is None else int(s) for s, _ in results]  # never rounded up into a 10
+            out["hourly"] = [None if s is None else whole_points(s) for s, _ in results]  # never rounded up into a 10
             if why:
                 out["why"] = why
             if later := later_warning(sess, spot):

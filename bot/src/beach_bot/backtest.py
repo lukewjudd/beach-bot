@@ -31,7 +31,8 @@ def load_history(start, end):
             "latitude": EASTERN.forecast_point[0],
             "longitude": EASTERN.forecast_point[1],
             "hourly": "temperature_2m,relative_humidity_2m,precipitation,precipitation_probability,wind_speed_10m,"
-            "wind_direction_10m,wind_gusts_10m,cloud_cover,uv_index,weather_code,cape",
+            "wind_direction_10m,wind_gusts_10m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,uv_index,"
+            "weather_code,cape",
             "daily": "sunrise,sunset",
             "timezone": "Australia/Sydney",
             "start_date": lead,

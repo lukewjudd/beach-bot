@@ -7,7 +7,7 @@ from conftest import make_forecast
 
 from beach_bot.beaches import BEACHES, POOLS
 from beach_bot.reports import Reports
-from beach_bot.scoring import score_pool_hour, score_swim_hour
+from beach_bot.scoring import score_pool_hour, score_swim_hour, whole_points
 from beach_bot.series import Context
 
 DAY = date(2026, 1, 14)
@@ -24,7 +24,7 @@ def score(spot):
     hours, _ = make_forecast(DAY, perfect)
     ctx = Context(hours)
     fn = score_pool_hour if spot in POOLS else score_swim_hour
-    return fn(spot, T, hours[T], ctx, Reports(), DAY)[0]
+    return whole_points(fn(spot, T, hours[T], ctx, Reports(), DAY)[0])
 
 
 def test_a_perfect_hour_is_100_at_a_beach_and_at_a_pool():
@@ -53,3 +53,24 @@ def test_cold_water_is_refreshing_on_a_hot_day_but_warm_water_still_wins():
     assert water_points(17, 30) > water_points(17, 20)  # costs half as much on a hot day
     assert water_points(15, 30) < -5  # but freezing still bites
     assert water_points(21, 30) == water_points(21, 20) < water_points(23, 30)
+
+
+def test_cloud_costs_on_a_curve_and_high_cloud_barely_counts():
+    from beach_bot.scoring import CLOUD_COST, cloud_cost
+
+    sky = lambda low=0, mid=0, high=0: {"cloud_cover_low": low, "cloud_cover_mid": mid, "cloud_cover_high": high}  # noqa: E731
+    costs = [cloud_cost(sky(low=c), 20) for c in range(0, 101, 5)]
+    assert all(b >= a for a, b in zip(costs, costs[1:], strict=False))  # more cloud never costs less
+    assert cloud_cost(sky(low=100), 20) == CLOUD_COST  # a full grey sky
+    assert cloud_cost(sky(low=50), 20) < 1  # partly cloudy takes little (Kasten and Czeplak)
+    assert cloud_cost(sky(high=100), 20) < 0.5  # a sheet of cirrus: the sun still gets through
+    assert cloud_cost(sky(low=100), 30) == CLOUD_COST / 2  # a hot day halves it
+
+
+def test_rain_chance_costs_on_a_slope():
+    from beach_bot.scoring import RAIN_COST, rain_share
+
+    assert rain_share({"precipitation_probability": 20}) == 0
+    assert RAIN_COST * rain_share({"precipitation_probability": 40}) == RAIN_COST / 2
+    assert rain_share({"precipitation_probability": 39}) < rain_share({"precipitation_probability": 41})
+    assert rain_share({"precipitation_probability": 10, "precipitation": 0.5}) == 1  # it's raining

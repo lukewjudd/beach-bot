@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-labelledby="sea-temp-t sea-temp-d" class="how-swell">
+<title id="sea-temp-t">What the water temperature is worth</title>
+<desc id="sea-temp-d">Line chart of points against water temperature from 14 to 25 degrees. Nothing at 19, rising to 10 at 23 and costing 10 at 16 and 15 by 14. On a hot day the cold side costs half as much; the warm side is the same.</desc>
+<rect x="258.9" y="14" width="125.1" height="150" fill="var(--r-green)" opacity=".08"/>
+<text x="321.5" y="140.0" text-anchor="middle" class="hs-small">comfortable</text>
+<rect x="40.0" y="14" width="125.1" height="150" fill="var(--r-red)" opacity=".06"/>
+<text x="102.5" y="26.0" text-anchor="middle" class="hs-small">wetsuit water</text>
+<line x1="40" y1="164.0" x2="384" y2="164.0" stroke="var(--line)"/>
+<text x="35" y="168.0" text-anchor="end" class="hs-small">-15</text>
+<line x1="40" y1="134.0" x2="384" y2="134.0" stroke="var(--line)"/>
+<text x="35" y="138.0" text-anchor="end" class="hs-small">-10</text>
+<line x1="40" y1="104.0" x2="384" y2="104.0" stroke="var(--line)"/>
+<text x="35" y="108.0" text-anchor="end" class="hs-small">-5</text>
+<line x1="40" y1="74.0" x2="384" y2="74.0" stroke="var(--line)" stroke-width="1.5"/>
+<text x="35" y="78.0" text-anchor="end" class="hs-small">0</text>
+<line x1="40" y1="44.0" x2="384" y2="44.0" stroke="var(--line)"/>
+<text x="35" y="48.0" text-anchor="end" class="hs-small">+5</text>
+<line x1="40" y1="14.0" x2="384" y2="14.0" stroke="var(--line)"/>
+<text x="35" y="18.0" text-anchor="end" class="hs-small">+10</text>
+<text x="40.0" y="179" text-anchor="middle" class="hs-small">14°</text>
+<text x="102.5" y="179" text-anchor="middle" class="hs-small">16°</text>
+<text x="165.1" y="179" text-anchor="middle" class="hs-small">18°</text>
+<text x="227.6" y="179" text-anchor="middle" class="hs-small">20°</text>
+<text x="290.2" y="179" text-anchor="middle" class="hs-small">22°</text>
+<text x="352.7" y="179" text-anchor="middle" class="hs-small">24°</text>
+<path d="M40.0,164.0L43.1,162.5L46.3,161.0L49.4,159.5L52.5,158.0L55.6,156.5L58.8,155.0L61.9,153.5L65.0,152.0L68.1,150.5L71.3,149.0L74.4,147.5L77.5,146.0L80.7,144.5L83.8,143.0L86.9,141.5L90.0,140.0L93.2,138.5L96.3,137.0L99.4,135.5L102.5,134.0L105.7,131.9L108.8,129.8L111.9,127.7L115.1,125.6L118.2,123.5L121.3,121.4L124.4,119.3L127.6,117.2L130.7,115.1L133.8,113.0L136.9,110.9L140.1,108.8L143.2,106.7L146.3,104.6L149.5,102.5L152.6,100.4L155.7,98.3L158.8,96.2L162.0,94.1L165.1,92.0L168.2,90.2L171.3,88.4L174.5,86.6L177.6,84.8L180.7,83.0L183.9,81.2L187.0,79.4L190.1,77.6L193.2,75.8L196.4,74.0L199.5,72.5L202.6,71.0L205.7,69.5L208.9,68.0L212.0,66.5L215.1,65.0L218.3,63.5L221.4,62.0L224.5,60.5L227.6,59.0L230.8,57.5L233.9,56.0L237.0,54.5L240.1,53.0L243.3,51.5L246.4,50.0L249.5,48.5L252.7,47.0L255.8,45.5L258.9,44.0L262.0,42.5L265.2,41.0L268.3,39.5L271.4,38.0L274.5,36.5L277.7,35.0L280.8,33.5L283.9,32.0L287.1,30.5L290.2,29.0L293.3,27.5L296.4,26.0L299.6,24.5L302.7,23.0L305.8,21.5L308.9,20.0L312.1,18.5L315.2,17.0L318.3,15.5L321.5,14.0L324.6,14.0L327.7,14.0L330.8,14.0L334.0,14.0L337.1,14.0L340.2,14.0L343.3,14.0L346.5,14.0L349.6,14.0L352.7,14.0L355.9,14.0L359.0,14.0L362.1,14.0L365.2,14.0L368.4,14.0L371.5,14.0L374.6,14.0L377.7,14.0L380.9,14.0L384.0,14.0" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+<path d="M40.0,119.0L43.1,118.2L46.3,117.5L49.4,116.8L52.5,116.0L55.6,115.2L58.8,114.5L61.9,113.8L65.0,113.0L68.1,112.2L71.3,111.5L74.4,110.8L77.5,110.0L80.7,109.2L83.8,108.5L86.9,107.8L90.0,107.0L93.2,106.2L96.3,105.5L99.4,104.8L102.5,104.0L105.7,102.9L108.8,101.9L111.9,100.8L115.1,99.8L118.2,98.8L121.3,97.7L124.4,96.7L127.6,95.6L130.7,94.6L133.8,93.5L136.9,92.4L140.1,91.4L143.2,90.3L146.3,89.3L149.5,88.2L152.6,87.2L155.7,86.2L158.8,85.1L162.0,84.1L165.1,83.0L168.2,82.1L171.3,81.2L174.5,80.3L177.6,79.4L180.7,78.5L183.9,77.6L187.0,76.7L190.1,75.8L193.2,74.9L196.4,74.0L199.5,72.5L202.6,71.0L205.7,69.5L208.9,68.0L212.0,66.5L215.1,65.0L218.3,63.5L221.4,62.0L224.5,60.5L227.6,59.0L230.8,57.5L233.9,56.0L237.0,54.5L240.1,53.0L243.3,51.5L246.4,50.0L249.5,48.5L252.7,47.0L255.8,45.5L258.9,44.0L262.0,42.5L265.2,41.0L268.3,39.5L271.4,38.0L274.5,36.5L277.7,35.0L280.8,33.5L283.9,32.0L287.1,30.5L290.2,29.0L293.3,27.5L296.4,26.0L299.6,24.5L302.7,23.0L305.8,21.5L308.9,20.0L312.1,18.5L315.2,17.0L318.3,15.5L321.5,14.0L324.6,14.0L327.7,14.0L330.8,14.0L334.0,14.0L337.1,14.0L340.2,14.0L343.3,14.0L346.5,14.0L349.6,14.0L352.7,14.0L355.9,14.0L359.0,14.0L362.1,14.0L365.2,14.0L368.4,14.0L371.5,14.0L374.6,14.0L377.7,14.0L380.9,14.0L384.0,14.0" fill="none" stroke="var(--r-amber)" stroke-width="2.5" stroke-dasharray="6 4"/>
+<text x="77.5" y="162.0" class="hs-label">mild day</text>
+<text x="58.8" y="106.5" class="hs-label">hot day</text>
+<text x="212.0" y="194" text-anchor="middle" class="hs-small">water</text>
+<text x="12" y="89.0" text-anchor="middle" class="hs-small" transform="rotate(-90 12 89.0)">points</text>
+</svg>
