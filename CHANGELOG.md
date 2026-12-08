@@ -4,6 +4,7 @@ What changed and why, newest first. Dates are Sydney time.
 
 ## 2026-12-08
 
+- **Clovelly holds up in a north-easterly.** The wind blows across the narrow inlet, so it raises no chop there, and nobody sits on sand, so none blows in their face. The chill still counts. The webcam at 4pm today showed calm water and people swimming in a 24 km/h north-easter the bot called 3/10; it now scores 5. Last summer replayed: Clovelly up a rating or more in 109 of 430 sessions, mostly north-easterly middays and afternoons. Rule R-W6.
 - **Clicking "Beach Bot" reloads the page.** It opens the plain page, so a shared session or spot link clears. Your mode and region stay.
 
 ## 2026-12-07

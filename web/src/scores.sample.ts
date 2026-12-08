@@ -391,7 +391,7 @@ export const sample: Scores = {
     "id": "swim-clovelly",
     "kind": "swim",
     "name": "Clovelly",
-    "score": 76,
+    "score": 79,
     "rating": 7,
     "window": [
      "9am",
@@ -559,7 +559,7 @@ export const sample: Scores = {
    "scores": [
     {
      "id": "swim-clovelly",
-     "score": 76,
+     "score": 79,
      "rating": 7,
      "window": [
       "9am",
@@ -577,7 +577,7 @@ export const sample: Scores = {
      "here": {
       "wind_kmh": 8,
       "wind_dir": "NE",
-      "wind_kind": "cross",
+      "wind_kind": "cross, sheltered",
       "waves_m": 0.3
      }
     },
@@ -645,7 +645,7 @@ export const sample: Scores = {
    "end": "2026-11-02T14:00:00+11:00",
    "started": true,
    "beachwatch": true,
-   "posted": false,
+   "posted": true,
    "in_event": false,
    "confidence": "high",
    "sun": {
@@ -693,8 +693,8 @@ export const sample: Scores = {
     "id": "swim-clovelly",
     "kind": "swim",
     "name": "Clovelly",
-    "score": 72,
-    "rating": 7,
+    "score": 81,
+    "rating": 8,
     "window": [
      "11am",
      "1pm"
@@ -726,7 +726,7 @@ export const sample: Scores = {
     ]
    },
    "report": {
-    "Wind": 8,
+    "Wind": 9,
     "Calm water": 10,
     "Weather": 7,
     "Water quality": 10
@@ -860,6 +860,30 @@ export const sample: Scores = {
    "ruled_out": {},
    "scores": [
     {
+     "id": "swim-clovelly",
+     "score": 81,
+     "rating": 8,
+     "window": [
+      "11am",
+      "1pm"
+     ],
+     "notes": [
+      "cold water",
+      "good snorkelling"
+     ],
+     "hourly": [
+      82,
+      80,
+      79
+     ],
+     "here": {
+      "wind_kmh": 17,
+      "wind_dir": "ENE",
+      "wind_kind": "cross, sheltered",
+      "waves_m": 0.3
+     }
+    },
+    {
      "id": "harbour-watsons-bay",
      "score": 76,
      "rating": 7,
@@ -903,30 +927,6 @@ export const sample: Scores = {
       "wind_dir": "ENE",
       "wind_kind": "offshore",
       "waves_m": 0.0
-     }
-    },
-    {
-     "id": "swim-clovelly",
-     "score": 72,
-     "rating": 7,
-     "window": [
-      "11am",
-      "1pm"
-     ],
-     "notes": [
-      "cold water",
-      "good snorkelling"
-     ],
-     "hourly": [
-      78,
-      70,
-      69
-     ],
-     "here": {
-      "wind_kmh": 17,
-      "wind_dir": "ENE",
-      "wind_kind": "cross",
-      "waves_m": 0.3
      }
     }
    ],

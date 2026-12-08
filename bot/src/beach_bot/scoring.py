@@ -131,15 +131,17 @@ def chill_share(feels: float):
     return max(0.25, min(1.0, (SKIN_C - feels) / 10))
 
 
-def wind_comfort(h: dict, facing: int, notes: list):
-    """Points the wind costs on the sand, whatever the water's doing: (chill, sand, felt speed)."""
+def wind_comfort(h: dict, facing: int, notes: list, sandy: bool = True):
+    """Points the wind costs on the sand, whatever the water's doing: (chill, sand, felt speed). Where people sit on
+    concrete (sandy=False) nothing blows in their face, but towels and umbrellas still fly."""
     v = felt_wind(h)
     temp, feels = wind_air(h, facing)
     share = chill_share(feels)
     # Warmth only takes the edge off up to a fresh breeze: past 30 km/h felt, the rest of the chill bites in full
     chill = 0.4 * max(0, min(v, 30) - 8) * share + 0.4 * max(0, v - 30)
     gust = h.get("wind_gusts_10m") or 0
-    sand = min(15, 0.8 * max(0, v - 22)) + min(10, 0.5 * max(0, gust - 45))  # flying sand, then flying umbrellas
+    sand = sandy * min(15, 0.8 * max(0, v - 22))  # flying sand
+    sand += min(10, 0.5 * max(0, gust - 45))  # flying umbrellas
     if temp >= 40 and v >= 20:  # a furnace westerly (not 38°: Giles was "glorious" in one, 4 Dec 2026)
         sand += 5
         notes.append("hot wind")
@@ -179,8 +181,9 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today:
 
     # Wind (§4.1)
     kind = wind_kind(wdir, b.facing)
-    chill, sand, felt = wind_comfort(h, b.facing, notes)
-    w = round(15 - chop_points(wind, kind) - chill - sand)
+    chill, sand, felt = wind_comfort(h, b.facing, notes, b.sandy)
+    chop = 0 if b.no_chop and in_range(wdir, *b.no_chop) else chop_points(wind, kind)  # R-W6
+    w = round(15 - chop - chill - sand)
     if wind >= 40 and b.hazard >= 6:
         w -= 25
     gust = h.get("wind_gusts_10m") or 0
