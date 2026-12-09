@@ -92,7 +92,7 @@
       <button type="button" class="link" id="about-close">Close</button>
     </div>
     <h3>How it works</h3>
-    <p>Every hour the bot checks the forecast, the tides and Beachwatch, and scores every spot out of 10.</p>
+    <p>Every hour the bot reads the forecast, tides, Beachwatch and the lifeguards, and scores every spot out of 10.</p>
     <h4>Scores</h4>
     <ul class="key scores">
       <li><span class="key-what"><span class="pill r-green">8–10</span></span> Glorious</li>
@@ -104,287 +104,264 @@
     <h4>Reading the days</h4>
     <ul class="key">
       <li><span class="key-what"><span class="lbl">AM</span> <span class="lbl">MID</span> <span class="lbl">PM</span></span>
-        Three sessions a day: sunrise to 11am, 11am to 2pm, 2pm to sunset</li>
+        Sunrise to 11am, 11am to 2pm, 2pm to sunset</li>
       <li><span class="key-what"><span class="key-strip"><i class="r-amber"></i><i class="r-green best"></i><i class="r-green best"></i><i class="r-amber"></i></span></span>
-        A score is the spot's best two hours (ringed); the strip shows every hour</li>
-      <li><span class="key-what"><span class="key-dash"></span></span> A dashed day is more than two days ahead: a guide, not a plan</li>
+        Score = the spot's best two hours (ringed). The strip is every hour</li>
+      <li><span class="key-what"><span class="key-dash"></span></span> Dashed = more than two days out: a guide, not a plan</li>
     </ul>
     <figure class="how-swell-fig">
       <div data-how="sessions"></div>
-      <figcaption>Each day's three sessions on a 24-hour clock, noon at the top. Sunrise and sunset move through
-        the year.</figcaption>
+      <figcaption>The three sessions on a 24-hour clock, noon at the top.</figcaption>
     </figure>
     <h3>Swim, surf or spear</h3>
-    <p>Pick one in Settings (the cog), along with the coast and your units. Each has its own score: a swim wants
-      calm, clean, warm water, a surf wants waves with some size and shape, and a dive wants clear water and not
-      much surge.</p>
+    <p>Pick one in Settings (the cog), with the coast and units. Swim wants calm, clean, warm water. Surf wants size
+      and shape. Spear wants clear water and little surge.</p>
     <ul class="key">
       <li><span class="key-what"><span class="tag">Harbour</span> <span class="tag">Snorkel</span></span>
-        What kind of spot it is. Spots on sheltered water (Harbour, Pittwater, Botany Bay, Lagoon) only show with that
-        water ticked, and never make the session's top pick</li>
-      <li><span class="key-what"><span class="tag">Unpatrolled</span></span> No lifeguards, per Beachwatch. Scored as
-        usual: make up your own mind</li>
+        Kind of spot. Sheltered water (Harbour, Pittwater, Botany Bay, Lagoon) only shows when ticked, and is never
+        the top pick</li>
+      <li><span class="key-what"><span class="tag">Unpatrolled</span></span> No lifeguards (Beachwatch). Scored as
+        usual</li>
       <li><span class="key-what"><span class="tag">Intermediate</span></span> Surf: not for beginners</li>
       <li><span class="key-what"><span class="tag tag-level">Advanced</span> <span class="tag tag-level">Expert</span></span>
-        Heavy reefs and bombies. Scored, but never the session's pick</li>
+        Heavy reefs and bombies. Never the pick</li>
       <li><span class="key-what"><span class="tag tag-level">Pros only</span></span> Big-wave spots: scored so you
         know when to go and watch</li>
       <li><span class="key-what"><span class="tag tag-level">Experienced</span></span> Spear: long swims, jump
-        entries or exposed points</li>
+        entries, exposed points</li>
       <li><span class="key-what"><span class="tag">Not checked yet</span></span> From the guides, not yet checked
         against real days. Never the pick</li>
-      <li><span class="key-what"><svg class="key-swell" viewBox="0 0 58 22" aria-hidden="true"><path class="area" d="M0 12 C8 6 14 6 20 9 S34 15 42 8 S54 5 58 7 V16 H0Z"/><path class="tide" d="M0 19 Q7 15 14 19 T28 19 T42 19 T58 19"/></svg></span> Surf and spear chart the week's swell and
-        tide: tap it to jump to a session</li>
+      <li><span class="key-what"><svg class="key-swell" viewBox="0 0 58 22" aria-hidden="true"><path class="area" d="M0 12 C8 6 14 6 20 9 S34 15 42 8 S54 5 58 7 V16 H0Z"/><path class="tide" d="M0 19 Q7 15 14 19 T28 19 T42 19 T58 19"/></svg></span> The week's swell and
+        tide (surf and spear). Tap to jump to a session</li>
     </ul>
-    <p>Spear mode only lists spots where spearing is legal.</p>
-    <p>Spear visibility is a guide from recent swell, rain and season, not a measurement: murky, fair, good or
-      clear, where clear is a calm, dry day on the open coast.</p>
-    <h3>How swell and wind are worked out</h3>
-    <p>The forecast describes the sea well offshore: a main swell, sometimes a second one, and chop from the local
-      wind, each with a height, a direction and a period (the seconds between waves). What matters for a swim is
-      what's left of that by the time it reaches the sand, and that's different at every beach. Here's how we get
-      from one to the other.</p>
+    <p>Spear only lists spots where spearing is legal. Visibility (murky, fair, good, clear) is a guess from recent
+      swell, rain and season.</p>
 
-    <h4>First, two kinds of swell</h4>
-    <p>Every wave out there was made by wind. Wind blowing over the sea nearby makes <b>wind swell</b>: short, steep
-      waves a few seconds apart, often coming from more than one direction at once, so they arrive messy. A big storm
-      far away makes <b>groundswell</b>. On its way here the waves sort themselves out: longer ones travel faster,
-      leave the short ones behind and arrive first, as long, even lines well spaced apart. The <b>period</b>, the
-      seconds between waves, tells you which you've got. Under about 8 seconds it's wind swell; past about 11, it's
-      groundswell.</p>
+    <h3>Swell</h3>
+    <p>The forecast gives the sea offshore: a main swell, maybe a second, and local wind chop, each with a height,
+      direction and period (seconds between waves). Every beach gets a different share of it.</p>
+
+    <h4>Wind swell and groundswell</h4>
+    <ul>
+      <li>Wind swell: made nearby. Short, steep, messy. Under about 8 seconds.</li>
+      <li>Groundswell: made by a distant storm. Long, even lines. Over about 11 seconds.</li>
+      <li>Longer period = more energy for its height, bends further round headlands, breaks bigger.</li>
+    </ul>
     <figure class="how-swell-fig">
       <div data-how="swell-types"></div>
-      <figcaption>To scale: the same stretch of sea with a 6-second wind swell and a 14-second groundswell. A wave
-        starts to feel the seabed once the water is shallower than half its wavelength, so groundswell is slowing and
-        bending from about 30 km out, long before a wind swell notices the bottom.</figcaption>
+      <figcaption>To scale. Waves feel the seabed once the water is shallower than half their length: groundswell
+        from about 30 km out.</figcaption>
     </figure>
-    <p>That's why period matters so much. Groundswell carries more energy for its height, it bends further round
-      headlands, and it stands up taller when it reaches the sandbank or reef.</p>
     <figure class="how-swell-fig">
       <div data-how="chop"></div>
-      <figcaption>The same 1.5m from above. Wind swell is a choppy day; groundswell can be a very good one.</figcaption>
+      <figcaption>The same 1.5m from above.</figcaption>
     </figure>
 
     <h4>1. Find the open ocean</h4>
-    <p>From just off each beach we draw a line every 2°, out to 30 km, over the OpenStreetMap coastline. Lines that
-      make it all the way are open ocean: swell from those directions has a clear run in. Lines that hit land are
-      blocked, usually by the beach's own headlands.</p>
+    <p>A line every 2° from each beach, out to 30 km over the OpenStreetMap coastline. Lines that make it are open
+      ocean; lines that hit land are blocked.</p>
     <figure class="how-swell-fig">
       <div data-how="window"></div>
-      <figcaption>North Bondi up close. Ben Buckler stops every line to the north-east and east.</figcaption>
+      <figcaption>North Bondi. Ben Buckler blocks the north-east and east.</figcaption>
     </figure>
     <figure class="how-swell-fig">
       <div data-how="window-wide"></div>
-      <figcaption>The same lines zoomed out (the dashed box is the close-up). The ones just west of south cross the
-        bay but stop on the coast between Bronte and Maroubra. That leaves swell from the south-east round to the
-        south with a clear run to the north end.</figcaption>
+      <figcaption>Zoomed out (dashed box = the close-up). South-east round to south has a clear run in.</figcaption>
     </figure>
 
     <h4>2. Let it bend</h4>
-    <p>Swell isn't a beam of light. As it reaches shallower water it bends toward the shore, and some spreads
-      sideways into the shadow behind a headland, so the edge of the window is a fade, not a cut. Long-period
-      groundswell feels the bottom sooner and bends further: it wraps into corners a short wind swell can't reach.
-      Swell that arrives side-on also spreads along more of the coast, which makes it smaller.</p>
+    <ul>
+      <li>Swell bends towards shore as the water shallows, and spreads into a headland's shadow: the window's edge
+        is a fade, not a cut.</li>
+      <li>Long-period swell bends sooner and wraps into corners wind swell can't reach.</li>
+      <li>Side-on swell spreads along more coast, so it's smaller.</li>
+      <li>Rays bunch onto points (bigger waves) and fan out across bays (smaller, cleaner).</li>
+    </ul>
     <figure class="how-swell-fig">
       <div data-how="refraction"></div>
-      <figcaption>Swell from the east-south-east meeting a made-up point. The coloured lines are wave crests, one
-        period apart; the thin lines across them are rays, the paths the energy takes; the dotted lines are the 10, 25
-        and 45 m depths. Crests slow as the water shallows, so they swing round to face the shore. The 14-second
-        groundswell starts turning much further out: by the bay its crests run almost along the beach, where the
-        8-second wind swell still comes in at an angle. Worked out from the wave speed at every depth, not
-        sketched.</figcaption>
+      <figcaption>East-south-east swell meeting a made-up point. Coloured lines are crests, thin lines are rays,
+        dotted lines the 10, 25 and 45 m depths. Calculated, not sketched.</figcaption>
     </figure>
-    <p>Bending also moves the energy around. The energy between two rays stays the same all the way in, so where rays
-      bunch up the waves grow and where they spread apart the waves shrink. Rays bend onto the point, which gathers the
-      swell in and gets the biggest waves, and fan out across the bay behind it, so the waves there are smaller and
-      cleaner.
-      That's why the corner of a beach can be calm when the middle is breaking, and why a groundswell can still have
-      a sheltered corner breaking when a wind swell from the same direction leaves it flat.</p>
     <figure class="how-swell-fig">
       <div data-how="wrap"></div>
-      <figcaption>Collaroy, tucked north of Long Reef: how much of a swell gets in from each direction. Neither
-        line stops dead at the edge of the open ocean. Round the reef from the south-south-east, 14-second
-        groundswell gets in noticeably better than an 8-second swell.</figcaption>
+      <figcaption>Collaroy, behind Long Reef: how much gets in from each direction. 14-second swell wraps in
+        better.</figcaption>
     </figure>
 
-    <h4>3. Work out how much gets in</h4>
-    <p>Put those together and every spot gets a share for each direction and period. The geometry is then checked
-      against what locals already know about each beach (from surf guides, Beachsafe and councils): the two are
-      blended, so the model can't stray far from what's known to happen. Beaches on the harbour, Pittwater,
-      Botany Bay and the lagoons have no open ocean to measure, so they go on local knowledge alone. At Clovelly,
-      Coogee and Maroubra a month of lifeguard reports then sets how much more or less gets in: Clovelly's mouth
-      takes about a third more of an east swell than the geometry says.</p>
+    <h4>3. How much gets in</h4>
+    <ul>
+      <li>Each spot gets a share for every direction and period, blended with local knowledge (surf guides,
+        Beachsafe, councils).</li>
+      <li>Harbour, Pittwater, Botany Bay and lagoons: local knowledge only.</li>
+      <li>Clovelly, Coogee and Maroubra: tuned to a month of lifeguard reports. Clovelly's mouth takes about a third
+        more east swell than the geometry says.</li>
+    </ul>
     <figure class="how-swell-fig">
       <div data-how="share"></div>
-      <figcaption>North Bondi again, with its open ocean shaded blue and a line every 8°, coloured by how much of a 10-second swell from that
-        direction reaches the north end. Ben Buckler blocks the north-east, it opens up through the east, and swell
-        from the south-east round to the south gets in best.</figcaption>
+      <figcaption>North Bondi: how much of a 10-second swell from each direction reaches the north end.</figcaption>
     </figure>
 
     <h4>4. Size it up</h4>
-    <p>Longer swell carries more energy for its height, so it breaks bigger. At a swimming beach the effect is
-      gentle; at a surf break it's stronger, because a short, weak swell barely registers on a reef or bank.</p>
+    <ul>
+      <li>Longer period breaks bigger: a little at a swimming beach, a lot at a surf break.</li>
+      <li>Each swell is worked out on its own direction, then added up by energy.</li>
+      <li>Swim: clean waves count up to half their height. The swim limit still uses the real height.</li>
+      <li>The forecast is checked against the Sydney wave buoy (11 km off Long Reef). When the buoy reads more or less
+        than usual, every beach moves with it, fading over a couple of days.</li>
+    </ul>
     <figure class="how-swell-fig">
       <div data-how="period"></div>
       <figcaption>How big a 1.5m swell breaks, by period.</figcaption>
     </figure>
-    <p>Each wave train is worked out on its own direction, then they're added up by energy. So a big south
-      groundswell can miss a beach that faces north-east while the east wind chop still gets in. The result is the
-      height at the beach, which is what the calm-water and surf scores are based on. For a swim, clean waves count
-      smaller: crisp, well-spaced groundswell under an offshore is a joy to swim in, so a fully clean set counts as
-      half its height. It's no safer, though: each beach's limit still goes on the real height.</p>
-    <p>The swell itself is a forecast, so it's checked against the Sydney wave buoy, 11 km off Long Reef. When the
-      buoy reads more or less than usual next to the forecast, every beach's swell moves with it, fading over a
-      couple of days after the last reading.</p>
-    <p>Clovelly has concrete walls. Once the tide is up against them, swell that comes in bounces back across the
-      inlet instead of running up a beach, and it's a washing machine. So near high tide its waves count up to 1.7
-      times bigger for calm water, and clean waves get no credit there.</p>
 
-    <h4>5. Then the wind</h4>
-    <p>Last comes the wind, and what matters most is which way it blows across the beach. Offshore wind comes off the
-      land and out over the water: it flattens the surface, holds the waves up so they break cleanly, and keeps the
-      water clear. Onshore wind comes in off the sea and piles chop on top of whatever swell is running, so even a
-      small day turns messy and murky. Cross-shore sits in between.</p>
+    <h4>5. Clovelly at high tide</h4>
+    <p>Concrete on both sides. At high tide the water's up against it, so swell bounces wall to wall instead of
+      running up a beach: a washing machine. Near high tide Clovelly's waves count up to 1.7 times bigger, and clean
+      waves get no credit there. Low tide puts ledges and sand in front of the walls.</p>
+    <figure class="how-swell-fig">
+      <div data-how="surge"></div>
+      <figcaption>Clovelly from the 2018 LiDAR survey.</figcaption>
+    </figure>
+    <figure class="how-swell-fig">
+      <div data-how="bounce"></div>
+      <figcaption>Share of a wave's height sent back. Clovelly uses 0.7.</figcaption>
+    </figure>
+
+    <h3>Wind</h3>
+    <ul>
+      <li>Offshore (off the land): smooth, clean, clear water.</li>
+      <li>Onshore (off the sea): chop on top of the swell, messy and murky.</li>
+      <li>Cross-shore: in between. Which is which depends on the way each beach faces.</li>
+      <li>Under 8 km/h: glassy whatever the direction.</li>
+      <li>Chop needs open water upwind to build: a corner behind a headland gets little.</li>
+    </ul>
     <figure class="how-swell-fig">
       <div data-how="wind-water"></div>
-      <figcaption>The same swell, twice: wind off the land, and wind off the sea.</figcaption>
     </figure>
-    <p>Which way is offshore depends on which way each beach faces. Under 8 km/h it doesn't matter: the water stays
-      glassy. Past that, wind does three things. Chop also needs open water upwind to build, measured from the same
-      coastline: a corner tucked behind a headland gets little.</p>
     <figure class="how-swell-fig">
       <div data-how="wind-three"></div>
     </figure>
     <figure class="how-swell-fig">
       <div data-how="wind-warm"></div>
-      <figcaption>Points a steady offshore wind costs on the sand. Gusts count a quarter towards the wind.</figcaption>
+      <figcaption>What a steady offshore costs on the sand. Gusts count a quarter.</figcaption>
     </figure>
     <figure class="how-swell-fig">
       <div data-how="wind"></div>
-      <figcaption>Coogee faces east, so wind from the south-west round to the north-west is offshore there (green),
-        and from the north-east round to the south-east it's onshore (red).</figcaption>
+      <figcaption>Coogee faces east: offshore (green), onshore (red).</figcaption>
     </figure>
 
-    <h4>6. Is the water clean?</h4>
-    <p>Rain washes stormwater into the sea, and some beaches take it worse than others. If NSW Beachwatch has a
-      forecast for the day, that's what counts: "pollution likely" rules a beach out, "possible" costs a few points. If
-      not, the bot goes on the rain that's actually fallen. Each beach has its own limits, from its Beachwatch
-      grades: open, well-flushed beaches shrug off a shower, enclosed ones don't.</p>
+    <h3>Clean water</h3>
+    <ul>
+      <li>NSW Beachwatch's forecast first: "likely" rules a beach out, "possible" costs a few points.</li>
+      <li>Without one, rain that's fallen. Each beach has its own limits from its Beachwatch grade.</li>
+      <li>Rain still to come: eight weather models vote, and the third wettest counts (three have to agree). On two
+        years of Sydney Airport's gauge that caught about 60% of 10mm+ days, against 40% for one model, with about
+        the same false alarms.</li>
+      <li>Rain clouds the water for snorkelling for a couple of days: noted, not scored.</li>
+    </ul>
     <figure class="how-swell-fig">
       <div data-how="water"></div>
-      <figcaption>Rain in the last 24 hours that costs each beach points (amber) and rules it out (red). Beaches
-        marked * have poorer grades and also wait three days after 5mm.</figcaption>
+      <figcaption>Rain in 24 hours that costs points (amber) or rules out (red). * = poorer grade: also waits three
+        days after 5mm.</figcaption>
     </figure>
-    <p>Rain that's still to come is a vote. Weather models often disagree about a night's rain, so the bot asks
-      eight of them and goes with the third wettest: it takes three agreeing to call it wet. Tested on two years of
-      Sydney Airport's rain gauge, that caught about 60% of the days with 10mm or more, against about 40% for the
-      single model it used before, for about the same share of false alarms. Once the rain has fallen, the gauges take over.</p>
     <figure class="how-swell-fig">
       <div data-how="rain"></div>
       <figcaption>Friday night, 13 November 2026, on Thursday's forecasts.</figcaption>
     </figure>
-    <p>Rain also clouds the water for snorkelling for a couple of days. The snorkelling spots say so, but it doesn't
-      change the swim score.</p>
 
-    <h4>7. How warm will it feel?</h4>
-    <p>A swim feels different at 19° and 29°. But a session's coldest hour isn't the whole story: a 7am dip on a
-      day heading to 30° is a warm-day swim. So mornings count the warmth still to come (to early afternoon) and
-      evenings keep the afternoon's, both 3° under, so only properly warm days get full points. After a
-      southerly change, an evening counts the temperature it actually is. Each day's high is BOM's forecast for
-      Bondi (Mona Vale up north): weather models disagree most about sea breezes, so the model only gives the shape
-      of the day.</p>
+    <h3>Warmth and sky</h3>
+    <ul>
+      <li>Air: full points heading to 26°. Mornings count the warmth still to come, evenings keep the afternoon's,
+        both 3° under. After a southerly, the real temperature.</li>
+      <li>Each day's high is BOM's for Bondi (Mona Vale up north). Models disagree most about sea breezes.</li>
+      <li>Water: full points at 23°. Cold water costs half on a hot day.</li>
+      <li>Rain: nothing at a 20% chance, 20 points by 60%. Storms rule a session out.</li>
+      <li>Cloud: by the sun it blocks, up to 8 points for grey, half on a hot day.</li>
+      <li>A few days of north-easterlies: warns of cold upwelling.</li>
+      <li>Everything slides: no steps.</li>
+    </ul>
     <figure class="how-swell-fig">
       <div data-how="warmth"></div>
       <figcaption>A day going to 30° that turns with a southerly at 4pm.</figcaption>
     </figure>
-
-    <h4>8. The sky</h4>
-    <p>Storms rule a session out. Everything else slides, with no steps. Rain costs nothing at a 20% chance and 20
-      by 60%. Cloud costs by the sun it blocks: up to 8 for a grey sky, half on a hot day. Warm air and water add
-      points: a perfect day needs air heading to 26° and water at 23°, and on a hot day cold water costs half.
-      After a few days of north-easterlies the bot also warns that cold upwelling is likely.</p>
     <figure class="how-swell-fig">
       <div data-how="sky"></div>
-      <figcaption>What the weather does to a score, in points out of 100. In between, it slides.</figcaption>
+      <figcaption>Points out of 100.</figcaption>
     </figure>
     <figure class="how-swell-fig">
       <div data-how="sea-temp"></div>
-      <figcaption>Points the water adds or costs. On a hot day, cold water costs half.</figcaption>
+      <figcaption>Points the water adds or costs.</figcaption>
     </figure>
     <figure class="how-swell-fig">
       <div data-how="cloud"></div>
-      <figcaption>What each sky costs. Cloud only bites once it covers most of the sun.</figcaption>
+      <figcaption>Cloud only bites once it covers most of the sun.</figcaption>
     </figure>
 
-    <h4>9. Ocean pools and the tide</h4>
-    <p>Pools stay flat when the beaches are rough, so they're scored differently: the walls keep the chop out, and
-      what matters is big swell washing over them, which happens around high tide. Some pools are best at a
-      particular tide (Wylie's and McIver's at low, Giles anywhere but low, Mahon mid to high): the wrong tide costs them points, but the right one
-      adds none, since it doesn't make the swim better than a calm beach. Some are drained for cleaning one day a week,
-      and the gated ones keep opening hours. A perfect hour is 10/10 at a pool, the same as at a beach.</p>
+    <h3>Ocean pools</h3>
+    <ul>
+      <li>Walls keep the chop out. The risk is big swell over the walls around high tide.</li>
+      <li>Some have a best tide (Wylie's and McIver's low, Giles not low, Mahon mid to high). The wrong tide costs;
+        the right one adds nothing.</li>
+      <li>Cleaning days and gated opening hours. A perfect hour is 10, same as a beach.</li>
+    </ul>
     <figure class="how-swell-fig">
       <div data-how="pools"></div>
-      <figcaption>A day's tide. Big swell over the walls is a problem in the hours around high tide.</figcaption>
     </figure>
 
-    <h4>10. Bluebottles</h4>
-    <p>From November to March, a day of north-easterlies or southerlies at 20 km/h or more can blow bluebottles
-      onto the eastern beaches. Maroubra, open to both, cops it most; harbour beaches are spared. Where the
-      lifeguards report on bluebottles that morning, their report counts instead (step 11).</p>
+    <h3>Bluebottles</h3>
+    <p>November to March, after a day of north-easterlies or southerlies at 20 km/h+. Maroubra cops it most; the
+      harbour is spared.</p>
     <figure class="how-swell-fig">
       <div data-how="bluebottles"></div>
-      <figcaption>Maroubra: the winds that bring bluebottles in.</figcaption>
+      <figcaption>Maroubra: the winds that bring them in.</figcaption>
     </figure>
 
-    <h4>11. What the lifeguards say</h4>
-    <p>Everything so far is a forecast. At Clovelly, Coogee, Maroubra and Little Bay, Randwick's lifeguards also
-      post a report each morning, usually by 8:30, and on the day their word beats the forecast. If they've closed
-      a beach, it's out for the rest of the day (its ocean pools aren't: they have walls). If they've seen
-      bluebottles, it loses the points whatever the wind's done, and if they've seen none, the wind-based guess is
-      dropped. Their report shows under the beach's conditions for today's sessions, and their wave height is kept
-      next to the swell model's, to set how much swell each beach gets (step 3). Their water temperature replaces
-      the forecast's for the day.</p>
+    <h3>Lifeguards</h3>
+    <p>Randwick's lifeguards report each morning (usually by 8:30) at Clovelly, Coogee, Maroubra and Little Bay. On
+      the day they beat the forecast:</p>
+    <ul>
+      <li>Closed: out for the day (its pools aren't).</li>
+      <li>Bluebottles seen or not: replaces the wind-based guess.</li>
+      <li>Water temperature: replaces the forecast's.</li>
+      <li>Wave height: logged against the model to tune each beach (Swell, step 3).</li>
+    </ul>
 
     <h3>Where the numbers come from</h3>
     <ul>
-      <li><a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>: wind, air temperature,
-        rain, storms and UV, plus swell, sea temperature and tides from its marine forecast.</li>
-      <li><a href="https://www.bom.gov.au" target="_blank" rel="noopener">Bureau of Meteorology</a>: rain that's
-        actually fallen, from the Observatory Hill and Sydney Airport gauges (forecast models under-read storms), and
-        each day's forecast high for Bondi and Mona Vale, which the air temperature is set to.</li>
-      <li><a href="https://www.beachwatch.nsw.gov.au" target="_blank" rel="noopener">NSW Beachwatch</a>: the daily
-        pollution forecast for each beach ("pollution likely", "possible"), and its yearly grades (NSW Government,
-        CC BY 4.0). When there's no forecast for the day, recent rain stands in.</li>
+      <li><a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>: wind, air, rain, storms,
+        UV, swell, sea temperature, tides.</li>
+      <li><a href="https://www.bom.gov.au" target="_blank" rel="noopener">Bureau of Meteorology</a>: rain gauges
+        (Observatory Hill, Sydney Airport) and the daily highs for Bondi and Mona Vale.</li>
+      <li><a href="https://www.beachwatch.nsw.gov.au" target="_blank" rel="noopener">NSW Beachwatch</a>: daily
+        pollution forecasts and yearly grades (NSW Government, CC BY 4.0).</li>
       <li><a href="https://www.randwick.nsw.gov.au/facilities-and-recreation/beaches-and-coast/lifeguard-reports"
-        target="_blank" rel="noopener">Randwick City Council lifeguard reports</a>: each morning's beach status,
-        waves, rips, bluebottles and water temperature at Clovelly, Coogee, Maroubra and Little Bay.</li>
+        target="_blank" rel="noopener">Randwick lifeguard reports</a>: status, waves, rips, bluebottles, water
+        temperature.</li>
       <li><a href="https://www.northernbeaches.nsw.gov.au/things-to-do/beaches" target="_blank" rel="noopener">Northern
-        Beaches Council</a>: whether each beach and rockpool is open or closed today.</li>
-      <li>Wave buoys, measured: Manly Hydraulics Laboratory's Sydney buoy and the IMOS Collaroy–Narrabeen buoy, via the
+        Beaches Council</a>: beaches and rockpools open or closed.</li>
+      <li>Wave buoys: Manly Hydraulics Laboratory's Sydney buoy and IMOS Collaroy–Narrabeen, via the
         <a href="https://portal.aodn.org.au" target="_blank" rel="noopener">Australian Ocean Data Network</a> (CC BY 4.0).</li>
-      <li>Local knowledge: how each beach faces, what swell reaches it, ocean pool tides and cleaning days, gathered
-        from councils, Beachsafe and surf guides.</li>
-      <li>Cloud and sunshine: Kasten and Czeplak (1980), how much sunshine cloud cover blocks.</li>
+      <li>Local knowledge: councils, Beachsafe, surf guides.</li>
+      <li>Cloud: Kasten and Czeplak (1980), sunshine under cloud.</li>
       <li>Water comfort: <a href="https://www.ncei.noaa.gov/products/coastal-water-temperature-guide" target="_blank"
-        rel="noopener">NOAA's Coastal Water Temperature Guide</a> and World Aquatics' open-water limits.</li>
+        rel="noopener">NOAA's Coastal Water Temperature Guide</a>, World Aquatics' open-water limits.</li>
       <li>Wave physics: Rick Salmon, <a href="https://pordlabs.ucsd.edu/rsalmon/111.textbook.pdf" target="_blank"
-        rel="noopener"><i>Introduction to Ocean Waves</i></a> (Scripps Institution of Oceanography, UC San Diego):
-        how swell sorts itself out on the way from a distant storm, wave speed by depth, refraction and the energy
-        between rays.</li>
-      <li>Swell windows: measured from the <a href="https://openstreetmap.org/copyright" target="_blank"
+        rel="noopener"><i>Introduction to Ocean Waves</i></a> (Scripps, UC San Diego).</li>
+      <li>Waves off walls: US Army Corps of Engineers, <i>Coastal Engineering Manual</i>, reflection coefficients.</li>
+      <li>Swell windows: the <a href="https://openstreetmap.org/copyright" target="_blank"
         rel="noopener">OpenStreetMap</a> coastline.</li>
-      <li>Spearfishing reefs: depth from <a href="https://datasets.seed.nsw.gov.au/dataset/marine-lidar-topo-bathy-2018"
-        target="_blank" rel="noopener">NSW Marine LiDAR 2018</a> (© State of NSW, DCCEEW, CC BY 4.0) and reef or sand from
-        NSW Marine Habitats (© State of NSW, DPIRD, CC BY 4.0).</li>
-      <li>Spearfishing visibility: fitted to the <a href="https://reeflifesurvey.com" target="_blank" rel="noopener">Reef
+      <li><a href="https://datasets.seed.nsw.gov.au/dataset/marine-lidar-topo-bathy-2018" target="_blank"
+        rel="noopener">NSW Marine LiDAR 2018</a> (© State of NSW, DCCEEW, CC BY 4.0): Clovelly's seabed, shade and
+        walls; spearfishing reef depths. Reef or sand: NSW Marine Habitats (© State of NSW, DPIRD, CC BY 4.0).</li>
+      <li>Spear visibility: fitted to <a href="https://reeflifesurvey.com" target="_blank" rel="noopener">Reef
         Life Survey</a> readings (IMOS NRMN, CC BY 4.0).</li>
       <li>Map: <a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> and
         <a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Aerial photos: © Spatial Services NSW.</li>
     </ul>
-    <p class="fine">Visits are counted with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>,
-      which uses no cookies and keeps no personal data. It also counts which spots get shared and opened from a shared
-      link, by spot name only, and which coast and which of swim, surf or spear people look at. Settings stay in your browser.</p>
-    <p class="fine">It's a hobby project and forecasts are forecasts: check the flags and the water before you go in.</p>
+    <p class="fine">Visits counted with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>:
+      no cookies, no personal data. It also counts shared and opened spots (by name), and which coast and mode people
+      look at. Settings stay in your browser.</p>
+    <p class="fine">A hobby project. Forecasts are forecasts: check the flags and the water before you go in.</p>
   </dialog>
   <p class="stale-banner" id="stale" hidden></p>
 
