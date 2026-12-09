@@ -426,7 +426,7 @@ export const sample: Scores = {
    },
    "report": {
     "Wind": 9,
-    "Calm water": 10,
+    "Calm water": 9,
     "Weather": 5,
     "Water quality": 10
    },
@@ -560,7 +560,7 @@ export const sample: Scores = {
    "scores": [
     {
      "id": "swim-clovelly",
-     "score": 75,
+     "score": 74,
      "rating": 7,
      "window": [
       "9am",
@@ -572,15 +572,15 @@ export const sample: Scores = {
       "low tide"
      ],
      "hourly": [
-      72,
-      72,
-      73
+      70,
+      70,
+      72
      ],
      "here": {
       "wind_kmh": 8,
       "wind_dir": "NE",
       "wind_kind": "cross, sheltered",
-      "waves_m": 0.3
+      "waves_m": 0.4
      }
     },
     {
@@ -619,8 +619,8 @@ export const sample: Scores = {
       "cold water"
      ],
      "hourly": [
-      71,
-      71,
+      72,
+      72,
       73
      ],
      "here": {
@@ -694,7 +694,7 @@ export const sample: Scores = {
     "id": "swim-clovelly",
     "kind": "swim",
     "name": "Clovelly",
-    "score": 68,
+    "score": 66,
     "rating": 6,
     "window": [
      "11am",
@@ -729,7 +729,7 @@ export const sample: Scores = {
    },
    "report": {
     "Wind": 9,
-    "Calm water": 10,
+    "Calm water": 9,
     "Weather": 4,
     "Water quality": 10
    },
@@ -863,7 +863,7 @@ export const sample: Scores = {
    "scores": [
     {
      "id": "swim-clovelly",
-     "score": 68,
+     "score": 64,
      "rating": 6,
      "window": [
       "11am",
@@ -874,15 +874,15 @@ export const sample: Scores = {
       "good snorkelling"
      ],
      "hourly": [
-      70,
-      67,
-      69
+      69,
+      62,
+      57
      ],
      "here": {
       "wind_kmh": 17,
       "wind_dir": "ENE",
       "wind_kind": "cross, sheltered",
-      "waves_m": 0.3
+      "waves_m": 0.4
      }
     },
     {

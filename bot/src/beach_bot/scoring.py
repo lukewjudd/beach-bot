@@ -189,8 +189,16 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today:
     sector = swell_sector(sdir)
     hb = at_beach(h, b)
     clean = clean_waves(h, chop)
-    calm = slope(CALM_POINTS, hb * (1 - CLEAN_SHARE * clean))
-    if clean >= 0.5 and hb >= 0.4:
+    # Swell off the walls (R-S12): where the tide is up against concrete, what comes in bounces back across the
+    # water as well, so it counts bigger, by the wall's share at high tide and nothing once the ledges show. Clean
+    # waves are no help there (they're the ones that bounce best), so their credit goes as the walls come in
+    tide_h = h.get("sea_level_height_msl")
+    at_walls = slope(WALL_TIDE, tide_h) if b.walls and tide_h is not None else 0.0
+    surge = b.walls * at_walls
+    calm = slope(CALM_POINTS, hb * (1 - CLEAN_SHARE * clean * (1 - at_walls)) * (1 + surge))
+    if surge * hb >= SURGE_NOTE:
+        notes.append("surge off the walls")
+    if clean * (1 - at_walls) >= 0.5 and hb >= 0.4:
         notes.append("clean waves")
     if b.swell_out and hs > b.swell_out[0] and sector in b.swell_out[1]:  # R-S3
         calm, nogo = None, nogo or b.swell_out[2]
@@ -388,6 +396,10 @@ CALM_POINTS = ((0.35, 15), (0.65, 0), (0.95, -20))
 # fully clean from 12 s (long, even lines well apart). Wind: clean when it raises no chop, messy once the chop is
 # a cross-shore 20 km/h's worth (18 points). A fully clean set counts as 60% of its height for calm water
 CLEAN_PERIOD_FROM, CLEAN_PERIOD_FULL, CLEAN_CHOP_MESSY, CLEAN_SHARE = 7, 12, 18, 0.5
+# R-S12: the tide (m on mean sea level) from where the walls start meeting the water to where they take it all, and
+# how much extra swell is worth saying
+WALL_TIDE = ((0.2, 0.0), (0.8, 1.0))
+SURGE_NOTE = 0.15
 
 
 def clean_waves(h: dict, chop: float):

@@ -34,6 +34,9 @@ class Beach:
     # The beach's own quirks (the scorer reads these; most beaches keep the defaults):
     sandy: bool = True  # False where people sit on concrete, not sand: a strong wind blows no sand at them (R-W8)
     tide_note: bool = False  # say "high tide" or "low tide" around them: a label only, no points (R-S9)
+    # Share of a wave that vertical walls send back once the tide is up against them (R-S12): the swell bounces round
+    # instead of running up a beach. 0 where waves end on sand or rock
+    walls: float = 0.0
     southerly_change: int = 40  # points a southerly buster (gusts 54+) costs (R-W5); less where the cliffs block it
     bluebottles: int = 5  # points when they're about (R-B1): the beaches that catch them most lose more
     bluebottles_ne: int | None = None  # instead, when it's a north-easter bringing them (Clovelly's inlet: few)
@@ -95,6 +98,7 @@ BEACHES = [
         southerly_change=20,
         sandy=False,  # everyone sits on the concrete promenade
         tide_note=True,  # high tide with a swell washes over the ledges (webcam, 9 Dec 2026); low tide shows the rocks
+        walls=0.7,  # concrete both sides of the inlet: a washing machine at high tide (10 Dec 2026, 1.6 m SSE)
         bluebottles=8,
         bluebottles_ne=3,  # the inlet faces south-east: a north-easter brings few in
         swell_out=(2.5, ("E", "SE"), "too much swell in the inlet"),
