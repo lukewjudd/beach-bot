@@ -81,4 +81,12 @@ COUNCIL_STATUS_PAGES = (
 BUOY_WFS = "https://geoserver-123.aodn.org.au/geoserver/ows"
 BUOY_LAYER = "aodn:aodn_wave_nrt_v2_timeseries_data"
 BUOY_LOG_DAYS = 30  # measured vs modelled, every 3 hours
+# Swell anchored to the buoy (R-S11). The Sydney buoy is in deep water off Long Reef, like the marine model's cell:
+# the Narrabeen buoy is in 11 m and already shaped by the shore, so it isn't used for this. The buoy usually reads
+# BUOY_BIAS times the model; every rule was set against the model, so that much is already in them, and only how far
+# the buoy is from its usual moves the swell
+BUOY_ANCHOR = "Sydney"
+BUOY_BIAS = 1.27  # the buoy over the model, geometric mean of 222 three-hourly readings, 11 Nov to 10 Dec 2026
+BUOY_PERSIST = 0.8  # how much of the buoy's gap from the usual still holds just after a reading...
+BUOY_MEMORY = 60  # ...fading over this many hours (fitted to the same log: 0.78 at 3 h, 0.52 at 24 h, 0.36 at 48 h)
 LIFEGUARD_LOG_DAYS = 120  # how long scores.json keeps reported vs modelled wave heights for calibration

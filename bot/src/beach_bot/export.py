@@ -350,7 +350,8 @@ BUOY_NAMES = {"Sydney": "Sydney buoy", "Collaroy Narrabeen": "Narrabeen buoy"}
 def _model_at(hours, time):
     """The marine model offshore at a reading's hour: (Hs, swell period, swell direction), or Nones."""
     h = hours.get(time[:13] + ":00") or {}
-    return h.get("wave_height"), h.get("swell_wave_period"), h.get("swell_wave_direction")
+    hs = h.get("wave_height_model", h.get("wave_height"))  # the model's own, before the buoy scaled it
+    return hs, h.get("swell_wave_period"), h.get("swell_wave_direction")
 
 
 def buoys(region, hours, reports):

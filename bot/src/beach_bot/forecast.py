@@ -24,7 +24,11 @@ from .config import (
     BOM_OBS_URL,
     BOM_SHIFT_MAX,
     BOM_TOWNS_URL,
+    BUOY_ANCHOR,
+    BUOY_BIAS,
     BUOY_LAYER,
+    BUOY_MEMORY,
+    BUOY_PERSIST,
     BUOY_WFS,
     COUNCIL_STATUS_PAGES,
     FORECAST_DAYS,
@@ -174,6 +178,7 @@ def load_data(region=EASTERN, now=None):
         if t in hours:
             hours[t].update({k: v[i] for k, v in sea["hourly"].items() if k != "time"})
     anchor_to_bom(hours, bom_highs(region.bom_town, hour))
+    anchor_to_buoy(hours, reports.buoys)
     past_rain(hours, now, region.forecast_point)
     gauge_rain(hours, region.rain_gauges, hour)
     measured_water(hours, region, reports.lifeguards, now.date())
@@ -480,6 +485,46 @@ def anchor_to_bom(hours, highs):
                 if h.get(k) is not None:
                     h[k] += shift
             h["bom_shift"] = shift
+
+
+WAVE_HEIGHTS = ("wave_height", "swell_wave_height", "secondary_swell_wave_height", "wind_wave_height")
+
+
+def anchor_to_buoy(hours, readings):
+    """Scale the swell by what the Sydney buoy is measuring (R-S11): measured beats modelled. The buoy usually reads
+    BUOY_BIAS times the model, and every rule was set against the model, so only the buoy's gap from its usual counts.
+    Hours the buoy has read take the reading's gap (the nearest within 90 minutes); after the last reading the gap
+    fades, BUOY_PERSIST of it and less with every hour (BUOY_MEMORY), since a model that's running high or low
+    tends to keep doing it for a day or two. The last 6 hours of readings are averaged, as one reading is noisy.
+    Hours keep the model's height as wave_height_model (what the buoy log compares against) and the scale as
+    buoy_factor. With no readings (the feed's down) nothing changes."""
+    usual = math.log(BUOY_BIAS)
+    gaps = []
+    for r in readings:
+        h = hours.get(r["time"][:13] + ":00") if r["buoy"] == BUOY_ANCHOR else None
+        if h and h.get("wave_height") and r.get("hs"):
+            gaps.append((datetime.fromisoformat(r["time"]), math.log(r["hs"] / h["wave_height"]) - usual))
+    if not gaps:
+        return
+    last = gaps[-1][0]
+    recent = [g for t, g in gaps if t >= last - timedelta(hours=6)]
+    live = sum(recent) / len(recent)
+    for t, h in hours.items():
+        if h.get("wave_height") is None:
+            continue
+        when = datetime.fromisoformat(t).replace(tzinfo=last.tzinfo)
+        if when > last:
+            gap = live * BUOY_PERSIST * math.exp(-(when - last).total_seconds() / 3600 / BUOY_MEMORY)
+        else:
+            near = [g for t2, g in gaps if abs((t2 - when).total_seconds()) <= 5400]
+            if not near:
+                continue  # before the buoy's day of readings: the model as it is
+            gap = sum(near) / len(near)
+        h["wave_height_model"] = h["wave_height"]
+        h["buoy_factor"] = math.exp(gap)
+        for k in WAVE_HEIGHTS:
+            if h.get(k) is not None:
+                h[k] *= h["buoy_factor"]
 
 
 def gauge_rain(hours, stations, hour=None):
