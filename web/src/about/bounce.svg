@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 132" role="img" aria-labelledby="bounce-t bounce-d" class="how-swell">
+<title id="bounce-t">How much of a wave bounces back</title>
+<desc id="bounce-d">Three side-on drawings. A vertical concrete wall sends back 0.7 to 0.9 of a wave's height. A sloping rock ledge sends back 0.3 to 0.5. A sand beach sends back under 0.1: the wave breaks and runs up the sand.</desc>
+<defs><marker id="hs-bn-r-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="var(--r-red)"/></marker><marker id="hs-bn-accent" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="var(--accent)"/></marker></defs>
+<rect x="0.0" y="0" width="128.0" height="132" rx="6" fill="var(--surface)" stroke="var(--line)"/>
+<path d="M1.0,70H127.0V131H1.0Z" fill="var(--hs-sea)"/>
+<path d="M94.7,36H127.0V131H94.7Z" fill="var(--hs-land)" stroke="var(--line)"/>
+<text x="8.0" y="16" class="hs-label">Concrete wall</text>
+<line x1="10.0" y1="48" x2="79.4" y2="48" stroke="var(--accent)" stroke-width="3" marker-end="url(#hs-bn-accent)"/>
+<line x1="79.4" y1="62" x2="23.3" y2="62" stroke="var(--r-red)" stroke-width="3.4" marker-end="url(#hs-bn-r-red)"/>
+<rect x="136.0" y="0" width="128.0" height="132" rx="6" fill="var(--surface)" stroke="var(--line)"/>
+<path d="M137.0,70H263.0V131H137.0Z" fill="var(--hs-sea)"/>
+<path d="M215.4,131L220.5,76L228.2,72L235.8,62L246.1,58L251.2,46L263.0,44V131Z" fill="var(--hs-land)" stroke="var(--line)"/>
+<text x="144.0" y="16" class="hs-label">Rock ledge</text>
+<line x1="146.0" y1="48" x2="215.4" y2="48" stroke="var(--accent)" stroke-width="3" marker-end="url(#hs-bn-accent)"/>
+<line x1="215.4" y1="62" x2="185.9" y2="62" stroke="var(--r-red)" stroke-width="2.2" marker-end="url(#hs-bn-r-red)"/>
+<rect x="272.0" y="0" width="128.0" height="132" rx="6" fill="var(--surface)" stroke="var(--line)"/>
+<path d="M273.0,70H399.0V131H273.0Z" fill="var(--hs-sea)"/>
+<path d="M310.4,131L399.0,46V131Z" fill="var(--hs-land)" stroke="var(--line)"/>
+<text x="280.0" y="16" class="hs-label">Sand beach</text>
+<line x1="282.0" y1="48" x2="351.4" y2="48" stroke="var(--accent)" stroke-width="3" marker-end="url(#hs-bn-accent)"/>
+<text x="8.0" y="122" class="hs-small">0.7–0.9 back</text>
+<text x="144.0" y="122" class="hs-small">0.3–0.5 back</text>
+<text x="280.0" y="122" class="hs-small">under 0.1 back</text>
+</svg>

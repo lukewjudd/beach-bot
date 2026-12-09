@@ -23,7 +23,9 @@ Writes web/src/about/*.svg:
   sky.svg     what rain, cloud, storms and air temperature do to a score
   sea-temp.svg  what the water temperature adds or costs, on a mild day and a hot day
   cloud.svg   five skies, clear to grey, and what each costs a swim
-  pools.svg   a day's tide: when swell washes over the pool walls, and the low-tide pools
+  surge.svg   Clovelly from above (LiDAR): high- and low-tide water, swell bouncing wall to wall up the inlet
+bounce.svg  side-on: how much of a wave a concrete wall, a rock ledge and a sand beach send back
+pools.svg   a day's tide: when swell washes over the pool walls, and the low-tide pools
   bluebottles.svg  Maroubra: the winds that blow bluebottles in
 
 Coastline © OpenStreetMap contributors.
@@ -1399,6 +1401,160 @@ def pools_fig():
     )
 
 
+LOW_WATER = "color-mix(in srgb, var(--accent) 60%, var(--surface))"
+HIGH_WATER = "color-mix(in srgb, var(--accent) 28%, var(--surface))"
+
+
+def surge_fig():
+    """Clovelly from above, from the LiDAR grid: water at high and low tide, and swell bouncing up the inlet."""
+    import base64
+
+    g = json.loads((HERE.parent.parent / "web" / "src" / "clovelly-depth.json").read_text())
+    z = np.frombuffer(base64.b64decode(g["z"]), "<i2").reshape(g["h"], g["w"]).astype(float)
+    z[z == -32768] = np.nan
+    step, r0, c0 = 4, 24, 20  # 4 m blocks, cropped to the inlet
+    z = z[r0 : r0 + (g["h"] - r0) // step * step, c0 : c0 + (g["w"] - c0) // step * step]
+    rows, cols = z.shape[0] // step, z.shape[1] // step
+    with np.errstate(all="ignore"):
+        import warnings
+
+        warnings.simplefilter("ignore")
+        b = np.nanmedian(z.reshape(rows, step, cols, step).transpose(0, 2, 1, 3).reshape(rows, cols, -1), axis=2)
+    # Blocks with no reading: white water by the mouth, trees and roofs on land. Each takes after its neighbours
+    for _ in range(6):
+        pad = np.pad(b, 1, constant_values=np.nan)
+        nb = np.stack([pad[1 + dy : 1 + dy + rows, 1 + dx : 1 + dx + cols] for dy in (-1, 0, 1) for dx in (-1, 0, 1)])
+        wet = np.sum(nb < -40, axis=0)
+        dry = np.sum(nb >= 90, axis=0)
+        gap = np.isnan(b) & (wet + dry > 0)
+        b[gap & (wet > dry)] = -100
+        b[gap & (wet <= dry)] = 200
+    b[np.isnan(b)] = 200
+    w = WIDTH
+    px = w / cols
+    h = round(rows * px)
+
+    def runs(mask, fill):
+        out = []
+        for r in range(rows):
+            c = 0
+            while c < cols:
+                if mask[r, c]:
+                    e = c
+                    while e < cols and mask[r, e]:
+                        e += 1
+                    out.append(
+                        f'<rect x="{c * px:.1f}" y="{r * px:.1f}" width="{(e - c) * px + 0.3:.1f}" '
+                        f'height="{px + 0.3:.1f}"/>'
+                    )
+                    c = e
+                c += 1
+        return [f'<g fill="{fill}" shape-rendering="crispEdges">', *out, "</g>"]
+
+    body = [
+        arrow_defs("hs-sg", ("r-red", "accent")),
+        f'<rect width="{w}" height="{h}" fill="var(--hs-land)"/>',
+        *runs(b < 90, HIGH_WATER),
+        *runs(b < -40, LOW_WATER),
+    ]
+    # The inlet's edges at high tide, block row by block row, from the mouth up to the beach
+    edges = {}
+    for r in range(rows):
+        wet = np.flatnonzero(b[r] < 90)
+        wet = wet[wet < cols * 0.8]
+        if len(wet) and r < rows * 0.72:
+            edges[r] = (wet.min(), wet.max())
+    zig, side = [], 1
+    for r in range(int(rows * 0.7), 8, -7):
+        lo, hi = edges.get(r, (None, None))
+        if lo is None:
+            continue
+        c = (hi - 0.6) if side > 0 else (lo + 1.6)
+        zig.append((c * px, (r + 0.5) * px))
+        side = -side
+    sx, sy = zig[0]
+    body.append(
+        f'<line x1="{w - 20}" y1="{h - 14}" x2="{sx + 10:.1f}" y2="{sy + 10:.1f}" stroke="var(--accent)" '
+        'stroke-width="3" marker-end="url(#hs-sg-accent)"/>'
+    )
+    for (xa, ya), (xb, yb) in zip(zig, zig[1:], strict=False):
+        body.append(
+            f'<line x1="{xa:.1f}" y1="{ya:.1f}" x2="{xb:.1f}" y2="{yb:.1f}" stroke="var(--r-red)" '
+            'stroke-width="2.5" marker-end="url(#hs-sg-r-red)"/>'
+        )
+    body += [
+        f'<text x="{w - 14}" y="{h - 26}" text-anchor="end" class="hs-label">swell in</text>',
+        f'<text x="{zig[-1][0] - 6:.1f}" y="{zig[-1][1] - 14:.1f}" class="hs-place">beach</text>',
+        f'<text x="{w * 0.62:.1f}" y="{h * 0.3:.1f}" class="hs-place">concrete</text>',
+        f'<text x="{w * 0.12:.1f}" y="{h * 0.62:.1f}" class="hs-place">concrete</text>',
+        f'<rect x="10" y="{h - 40}" width="12" height="10" fill="{LOW_WATER}" stroke="var(--line)"/>',
+        f'<text x="28" y="{h - 31}" class="hs-small">water at low tide</text>',
+        f'<rect x="10" y="{h - 24}" width="12" height="10" fill="{HIGH_WATER}" stroke="var(--line)"/>',
+        f'<text x="28" y="{h - 15}" class="hs-small">and at high tide: up to the walls</text>',
+    ]
+    svg(
+        "surge",
+        w,
+        h,
+        "Swell bouncing up Clovelly's inlet",
+        "Clovelly from above, from the 2018 LiDAR survey: the water at high tide, reaching the concrete on both sides, "
+        "and the narrower water at low tide, with rock ledges and sand in front of the walls. Swell comes in at the "
+        "mouth and zigzags up the inlet to the beach, bouncing off one wall and then the other.",
+        body,
+    )
+
+
+def bounce_fig():
+    """Side-on: how much of a wave a vertical wall, a rock ledge and a sand beach send back."""
+    w, h, gap = WIDTH, 132, 8
+    pw = (w - 2 * gap) / 3
+    base = 70
+
+    def panel(x0, title, back, shore):
+        out = [
+            f'<rect x="{x0:.1f}" y="0" width="{pw:.1f}" height="{h}" rx="6" fill="var(--surface)" '
+            'stroke="var(--line)"/>',
+            f'<path d="M{x0 + 1:.1f},{base}H{x0 + pw - 1:.1f}V{h - 1}H{x0 + 1:.1f}Z" fill="var(--hs-sea)"/>',
+            f'<path d="{shore}" fill="var(--hs-land)" stroke="var(--line)"/>',
+            f'<text x="{x0 + 8:.1f}" y="16" class="hs-label">{title}</text>',
+            f'<line x1="{x0 + 10:.1f}" y1="{base - 22}" x2="{x0 + pw * 0.62:.1f}" y2="{base - 22}" '
+            'stroke="var(--accent)" stroke-width="3" marker-end="url(#hs-bn-accent)"/>',
+        ]
+        if back:
+            out.append(
+                f'<line x1="{x0 + pw * 0.62:.1f}" y1="{base - 8}" x2="{x0 + 10 + pw * 0.52 * (1 - back):.1f}" '
+                f'y2="{base - 8}" stroke="var(--r-red)" stroke-width="{1 + 3 * back:.1f}" '
+                'marker-end="url(#hs-bn-r-red)"/>'
+            )
+        return out
+
+    xs = [i * (pw + gap) for i in range(3)]
+    wall = f"M{xs[0] + pw * 0.74:.1f},{base - 34}H{xs[0] + pw - 1:.1f}V{h - 1}H{xs[0] + pw * 0.74:.1f}Z"
+    rock = (
+        f"M{xs[1] + pw * 0.62:.1f},{h - 1}L{xs[1] + pw * 0.66:.1f},{base + 6}L{xs[1] + pw * 0.72:.1f},{base + 2}"
+        f"L{xs[1] + pw * 0.78:.1f},{base - 8}L{xs[1] + pw * 0.86:.1f},{base - 12}L{xs[1] + pw * 0.9:.1f},{base - 24}"
+        f"L{xs[1] + pw - 1:.1f},{base - 26}V{h - 1}Z"
+    )
+    sand = f"M{xs[2] + pw * 0.3:.1f},{h - 1}L{xs[2] + pw - 1:.1f},{base - 24}V{h - 1}Z"
+    body = [
+        arrow_defs("hs-bn", ("r-red", "accent")),
+        *panel(xs[0], "Concrete wall", 0.8, wall),
+        *panel(xs[1], "Rock ledge", 0.4, rock),
+        *panel(xs[2], "Sand beach", 0.0, sand),
+    ]
+    for x0, words in zip(xs, ("0.7–0.9 back", "0.3–0.5 back", "under 0.1 back"), strict=True):
+        body.append(f'<text x="{x0 + 8:.1f}" y="{h - 10}" class="hs-small">{words}</text>')
+    svg(
+        "bounce",
+        w,
+        h,
+        "How much of a wave bounces back",
+        "Three side-on drawings. A vertical concrete wall sends back 0.7 to 0.9 of a wave's height. A sloping rock "
+        "ledge sends back 0.3 to 0.5. A sand beach sends back under 0.1: the wave breaks and runs up the sand.",
+        body,
+    )
+
+
 def bluebottle_fig():
     """Maroubra: the winds that blow bluebottles in, every 10 degrees."""
     m = Map(-33.9580, 151.2400, -33.9380, 151.2720)
@@ -1715,5 +1871,7 @@ if __name__ == "__main__":
     sky_fig()
     sea_temp_fig()
     cloud_fig()
+    surge_fig()
+    bounce_fig()
     pools_fig()
     bluebottle_fig()
