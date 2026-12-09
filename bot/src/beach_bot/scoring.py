@@ -94,10 +94,12 @@ HUMIDITY_C_PER_HPA = 0.33
 TYPICAL_VAPOUR_HPA = 19
 GUST_SHARE = 0.25
 # Chop at a swimming beach (R-W9), on slopes with no steps. By mean wind speed, straight onshore: (km/h, points),
-# through the old table's values: glassy under 8, building fast to 17.5 km/h, then more slowly as it whitecaps.
+# anchored on the Beaufort scale's sea at the middle of each force: force 2 (6-11 km/h) small wavelets, glassy
+# crests, 0; force 3 (12-19) large wavelets, scattered whitecaps, 8; force 4 (20-28) small waves, frequent
+# whitecaps, 18; force 5 (29-38) moderate waves, many whitecaps, 28; force 6 (39-49) whitecaps everywhere, 35.
 # By direction, the share of that: (degrees off straight onshore, share): full onshore, half side-on, nothing once
 # it blows off the land. Centred on the old 45° and 135° lines
-CHOP_SPEED = ((8, 0), (12, 9), (17.5, 25), (28, 30), (35, 35))
+CHOP_SPEED = ((8, 0), (15.5, 8), (24, 18), (33.5, 28), (44, 35))
 CHOP_ANGLE = ((22.5, 1.0), (67.5, 0.5), (112.5, 0.5), (157.5, 0.0))
 
 
