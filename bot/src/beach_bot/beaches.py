@@ -39,6 +39,9 @@ class Beach:
     bluebottles_ne: int | None = None  # instead, when it's a north-easter bringing them (Clovelly's inlet: few)
     swell_out: tuple | None = None  # (offshore Hs m, sectors, why): swell that rules it out whatever the beach (R-S3)
     over_limit: str | None = None  # how a no-go over swim_limit is put, where "~1.3m at the beach" isn't apt (R-S5)
+    # How much more (or less) swell the lifeguards see here than the model gives, by sector, next to the other
+    # lifeguard beaches (R-S10): fitted by scripts/fit_wrap.py from the lifeguard log. None where there are no reports
+    seen: dict | None = None
     notes: list = field(default_factory=list)
 
     @property
@@ -95,6 +98,7 @@ BEACHES = [
         bluebottles=8,
         bluebottles_ne=3,  # the inlet faces south-east: a north-easter brings few in
         swell_out=(2.5, ("E", "SE"), "too much swell in the inlet"),
+        seen={"NE": 1.31, "E": 1.33, "SE": 1.17, "S": 1.1},  # 27 mornings to 10 Dec 2026: the inlet faces the swell
     ),
     Beach(
         "Gordons Bay",
@@ -120,6 +124,7 @@ BEACHES = [
         poor_grade=True,
         lifeguard="Coogee Beach",
         bluebottles=10,
+        seen={"NE": 0.81, "E": 0.76, "SE": 0.88, "S": 0.93},  # 28 mornings to 10 Dec 2026
     ),
     Beach(
         "Maroubra",
@@ -131,6 +136,7 @@ BEACHES = [
         "Maroubra Beach",
         lifeguard="Maroubra Beach",
         bluebottles=20,  # catches the most
+        seen={"NE": 0.86, "E": 0.92, "SE": 0.98, "S": 1.03},  # 26 mornings to 10 Dec 2026
     ),
     Beach("Malabar", 110, {"NE": 0.25, "E": 0.45, "SE": 0.5, "S": 0.3}, 1, 5, 3, "Malabar Beach"),
     Beach(

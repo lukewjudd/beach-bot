@@ -184,11 +184,27 @@ def effective_fetch(key, direction):
     return num / den
 
 
+def seen(spot, direction):
+    """What the lifeguards see next to the model at this beach (Beach.seen, R-S10), blended by angle between the
+    NE/E/SE/S anchors and held at the ends: 1 where there are no reports."""
+    s = getattr(spot, "seen", None)
+    if not s:
+        return 1.0
+    pts = [(d, s[name]) for name, d in _SECTOR_DEG]
+    deg = min(max(direction % 360, 45), 180)
+    for (a0, v0), (a1, v1) in pairwise(pts):
+        if a0 <= deg <= a1:
+            return v0 + (v1 - v0) * (deg - a0) / (a1 - a0)
+    return pts[-1][1]
+
+
 def exposure(spot, key, direction, period):
-    """Share of a wave train's height that reaches the spot (0 to about 1)."""
+    """Share of a wave train's height that reaches the spot (0 to about 1, a little over where the lifeguards see
+    more than the geometry allows)."""
     if key not in WINDOWS["spots"]:  # harbour beaches
         return prior(spot.k, direction)
-    return min(1.0, geometry(key, spot.facing, direction, period) * correction(key, spot.facing, spot.k, direction))
+    k = min(1.0, geometry(key, spot.facing, direction, period) * correction(key, spot.facing, spot.k, direction))
+    return k * seen(spot, direction)
 
 
 def breaker(height, period, exponent=0.4, ref=9):
