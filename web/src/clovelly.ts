@@ -4,7 +4,10 @@
 // level, which sits within about 10 cm of the survey's AHD heights at Sydney. Under it, NSW's aerial photo of the same
 // box (Spatial Services' imagery, exported in the grid's own map projection so the two line up), so the concrete and
 // rocks are the photo and only the water is coloured. Depths are always in metres: it's a chart, not a surf report.
+// Over it all, the shade at the time on the chart: from the cliffs, the surf club, the houses and the hill behind the
+// beach, cast from the LiDAR's surface model (shade.ts).
 
+import { type Surface, shadeModel, sunAt, sydneyToUtc } from "./shade";
 import type { SwellHours } from "./types";
 
 interface Grid {
@@ -27,6 +30,10 @@ const BANDS: [number, [number, number, number], string][] = [
   [Infinity, [20, 60, 130], "4m+"],
 ];
 const WATER_ALPHA = 150; // of 255: enough to read the depth, and still see the reef in the photo
+const SHADE_RGB = [15, 20, 45];
+const SHADE_ALPHA = 105; // of 255 over the land: the photo still shows through
+const SHADE_WATER = 0.6; // the depth colour's brightness in shade
+const CLOVELLY = { lat: -33.914, lon: 151.267 };
 const metres = (m: number) => `${(Math.round(m * 10) / 10).toFixed(1)}m`;
 
 // The aerial photo for the grid's box, four pixels a metre (the main map's sharpness at its closest zoom). Exported
@@ -43,11 +50,13 @@ let grid: {
   box: Grid["box"];
   z: Int16Array;
   shade: Float32Array;
+  sun: ReturnType<typeof shadeModel>;
 } | null = null;
 
 async function loadGrid() {
   if (grid) return grid;
-  const g: Grid = (await import("./clovelly-depth.json")).default as unknown as Grid;
+  const [dj, sj] = await Promise.all([import("./clovelly-depth.json"), import("./clovelly-surface.json")]);
+  const g = dj.default as unknown as Grid;
   const zb = decode(g.z);
   const z = new Int16Array(zb.buffer, zb.byteOffset, zb.byteLength / 2);
   // Hillshade from the north-west, so the reef's bumps and ledges show through the depth colours
@@ -61,7 +70,7 @@ async function loadGrid() {
       const dy = (nb[3] - nb[2]) / 200;
       shade[i] = Math.max(0.75, Math.min(1.15, 1 + 0.5 * (dx * -0.7 + dy * -0.7))); // gentle: the photo has the texture
     }
-  grid = { w: g.w, h: g.h, cell: g.cell, box: g.box, z, shade };
+  grid = { w: g.w, h: g.h, cell: g.cell, box: g.box, z, shade, sun: shadeModel(sj.default as unknown as Surface) };
   return grid;
 }
 
@@ -169,7 +178,8 @@ export async function openClovelly(dlg: HTMLDialogElement, data: SwellHours | nu
            <div class="tide-wrap"><div class="tide-scroll" tabindex="0" role="slider" aria-label="Time, on the tide chart"><div class="tide-pad"></div>${tideSvg(series.t0, series.v)}<div class="tide-pad"></div></div><span class="tide-cursor" aria-hidden="true"></span></div>`
         : `<p class="fine">No tide forecast: shown at mean sea level.</p>`
     }
-    <div class="depth-legend">${BANDS.map(([, rgb, label]) => `<span><i style="background:rgb(${rgb})"></i>${label}</span>`).join("")}</div>
+    <div class="depth-legend">${BANDS.map(([, rgb, label]) => `<span><i style="background:rgb(${rgb})"></i>${label}</span>`).join("")}<span><i style="background:rgb(${SHADE_RGB})"></i>shade</span></div>
+    <p class="fine">Shade from the 2018 survey's cliffs, buildings and trees: trees grow, and their shade is dappled.</p>
     <p class="fine">Seabed: NSW Marine LiDAR 2018 (DCCEEW, CC BY 4.0). Photo © Spatial Services NSW.</p>`;
   const canvas = dlg.querySelector("canvas")!;
   const ctx = canvas.getContext("2d")!;
@@ -178,6 +188,19 @@ export async function openClovelly(dlg: HTMLDialogElement, data: SwellHours | nu
   const when = dlg.querySelector<HTMLElement>(".depth-when");
   const scroller = dlg.querySelector<HTMLElement>(".tide-scroll");
   let tide = 0;
+  // The shade at the time shown, worked out once for each 5 minutes visited
+  const shadeCache = new Map<number, { mask: Uint8Array; up: boolean }>();
+  let shade: { mask: Uint8Array; up: boolean } = { mask: new Uint8Array(g.w * g.h), up: true };
+  const shadeAt = (local: Date) => {
+    const key = local.getTime();
+    let s = shadeCache.get(key);
+    if (!s) {
+      const { alt, az } = sunAt(sydneyToUtc(local), CLOVELLY.lat, CLOVELLY.lon);
+      s = { mask: g.sun.cast(alt, az), up: alt > 0 };
+      shadeCache.set(key, s);
+    }
+    return s;
+  };
   let lastCell: number | null = null;
   let view3d: { setTide(m: number): void; dispose(): void } | null = null;
 
@@ -214,17 +237,18 @@ export async function openClovelly(dlg: HTMLDialogElement, data: SwellHours | nu
   const draw = () => {
     for (let i = 0; i < g.w * g.h; i++) {
       const p = i * 4;
-      if (g.z[i] === NONE) {
-        img.data[p + 3] = 0;
-        continue;
-      }
-      const depth = tide - g.z[i] / 100;
+      const dark = shade.mask[i] === 1;
+      const depth = g.z[i] === NONE ? 0 : tide - g.z[i] / 100;
       if (depth <= 0) {
-        img.data[p + 3] = 0; // out of the water: the photo
+        // Out of the water (or no reading): the photo, shaded or not
+        img.data[p] = SHADE_RGB[0];
+        img.data[p + 1] = SHADE_RGB[1];
+        img.data[p + 2] = SHADE_RGB[2];
+        img.data[p + 3] = dark ? SHADE_ALPHA : 0;
         continue;
       }
       const rgb = bandOf(depth)[1];
-      const s = g.shade[i];
+      const s = g.shade[i] * (dark ? SHADE_WATER : 1);
       img.data[p] = Math.min(255, rgb[0] * s);
       img.data[p + 1] = Math.min(255, rgb[1] * s);
       img.data[p + 2] = Math.min(255, rgb[2] * s);
@@ -235,9 +259,10 @@ export async function openClovelly(dlg: HTMLDialogElement, data: SwellHours | nu
   };
 
   const describe = (i: number) => {
-    if (g.z[i] === NONE) return "No reading here";
+    const sun = !shade.up ? "" : shade.mask[i] ? " · in shade" : " · in the sun";
+    if (g.z[i] === NONE) return `No depth reading here${sun}`;
     const depth = tide - g.z[i] / 100;
-    return depth <= 0 ? "Out of the water" : `${metres(depth)} deep`;
+    return (depth <= 0 ? "Out of the water" : `${metres(depth)} deep`) + sun;
   };
   const pointAt = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
@@ -258,6 +283,8 @@ export async function openClovelly(dlg: HTMLDialogElement, data: SwellHours | nu
   readout.textContent = "Hover or tap the map for the depth there";
 
   if (!hasTide || !scroller || !when) {
+    // No chart to pick a time on: the shade now
+    shade = shadeAt(new Date(Date.parse(new Date().toLocaleString("en-US", { timeZone: "Australia/Sydney" }) + " UTC")));
     draw();
     return;
   }
@@ -272,9 +299,10 @@ export async function openClovelly(dlg: HTMLDialogElement, data: SwellHours | nu
     const h = Math.max(0, Math.min(v.length - 1, scroller.scrollLeft / PX_PER_HOUR));
     const shown = Math.round(h * 12) / 12; // to 5 minutes
     tide = tideAt(v, shown);
+    shade = shadeAt(at(t0, shown));
     draw();
     const rising = tideAt(v, shown + 0.1) > tide;
-    when.innerHTML = `<b>${dayName(at(t0, shown))} ${clock(at(t0, shown))}</b> · tide ${metres(Math.abs(tide))} ${tide >= 0 ? "above" : "below"} mean sea level, ${rising ? "rising" : "falling"}`;
+    when.innerHTML = `<b>${dayName(at(t0, shown))} ${clock(at(t0, shown))}</b> · tide ${metres(Math.abs(tide))} ${tide >= 0 ? "above" : "below"} mean sea level, ${rising ? "rising" : "falling"}${shade.up ? "" : " · sun down"}`;
     scroller.setAttribute("aria-valuetext", when.textContent ?? "");
     if (lastCell != null) readout.textContent = describe(lastCell);
   };
