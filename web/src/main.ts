@@ -3,7 +3,7 @@
 import type { Map as LeafletMap, Marker } from "leaflet";
 import { DAY, dayName, esc, hourOfLabel, monday, parse, type SlotCode, SLOTS, slotOfKey, span, ratingWord, skyWord, visBand, chipRating, cloudCost, rainCost, weekNumber, ymd } from "./format";
 import { ICONS } from "./icons";
-import { countVisit, isReturn, load, save, track } from "./prefs";
+import { load, save, track } from "./prefs";
 import { renderSwellChart } from "./swellchart";
 import { height, localise, setUnit, speed, speedNum, temp, units } from "./units";
 import type { Units } from "./units";
@@ -305,16 +305,8 @@ async function start() {
   openLinked();
   setInterval(renderUpdated, 60_000);
   setInterval(refresh, REFRESH_MS);
-  let hiddenAt: number | null = null;
-  document.addEventListener("visibilitychange", async () => {
-    if (document.visibilityState === "hidden") {
-      hiddenAt = Date.now();
-      return;
-    }
-    const back = isReturn(hiddenAt, Date.now());
-    hiddenAt = null;
-    // New scores just redraw (no reload, not counted); new code reloads the page, and the load counts itself
-    if (!(await refresh()) && back) countVisit();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refresh();
   });
 }
 
@@ -344,13 +336,12 @@ function firstUpcoming() {
 }
 
 // New scores land hourly; pick them up without a reload so an open tab never goes quietly stale
-// True if it's reloading the page for new code (which counts as a visit on its own)
 async function refresh() {
-  if (document.visibilityState !== "visible") return false;
+  if (document.visibilityState !== "visible") return;
   try {
     const res = await fetch(DATA_URL, { cache: "no-cache" }); // revalidate rather than trust the 5-minute cache
     const next: Scores = await res.json();
-    if (tooNew(next)) return reloadForCode();
+    if (tooNew(next)) reloadForCode();
     else if (next.generated_at !== data.generated_at) {
       const was = data;
       adopt(next, data.sessions[current]?.key ?? null);
@@ -366,7 +357,6 @@ async function refresh() {
     // offline or the bucket hiccuped: keep what's on screen; the stale warning covers it
   }
   renderUpdated();
-  return false;
 }
 
 // "updated 25 min ago"; past an hour, a warning that conditions may have moved on
