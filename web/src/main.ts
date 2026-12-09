@@ -38,6 +38,7 @@ const tooNew = (next: Scores) => (next.schema ?? 0) > SCHEMA;
 // Which stretch of coast: from the link, else the browser's last choice, else the eastern suburbs
 const params = new URLSearchParams(location.search);
 const region = pickRegion(params);
+track(`region/${region.id}`); // the coast they look at: switching reloads the page, so this counts switches too
 const linkedSpot = params.get("spot"); // a shared spot link: see openLinked
 // Set in .env.production / .env.development; ?data= overrides it
 const DATA_URL = params.get("data") ?? `${import.meta.env.VITE_DATA_BASE}scores-${region.id}.json`;
@@ -230,9 +231,11 @@ function wireSettings() {
   wireModePick();
 }
 
-// Swim / Surf / Spear. Remembered per browser and kept in the link, so a surf or spear view can be shared
+// Swim / Surf / Spear. Remembered per browser and kept in the link, so a surf or spear view can be shared. Each mode
+// looked at counts once (GoatCounter keeps one per visitor in 8 hours), arriving in it or switching to it
 function wireModePick() {
   const buttons = [...$("mode-pick").querySelectorAll<HTMLButtonElement>("button")];
+  track(`mode/${mode}`); // the mode they arrive in: remembered, from a link, or swim
   const apply = () => {
     document.body.classList.toggle("mode-surf", mode === "surf");
     document.body.classList.toggle("mode-spear", mode === "spear");

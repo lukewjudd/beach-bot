@@ -18,11 +18,17 @@ export const load = (k: string) => {
 };
 
 // GoatCounter events (index.html counts visits under the page alone, so links don't split it): link/<spot>,
-// share/<spot>, mode/<mode> and clovelly-depth. It skips localhost, and does nothing if it's blocked
+// share/<spot>, mode/<mode> and region/<region> (what someone looks at, on arriving or switching) and clovelly-depth. Before its
+// script has loaded (it's async), the event waits for it. It skips localhost, and does nothing if it's blocked
+const counter = () => (window as unknown as { goatcounter?: { count?: (o: object) => void } }).goatcounter?.count;
 export const track = (path: string, title?: string) => {
-  try {
-    (window as unknown as { goatcounter?: { count?: (o: object) => void } }).goatcounter?.count?.({ path, title, event: true });
-  } catch {
-    // blocked or not loaded: not counted
-  }
+  const send = () => {
+    try {
+      counter()?.({ path, title, event: true });
+    } catch {
+      // blocked: not counted
+    }
+  };
+  if (counter()) return send();
+  document.querySelector("script[data-goatcounter]")?.addEventListener("load", send, { once: true });
 };
