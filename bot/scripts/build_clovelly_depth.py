@@ -12,6 +12,10 @@ sea level (on AHD) less the cell's height, which the site works out as you drag 
 Also writes web/src/clovelly-buildings.json for the 3D view: the roof height of each 1 m cell the survey called a
 building (class 6), so the houses, surf club and pool building stand up out of the ground. It's loaded only with 3D.
 
+And web/src/clovelly-surface.json for the shade on the map: the top of everything (ground, trees, buildings, poles) in
+two grids, 1 m over the inlet and 2 m for 600 m round it, where the hill and houses that shade the inlet late in the day
+are. The site casts the sun's rays across it (as ShadeMap and UMEP's shadow casting do over a surface model).
+
 Classes kept (Report of Survey, table 3.10): 2 ground (rock above the water), 15 shoals, 16 seabed sand, 17
 seabed reef. Each cell takes the median height of its points. Single empty cells between readings (the laser
 missed under white water) are filled from their neighbours; bigger gaps stay empty.
@@ -39,6 +43,12 @@ KEEP = (2, 15, 16, 17)
 BUILDING = 6
 ROOF_STEP = 0.25  # m: roofs are stored in quarter metres, one byte a cell (0 = not a building)
 NONE = -32768  # no reading
+OUT_SURFACE = OUT.with_name("clovelly-surface.json")
+# The surface model: every class but noise (7) and the survey's water-column returns (14)
+SURFACE = (1, 2, 3, 4, 5, 6, 9, 15, 16, 17)
+AROUND = (339100, 6245450, 340400, 6246500)  # the 2 m grid: far enough that a 5° sun clears what's past it
+FINE_STEP = 0.25  # m a step in the 1 m grid (the inlet tops out under 64 m)
+COARSE_STEP = 0.5  # m a step in the 2 m grid (the hill tops out under 128 m)
 
 
 def main():
@@ -106,6 +116,7 @@ def main():
     print(f"{W}x{H} cells, {have} with a reading ({filled.sum()} filled), heights {lo:.1f} to {hi:.1f} m AHD")
     print(f"wrote {OUT} ({OUT.stat().st_size // 1024} KB)")
     buildings(np.concatenate(bx), np.concatenate(by), np.concatenate(bz), W, H)
+    surface()
 
 
 def buildings(x, y, z, W, H):
@@ -146,6 +157,53 @@ def buildings(x, y, z, W, H):
     OUT_BUILDINGS.write_text(json.dumps(data, separators=(",", ":")) + "\n")
     print(f"{int((q > 0).sum())} building cells, roofs up to {np.nanmax(roof):.1f} m AHD")
     print(f"wrote {OUT_BUILDINGS} ({OUT_BUILDINGS.stat().st_size // 1024} KB)")
+
+
+def surface():
+    """The top of everything at 1 m over AROUND: the highest point in each cell, then the median of each 3x3, which
+    drops wires, birds and lone stray returns but keeps a tree or a roof. Water (and cells with no return, which are
+    all sea) is 0: the site raises it to the tide."""
+    w0, s0, e0, n0 = AROUND
+    W, H = e0 - w0, n0 - s0
+    top = np.full(W * H, -np.inf)
+    for f in sorted(glob.glob(str(TILES / "*.laz"))):
+        las = laspy.read(f)
+        x, y, z, c = (np.asarray(v) for v in (las.x, las.y, las.z, las.classification))
+        m = (x >= w0) & (x < e0) & (y > s0) & (y <= n0) & np.isin(c, SURFACE)
+        col = (x[m] - w0).astype(int)
+        row = np.clip((n0 - y[m]).astype(int), 0, H - 1)
+        np.maximum.at(top, row * W + col, z[m])
+    top = np.maximum(np.where(np.isinf(top), 0, top), 0).reshape(H, W)
+    pad = np.pad(top, 1, mode="edge")
+    nine = [pad[1 + dy : 1 + dy + H, 1 + dx : 1 + dx + W] for dy in (-1, 0, 1) for dx in (-1, 0, 1)]
+    top = np.median(np.stack(nine), axis=0)
+
+    bw, bs, be, bn = BOX
+    fine = top[n0 - bn : n0 - bs, bw - w0 : be - w0]
+    coarse = top.reshape(H // 2, 2, W // 2, 2).max(axis=(1, 3))  # a cell's highest: a tree still casts its shadow
+    q = lambda a, step: np.clip(np.round(a / step), 0, 255).astype(np.uint8)  # noqa: E731
+    data = {
+        "source": "NSW Marine LiDAR Topo-Bathy 2018 (DCCEEW), CC BY 4.0: the top of every return but noise",
+        "fine": {
+            "box": list(BOX),
+            "cell": 1,
+            "w": fine.shape[1],
+            "h": fine.shape[0],
+            "step": FINE_STEP,
+            "top": base64.b64encode(q(fine, FINE_STEP).tobytes()).decode(),
+        },
+        "coarse": {
+            "box": list(AROUND),
+            "cell": 2,
+            "w": W // 2,
+            "h": H // 2,
+            "step": COARSE_STEP,
+            "top": base64.b64encode(q(coarse, COARSE_STEP).tobytes()).decode(),
+        },
+    }
+    OUT_SURFACE.write_text(json.dumps(data, separators=(",", ":")) + "\n")
+    print(f"surface: inlet up to {fine.max():.1f} m, round it up to {coarse.max():.1f} m AHD")
+    print(f"wrote {OUT_SURFACE} ({OUT_SURFACE.stat().st_size // 1024} KB)")
 
 
 if __name__ == "__main__":
