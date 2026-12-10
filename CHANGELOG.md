@@ -5,6 +5,7 @@ What changed and why, newest first. Dates are Sydney time.
 ## 2026-12-11
 
 - **"Clean waves" only when there are waves,** 0.8 m or more at the beach, up from 0.4 m. This morning Malabar at 0.5 m was a shorebreak lapping the sand and still got the note. Good news like "clean waves" and "wave pool fun" now shows in green, without the ⚠ that marks a warning.
+- **"Surge off the walls" is a warning now,** in amber with the ⚠ like the others. It was plain grey.
 
 ## 2026-12-10
 

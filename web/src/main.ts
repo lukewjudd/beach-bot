@@ -142,7 +142,7 @@ const shows = (spot: Spot) =>
         (activities.has("pool") && spot.kind === "pool");
 
 // Notes that should change your mind stand out from the nice-to-knows ("wave pool fun")
-const WARN = /pollution|bluebottle|rain|murky|closed|shut|washy|rough|storm|southerly|upwelling|waves|swell|at the beach|current|shark|chop|drift/i;
+const WARN = /pollution|bluebottle|rain|murky|closed|shut|washy|rough|storm|southerly|upwelling|waves|swell|at the beach|current|shark|chop|drift|surge/i;
 // and the good news stands out too, in its own colour and without the warning sign
 const GOOD = /^clean waves$|wave pool fun/i;
 const notesHtml = (notes: string[]) =>
