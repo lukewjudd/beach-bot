@@ -107,7 +107,7 @@
         Sunrise to 11am, 11am to 2pm, 2pm to sunset</li>
       <li><span class="key-what"><span class="key-strip"><i class="r-amber"></i><i class="r-green best"></i><i class="r-green best"></i><i class="r-amber"></i></span></span>
         Score = the spot's best two hours (ringed). The strip is every hour</li>
-      <li><span class="key-what"><span class="key-dash"></span></span> Dashed = more than two days out: a guide, not a plan</li>
+      <li><span class="key-what"><span class="key-dash"></span></span> Dashed = more than two days out, so treat it as a rough guide</li>
     </ul>
     <figure class="how-swell-fig">
       <div data-how="sessions"></div>
@@ -134,8 +134,6 @@
       <li><span class="key-what"><svg class="key-swell" viewBox="0 0 58 22" aria-hidden="true"><path class="area" d="M0 12 C8 6 14 6 20 9 S34 15 42 8 S54 5 58 7 V16 H0Z"/><path class="tide" d="M0 19 Q7 15 14 19 T28 19 T42 19 T58 19"/></svg></span> The week's swell and
         tide (surf and spear). Tap to jump to a session</li>
     </ul>
-    <p>Spear only lists spots where spearing is legal. Visibility (murky, fair, good, clear) is a guess from recent
-      swell, rain and season.</p>
 
     <h3>Swell</h3>
     <p>The forecast gives the sea offshore: a main swell, maybe a second, and local wind chop, each with a height,
@@ -158,8 +156,8 @@
     </figure>
 
     <h4>1. Find the open ocean</h4>
-    <p>A line every 2° from each beach, out to 30 km over the OpenStreetMap coastline. Lines that make it are open
-      ocean; lines that hit land are blocked.</p>
+    <p>A line every 2° from each beach, out to 30 km over the OpenStreetMap coastline. If a line reaches 30 km without
+      hitting land, swell from that direction has a clear run in.</p>
     <figure class="how-swell-fig">
       <div data-how="window"></div>
       <figcaption>North Bondi. Ben Buckler blocks the north-east and east.</figcaption>
@@ -171,8 +169,8 @@
 
     <h4>2. Let it bend</h4>
     <ul>
-      <li>Swell bends towards shore as the water shallows, and spreads into a headland's shadow: the window's edge
-        is a fade, not a cut.</li>
+      <li>Swell bends towards the shore as the water gets shallower. Some of it also spreads round into the shadow
+        behind a headland, so the edge of the window fades out gradually.</li>
       <li>Long-period swell bends sooner and wraps into corners wind swell can't reach.</li>
       <li>Side-on swell spreads along more coast, so it's smaller.</li>
       <li>Rays bunch onto points (bigger waves) and fan out across bays (smaller, cleaner).</li>
@@ -180,7 +178,7 @@
     <figure class="how-swell-fig">
       <div data-how="refraction"></div>
       <figcaption>East-south-east swell meeting a made-up point. Coloured lines are crests, thin lines are rays,
-        dotted lines the 10, 25 and 45 m depths. Calculated, not sketched.</figcaption>
+        dotted lines the 10, 25 and 45 m depths. Worked out from the wave speed at each depth.</figcaption>
     </figure>
     <figure class="how-swell-fig">
       <div data-how="wrap"></div>
@@ -203,7 +201,7 @@
 
     <h4>4. Size it up</h4>
     <ul>
-      <li>Longer period breaks bigger: a little at a swimming beach, a lot at a surf break.</li>
+      <li>Longer period swell breaks bigger. It makes a small difference at a swimming beach and a big one at a surf break.</li>
       <li>Each swell is worked out on its own direction, then added up by energy.</li>
       <li>Swim: clean waves count up to half their height. The swim limit still uses the real height.</li>
       <li>The forecast is checked against the Sydney wave buoy (11 km off Long Reef). When the buoy reads more or less
@@ -215,9 +213,9 @@
     </figure>
 
     <h4>5. Clovelly at high tide</h4>
-    <p>Concrete on both sides. At high tide the water's up against it, so swell bounces wall to wall instead of
-      running up a beach: a washing machine. Near high tide Clovelly's waves count up to 1.7 times bigger, and clean
-      waves get no credit there. Low tide puts ledges and sand in front of the walls.</p>
+    <p>Clovelly's got concrete walls down both sides. At high tide the swell hits them and bounces back across the
+      inlet, so it gets sloshy and hard to get in and out. Around high tide we treat the waves as up to 1.7x bigger.
+      At low tide the rocks and sand in front of the walls break it up first.</p>
     <figure class="how-swell-fig">
       <div data-how="surge"></div>
       <figcaption>Clovelly from the 2018 LiDAR survey.</figcaption>
@@ -233,7 +231,7 @@
       <li>Onshore (off the sea): chop on top of the swell, messy and murky.</li>
       <li>Cross-shore: in between. Which is which depends on the way each beach faces.</li>
       <li>Under 8 km/h: glassy whatever the direction.</li>
-      <li>Chop needs open water upwind to build: a corner behind a headland gets little.</li>
+      <li>Chop needs open water upwind to build up, so a corner tucked behind a headland stays fairly smooth.</li>
     </ul>
     <figure class="how-swell-fig">
       <div data-how="wind-water"></div>
@@ -257,7 +255,7 @@
       <li>Rain still to come: eight weather models vote, and the third wettest counts (three have to agree). On two
         years of Sydney Airport's gauge that caught about 60% of 10mm+ days, against 40% for one model, with about
         the same false alarms.</li>
-      <li>Rain clouds the water for snorkelling for a couple of days: noted, not scored.</li>
+      <li>Rain clouds the water for snorkelling for a couple of days. The snorkelling spots mention it, but it doesn't change the score.</li>
     </ul>
     <figure class="how-swell-fig">
       <div data-how="water"></div>
@@ -278,7 +276,7 @@
       <li>Rain: nothing at a 20% chance, 20 points by 60%. Storms rule a session out.</li>
       <li>Cloud: by the sun it blocks, up to 8 points for grey, half on a hot day.</li>
       <li>A few days of north-easterlies: warns of cold upwelling.</li>
-      <li>Everything slides: no steps.</li>
+      <li>All of these change gradually.</li>
     </ul>
     <figure class="how-swell-fig">
       <div data-how="warmth"></div>
@@ -300,8 +298,8 @@
     <h3>Ocean pools</h3>
     <ul>
       <li>Walls keep the chop out. The risk is big swell over the walls around high tide.</li>
-      <li>Some have a best tide (Wylie's and McIver's low, Giles not low, Mahon mid to high). The wrong tide costs;
-        the right one adds nothing.</li>
+      <li>Some have a best tide (Wylie's and McIver's low, Giles not low, Mahon mid to high). Swimming at the wrong
+        tide costs a few points.</li>
       <li>Cleaning days and gated opening hours. A perfect hour is 10, same as a beach.</li>
     </ul>
     <figure class="how-swell-fig">
@@ -309,8 +307,8 @@
     </figure>
 
     <h3>Bluebottles</h3>
-    <p>November to March, after a day of north-easterlies or southerlies at 20 km/h+. Maroubra cops it most; the
-      harbour is spared.</p>
+    <p>November to March, after a day of north-easterlies or southerlies at 20 km/h+. Maroubra cops it most. The
+      harbour beaches rarely get them.</p>
     <figure class="how-swell-fig">
       <div data-how="bluebottles"></div>
       <figcaption>Maroubra: the winds that bring them in.</figcaption>
