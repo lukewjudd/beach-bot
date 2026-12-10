@@ -1484,7 +1484,6 @@ def surge_fig():
         f'<text x="{w - 14}" y="{h - 26}" text-anchor="end" class="hs-label">swell in</text>',
         f'<text x="{w * 0.62:.1f}" y="{h * 0.3:.1f}" class="hs-place">concrete</text>',
         f'<text x="{w * 0.12:.1f}" y="{h * 0.62:.1f}" class="hs-place">concrete</text>',
-
     ]
     svg(
         "surge",
