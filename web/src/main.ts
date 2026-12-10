@@ -143,10 +143,18 @@ const shows = (spot: Spot) =>
 
 // Notes that should change your mind stand out from the nice-to-knows ("wave pool fun")
 const WARN = /pollution|bluebottle|rain|murky|closed|shut|washy|rough|storm|southerly|upwelling|waves|swell|at the beach|current|shark|chop|drift/i;
+// and the good news stands out too, in its own colour and without the warning sign
+const GOOD = /^clean waves$|wave pool fun/i;
 const notesHtml = (notes: string[]) =>
   notes
     .map(localise)
-    .map((n) => (WARN.test(n) ? `<span class="warn"><span aria-hidden="true">⚠</span> ${esc(n)}</span>` : esc(n)))
+    .map((n) =>
+      GOOD.test(n)
+        ? `<span class="note-good">${esc(n)}</span>`
+        : WARN.test(n)
+          ? `<span class="warn"><span aria-hidden="true">⚠</span> ${esc(n)}</span>`
+          : esc(n),
+    )
     .join(" · ");
 
 // The session's call in this mode: swimming's lead spot, the best surf break on the surf scale, or the best

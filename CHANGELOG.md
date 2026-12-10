@@ -2,6 +2,10 @@
 
 What changed and why, newest first. Dates are Sydney time.
 
+## 2026-12-11
+
+- **"Clean waves" only when there are waves,** 0.8 m or more at the beach, up from 0.4 m. This morning Malabar at 0.5 m was a shorebreak lapping the sand and still got the note. Good news like "clean waves" and "wave pool fun" now shows in green, without the ⚠ that marks a warning.
+
 ## 2026-12-10
 
 - **A Feedback button,** next to the cog. Write anything and it comes straight to me. Only the message, the time and the page it was sent from are kept: no address or anything else about who sent it. It's a tiny Cloud Run service (feedback/) on the free tier, one instance at most, with limits to keep spam small: 2,000 characters, 3 messages an hour and 10 a day from one sender, 200 a day in all, and bots that fill a hidden field, send within 3 seconds or paste in links are quietly dropped.

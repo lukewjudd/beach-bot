@@ -484,6 +484,8 @@ button:disabled { opacity: .45; cursor: default; }
 
 /* Notes that should change your mind */
 .warn { color: var(--r-amber); }
+/* and the good news */
+.note-good { color: var(--r-green); }
 .spot-head:focus-visible, .slot:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 

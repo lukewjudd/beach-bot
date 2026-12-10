@@ -200,7 +200,7 @@ def swim_parts(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, today:
     calm = slope(CALM_POINTS, hb * (1 - CLEAN_SHARE * clean * (1 - at_walls)) * (1 + surge))
     if surge * hb >= SURGE_NOTE:
         notes.append("surge off the walls")
-    if clean * (1 - at_walls) >= 0.5 and hb >= 0.4:
+    if clean * (1 - at_walls) >= 0.5 and hb >= CLEAN_NOTE_M:
         notes.append("clean waves")
     if b.swell_out and hs > b.swell_out[0] and sector in b.swell_out[1]:  # R-S3
         calm, nogo = None, nogo or b.swell_out[2]
@@ -398,6 +398,7 @@ CALM_POINTS = ((0.35, 15), (0.65, 0), (0.95, -20))
 # fully clean from 12 s (long, even lines well apart). Wind: clean when it raises no chop, messy once the chop is
 # a cross-shore 20 km/h's worth (18 points). A fully clean set counts as 60% of its height for calm water
 CLEAN_PERIOD_FROM, CLEAN_PERIOD_FULL, CLEAN_CHOP_MESSY, CLEAN_SHARE = 7, 12, 18, 0.5
+CLEAN_NOTE_M = 0.8  # the note needs a wave worth the name: under this it's a shorebreak lapping the sand
 # R-S12: the tide (m on mean sea level) from where the walls start meeting the water to where they take it all, and
 # how much extra swell is worth saying
 WALL_TIDE = ((0.2, 0.0), (0.8, 1.0))
