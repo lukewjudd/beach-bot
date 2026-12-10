@@ -1457,6 +1457,15 @@ def surge_fig():
         *runs(b < 90, HIGH_WATER),
         *runs(b < -40, LOW_WATER),
     ]
+    # The concrete edge: land blocks against the high-tide water, up the inlet (not the sand at its head, nor the
+    # open coast past the mouth)
+    wet = b < 90
+    p = np.pad(wet, 1)
+    beside = p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+    rr, cc = np.mgrid[0:rows, 0:cols]
+    head = (rr < rows * 0.3) & (cc < cols * 0.32)  # the beach
+    wall = ~wet & beside & ~head & (rr < rows * 0.72) & (cc < cols * 0.8)
+    body += runs(wall, "var(--muted)")
     # The inlet's edges at high tide, block row by block row, from the mouth up to the beach
     edges = {}
     for r in range(rows):
@@ -1490,7 +1499,9 @@ def surge_fig():
         f'<rect x="10" y="{h - 40}" width="12" height="10" fill="{LOW_WATER}" stroke="var(--line)"/>',
         f'<text x="28" y="{h - 31}" class="hs-small">water at low tide</text>',
         f'<rect x="10" y="{h - 24}" width="12" height="10" fill="{HIGH_WATER}" stroke="var(--line)"/>',
-        f'<text x="28" y="{h - 15}" class="hs-small">and at high tide: up to the walls</text>',
+        f'<text x="28" y="{h - 15}" class="hs-small">and at high tide, up to the walls</text>',
+        f'<rect x="10" y="{h - 56}" width="12" height="10" fill="var(--muted)" stroke="var(--line)"/>',
+        f'<text x="28" y="{h - 47}" class="hs-small">concrete edge</text>',
     ]
     svg(
         "surge",
