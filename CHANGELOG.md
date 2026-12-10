@@ -4,6 +4,7 @@ What changed and why, newest first. Dates are Sydney time.
 
 ## 2026-12-10
 
+- **About, plainer still.** The modes are a short list, "ringed" is gone, and a dozen lines of fragments, "=" shorthand and scoring jargon ("Short, steep, messy", "Mornings count the warmth still to come") are now ordinary sentences. The Clovelly figure is just the inlet and the bounce.
 - **About tidied again.** Plainer wording for Clovelly at high tide, the spear note gone, and ten lines that read like a machine wrote them ("a fade, not a cut") rewritten as plain sentences. The Clovelly figure marks the concrete edge.
 - **The lifeguards' wave height sets the day's.** At Clovelly, Coogee, Maroubra and Little Bay, the morning report's wave height now sets the beach's for the rest of the day (scaled to the model's terms: they report the bigger sets, about 1.57x), keeping the model's ups and downs with the tide. This morning Clovelly's lifeguards had 1.5 m against the model's 0.5 m: the morning goes from 67 to 50, a 5, which is about how the swim felt (not amazing, tricky getting in and out). Their "dangerous" isn't used. Rule R-LG5.
 - **The About page, as short notes.** Cut by about a third: no more explaining period three times or the lifeguards in three places, warmth and sky in one section, wind, water and pools out on their own, captions trimmed. New: Clovelly at high tide, with a LiDAR plan of the inlet (swell bouncing wall to wall, water at high and low tide) and how much of a wave a concrete wall, a rock ledge and a sand beach send back.
