@@ -578,3 +578,5 @@ button:disabled { opacity: .45; cursor: default; }
 .about .key-swell .area { fill: color-mix(in srgb, var(--train1) 35%, transparent); stroke: var(--train1); stroke-width: 1.2; }
 .about .key-swell .tide { fill: none; stroke: var(--tide); stroke-width: 1.4; }
 @media (max-width: 520px) { .about .key li { grid-template-columns: 7.5rem 1fr; } }
+.details .sun-line { display: flex; gap: 6px; align-items: center; }
+.details .sun-line svg { flex: none; width: 16px; height: 16px; color: #ff9f1a; }

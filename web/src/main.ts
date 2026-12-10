@@ -388,6 +388,21 @@ function toggleSwell() {
   return swellOn;
 }
 
+// Evening sessions: where on each beach's sand the sun lasts longest, from the ground's shape (bot/scripts/evening_sun.py)
+type SunZone = { anywhere: boolean; where: string };
+let sunZones: Record<string, SunZone> | undefined;
+import("./evening-sun.json").then((m) => {
+  sunZones = m.default as unknown as Record<string, SunZone>;
+  if (data) render();
+});
+const evening = (s: Session) => slotOf(s) === "pm" && !!s.sun;
+function sunLine(s: Session, spot: Spot) {
+  const z = evening(s) ? sunZones?.[spot.id] : undefined;
+  if (!z) return "";
+  const words = z.anywhere ? "Sun anywhere on the sand" : `Sit ${esc(z.where)} for the most sun`;
+  return `<p class="here sun-line">${ICONS.sun}<span>${words}</span></p>`;
+}
+
 function toggleWind() {
   windOn = !windOn;
   save("wind", windOn ? "on" : "off");
@@ -780,7 +795,7 @@ function card(s: Session, spot: Spot, sc: SpotScore | undefined) {
       <span class="body"><span class="name">${esc(spot.name)}</span>${notes ? `<span class="meta">${notes}</span>` : ""}</span>
       <span class="side">${tags(spot)}</span>
     </button>
-    ${open && rep ? `<div class="details"><button type="button" class="link share" data-share="${spot.id}">Share</button>${strip(s, sc, spot.name)}${here(spot, sc)}${spot.watch_from ? `<p class="watch">Watch from ${esc(spot.watch_from)}</p>` : ""}${spot.id === "swim-clovelly" ? `<button type="button" class="link depth-open" data-depth>Under the water at Clovelly</button>` : ""}${seabed(spot)}${spot.entry ? `<p class="watch">${esc(spot.entry)}</p>` : ""}<h3>Conditions at ${esc(spot.name)}</h3><div class="report">${bars(rep)}</div>${lifeguards(s, spot)}</div>` : ""}
+    ${open && rep ? `<div class="details"><button type="button" class="link share" data-share="${spot.id}">Share</button>${strip(s, sc, spot.name)}${here(spot, sc)}${sunLine(s, spot)}${spot.watch_from ? `<p class="watch">Watch from ${esc(spot.watch_from)}</p>` : ""}${spot.id === "swim-clovelly" ? `<button type="button" class="link depth-open" data-depth>Under the water at Clovelly</button>` : ""}${seabed(spot)}${spot.entry ? `<p class="watch">${esc(spot.entry)}</p>` : ""}<h3>Conditions at ${esc(spot.name)}</h3><div class="report">${bars(rep)}</div>${lifeguards(s, spot)}</div>` : ""}
   </li>`;
 }
 
