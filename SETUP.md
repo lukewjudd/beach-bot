@@ -90,3 +90,6 @@ The map is a [Protomaps](https://protomaps.com) extract in `map/`, drawn with Le
 pmtiles extract https://build.protomaps.com/<YYYYMMDD>.pmtiles map/eastern-suburbs.pmtiles --bbox=151.05,-34.05,151.40,-33.80 --maxzoom=14
 pmtiles extract https://build.protomaps.com/<YYYYMMDD>.pmtiles map/northern-beaches.pmtiles --bbox=151.05,-33.87,151.45,-33.53 --maxzoom=14
 ```
+
+## Feedback
+The site's Feedback button posts to a tiny Cloud Run service in `feedback/`, which saves each message to the private bucket `<PROJECT>-feedback`. Deploy it (and its bucket) with `feedback/deploy.sh`, put the URL it prints in `web/.env.production` as `VITE_FEEDBACK_URL`, and read what's come in with `feedback/read.sh`. Locally, `python main.py` in `feedback/` saves to `feedback/inbox/` instead.
