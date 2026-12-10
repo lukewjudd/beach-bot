@@ -23,7 +23,7 @@ Writes web/src/about/*.svg:
   sky.svg     what rain, cloud, storms and air temperature do to a score
   sea-temp.svg  what the water temperature adds or costs, on a mild day and a hot day
   cloud.svg   five skies, clear to grey, and what each costs a swim
-  surge.svg   Clovelly from above (LiDAR): high- and low-tide water, swell bouncing wall to wall up the inlet
+  surge.svg   Clovelly from above (LiDAR): swell bouncing wall to wall up the inlet
 bounce.svg  side-on: how much of a wave a concrete wall, a rock ledge and a sand beach send back
 pools.svg   a day's tide: when swell washes over the pool walls, and the low-tide pools
   bluebottles.svg  Maroubra: the winds that blow bluebottles in
@@ -1401,8 +1401,7 @@ def pools_fig():
     )
 
 
-LOW_WATER = "color-mix(in srgb, var(--accent) 60%, var(--surface))"
-HIGH_WATER = "color-mix(in srgb, var(--accent) 28%, var(--surface))"
+WATER = "color-mix(in srgb, var(--accent) 60%, var(--surface))"
 
 
 def surge_fig():
@@ -1454,18 +1453,8 @@ def surge_fig():
     body = [
         arrow_defs("hs-sg", ("r-red", "accent")),
         f'<rect width="{w}" height="{h}" fill="var(--hs-land)"/>',
-        *runs(b < 90, HIGH_WATER),
-        *runs(b < -40, LOW_WATER),
+        *runs(b < 0, WATER),  # the inlet at mean sea level, so the beach at its head shows
     ]
-    # The concrete edge: land blocks against the high-tide water, up the inlet (not the sand at its head, nor the
-    # open coast past the mouth)
-    wet = b < 90
-    p = np.pad(wet, 1)
-    beside = p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
-    rr, cc = np.mgrid[0:rows, 0:cols]
-    head = (rr < rows * 0.3) & (cc < cols * 0.32)  # the beach
-    wall = ~wet & beside & ~head & (rr < rows * 0.72) & (cc < cols * 0.8)
-    body += runs(wall, "var(--muted)")
     # The inlet's edges at high tide, block row by block row, from the mouth up to the beach
     edges = {}
     for r in range(rows):
@@ -1493,24 +1482,17 @@ def surge_fig():
         )
     body += [
         f'<text x="{w - 14}" y="{h - 26}" text-anchor="end" class="hs-label">swell in</text>',
-        f'<text x="{zig[-1][0] - 6:.1f}" y="{zig[-1][1] - 14:.1f}" class="hs-place">beach</text>',
         f'<text x="{w * 0.62:.1f}" y="{h * 0.3:.1f}" class="hs-place">concrete</text>',
         f'<text x="{w * 0.12:.1f}" y="{h * 0.62:.1f}" class="hs-place">concrete</text>',
-        f'<rect x="10" y="{h - 40}" width="12" height="10" fill="{LOW_WATER}" stroke="var(--line)"/>',
-        f'<text x="28" y="{h - 31}" class="hs-small">water at low tide</text>',
-        f'<rect x="10" y="{h - 24}" width="12" height="10" fill="{HIGH_WATER}" stroke="var(--line)"/>',
-        f'<text x="28" y="{h - 15}" class="hs-small">and at high tide, up to the walls</text>',
-        f'<rect x="10" y="{h - 56}" width="12" height="10" fill="var(--muted)" stroke="var(--line)"/>',
-        f'<text x="28" y="{h - 47}" class="hs-small">concrete edge</text>',
+
     ]
     svg(
         "surge",
         w,
         h,
         "Swell bouncing up Clovelly's inlet",
-        "Clovelly from above, from the 2018 LiDAR survey: the water at high tide, reaching the concrete on both sides, "
-        "and the narrower water at low tide, with rock ledges and sand in front of the walls. Swell comes in at the "
-        "mouth and zigzags up the inlet to the beach, bouncing off one wall and then the other.",
+        "Clovelly from above, from the 2018 LiDAR survey: the inlet between its concrete sides. Swell comes in at "
+        "the mouth and zigzags up the inlet to the beach, bouncing off one wall and then the other.",
         body,
     )
 
