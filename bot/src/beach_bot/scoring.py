@@ -30,10 +30,12 @@ def wave_trains(h: dict):
     return trains
 
 
-def at_beach(h: dict, spot):
-    """Breaking wave height at a swimming beach."""
+def at_beach(h: dict, spot, measured=True):
+    """Breaking wave height at a swimming beach: the model's, set to today's lifeguard report where there is one
+    (R-LG5; measured=False for the model's own)."""
     key = swell.key(spot)
-    return sum(swell.breaker(ht * swell.exposure(spot, key, d, per), per) ** 2 for ht, d, per in wave_trains(h)) ** 0.5
+    hb = sum(swell.breaker(ht * swell.exposure(spot, key, d, per), per) ** 2 for ht, d, per in wave_trains(h)) ** 0.5
+    return hb * (h.get("lifeguard_waves", {}).get(spot.name, 1.0) if measured else 1.0)
 
 
 def surf_period(h: dict):

@@ -89,4 +89,8 @@ BUOY_ANCHOR = "Sydney"
 BUOY_BIAS = 1.27  # the buoy over the model, geometric mean of 222 three-hourly readings, 11 Nov to 10 Dec 2026
 BUOY_PERSIST = 0.8  # how much of the buoy's gap from the usual still holds just after a reading...
 BUOY_MEMORY = 60  # ...fading over this many hours (fitted to the same log: 0.78 at 3 h, 0.52 at 24 h, 0.36 at 48 h)
+# The lifeguards' wave height, on the model's scale (R-LG5): they report the breaking face and the bigger sets,
+# 1.57x the buoy-scaled model on average over 84 reports to 10 Dec 2026 (scripts/fit_wrap.py)
+LIFEGUARD_SCALE = 1.57
+LIFEGUARD_WAVES = (0.5, 3.0)  # the most their report can shrink or grow the model's height: past that it's a misread
 LIFEGUARD_LOG_DAYS = 120  # how long scores.json keeps reported vs modelled wave heights for calibration

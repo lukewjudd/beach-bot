@@ -338,7 +338,7 @@ def lifeguards(region, hours, reports):
         model_c = h.get("sea_surface_temperature_model", h.get("sea_surface_temperature")) if h else None
         out[spot_id(b)] = {
             **rep,
-            "modelled_m": round(at_beach(h, b), 1) if h else None,
+            "modelled_m": round(at_beach(h, b, measured=False), 1) if h else None,
             "modelled_water_c": round(model_c, 1) if model_c is not None else None,
         }
     return out

@@ -107,3 +107,23 @@ def test_clovelly_surges_off_its_walls_at_high_tide():
     assert "clean waves" not in high_notes
     # no walls, no surge, whatever the tide
     assert calm("2026-12-10T09:00", dataclasses.replace(clovelly, walls=0))[0] >= low
+
+
+def test_the_lifeguards_set_todays_height():
+    """R-LG5: Clovelly 1.5 m at 8:34am on 10 Dec 2026, the model 0.5 m. Today only, the model's shape kept."""
+    from datetime import date
+
+    from beach_bot.config import LIFEGUARD_SCALE
+    from beach_bot.forecast import measured_waves
+
+    clovelly = next(b for b in EASTERN.beaches if b.name == "Clovelly")
+    hours = sea()
+    model = at_beach(hours["2026-12-10T08:00"], clovelly)
+    report = {"time": "2026-12-10T08:34+11:00", "waves_m": 1.5}
+    measured_waves(hours, EASTERN, {clovelly.lifeguard: report}, date(2026, 12, 10))
+    assert abs(at_beach(hours["2026-12-10T08:00"], clovelly) - 1.5 / LIFEGUARD_SCALE) < 0.01
+    assert at_beach(hours["2026-12-10T08:00"], clovelly, measured=False) == model  # the log's comparison
+    assert "lifeguard_waves" not in hours["2026-12-12T08:00"]  # tomorrow is the model's
+    coogee = next(b for b in EASTERN.beaches if b.name == "Coogee")
+    assert "Coogee" not in hours["2026-12-10T08:00"]["lifeguard_waves"]  # no report there
+    assert at_beach(hours["2026-12-10T08:00"], coogee) == at_beach(hours["2026-12-10T08:00"], coogee, measured=False)

@@ -34,6 +34,8 @@ from .config import (
     FORECAST_DAYS,
     FORECAST_RAIN_MODELS,
     LIFEGUARD_FEED,
+    LIFEGUARD_SCALE,
+    LIFEGUARD_WAVES,
     RAIN_MODELS,
     TZ,
 )
@@ -182,6 +184,7 @@ def load_data(region=EASTERN, now=None):
     past_rain(hours, now, region.forecast_point)
     gauge_rain(hours, region.rain_gauges, hour)
     measured_water(hours, region, reports.lifeguards, now.date())
+    measured_waves(hours, region, reports.lifeguards, now.date())
     sun = {
         d: (datetime.fromisoformat(r), datetime.fromisoformat(s))
         for d, r, s in zip(wx["daily"]["time"], wx["daily"]["sunrise"], wx["daily"]["sunset"], strict=True)
@@ -210,6 +213,27 @@ def measured_water(hours, region, lifeguards, today):
             h["sea_surface_temperature"] = water
             h["water_measured"] = True
     return water
+
+
+def measured_waves(hours, region, lifeguards, today):
+    """Today's waves at each lifeguard beach from its lifeguards' report (R-LG5): measured beats modelled. Their
+    height, put on the model's scale (LIFEGUARD_SCALE), over the model's at the hour they reported, scales the
+    beach's height for the rest of today, so the model's shape (the tide, the surge, a swell easing) stays and their
+    report sets the size. Hours keep it as lifeguard_waves {beach name: scale}; the lifeguard log still compares
+    against the model's own height. 10 Dec 2026: Clovelly 1.5 m at 8:34am against the model's 0.5 m."""
+    from .scoring import at_beach  # scoring doesn't import this module, but keeps it to the one call
+
+    for b in region.beaches:
+        rep = lifeguards.get(b.lifeguard) if b.lifeguard else None
+        h = hours.get(rep["time"][:13] + ":00") if rep and rep.get("waves_m") else None
+        model = at_beach(h, b, measured=False) if h else 0
+        if model < 0.05:
+            continue  # no report, no height, or a flat model to scale from
+        lo, hi = LIFEGUARD_WAVES
+        scale = min(hi, max(lo, rep["waves_m"] / LIFEGUARD_SCALE / model))
+        for t, hh in hours.items():
+            if t[:10] == today.isoformat():
+                hh.setdefault("lifeguard_waves", {})[b.name] = scale
 
 
 BROWSER_UA = "Mozilla/5.0 (compatible; beach-bot)"
