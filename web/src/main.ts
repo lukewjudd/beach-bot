@@ -206,6 +206,52 @@ function renderRegionPick() {
     );
 }
 
+// Feedback, the button by the cog: a message to the site's maker, saved to a private bucket by
+// feedback/main.py (which keeps no address or anything else about who sent it). The page it was sent from goes
+// with it, so "this is wrong" says which beach and session
+function wireFeedback() {
+  const dlg = $("feedback") as HTMLDialogElement;
+  const form = $("feedback-form") as HTMLFormElement;
+  const text = $("feedback-text") as HTMLTextAreaElement;
+  const status = $("feedback-status");
+  let opened = 0;
+  $("feedback-open").addEventListener("click", () => {
+    opened = Date.now();
+    status.textContent = "";
+    dlg.showModal();
+  });
+  $("feedback-close").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => {
+    if (e.target === dlg) dlg.close(); // a tap on the backdrop
+  });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const send = form.querySelector<HTMLButtonElement>(".send") as HTMLButtonElement;
+    send.disabled = true;
+    status.textContent = "Sending…";
+    try {
+      const res = await fetch(import.meta.env.VITE_FEEDBACK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: text.value,
+          website: (form.elements.namedItem("website") as HTMLInputElement).value,
+          seconds: (Date.now() - opened) / 1000,
+          page: location.search,
+        }),
+      });
+      if (!res.ok) throw new Error((await res.text()) || `Couldn't send (${res.status}): try again later.`);
+      text.value = "";
+      status.textContent = "Thanks, got it.";
+      track("feedback", "Sent feedback");
+    } catch (err) {
+      status.textContent = err instanceof TypeError ? "Couldn't send: try again later." : (err as Error).message;
+    } finally {
+      send.disabled = false;
+    }
+  });
+}
+
 // Settings, behind the cog: swim or surf, the coast, and units. All remembered per browser
 function wireSettings() {
   const dlg = $("settings") as HTMLDialogElement;
@@ -264,6 +310,7 @@ function wireModePick() {
 async function start() {
   renderRegionPick();
   wireSettings();
+  wireFeedback();
   mapModule.then((m) => {
     map = m.createMap($("map"), region);
     mapApi = m;

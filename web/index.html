@@ -38,6 +38,7 @@
     <h1><a href="./" class="home">Beach Bot</a></h1>
     <p class="sub" id="updated"></p>
     <div class="top-btns">
+      <button type="button" class="feedback-btn" id="feedback-open" aria-haspopup="dialog">Feedback</button>
       <button type="button" class="info-btn cog-btn" id="settings-open" aria-haspopup="dialog">
         <span id="cog-icon"></span><span class="sr-only">Settings</span>
       </button>
@@ -48,6 +49,20 @@
   </header>
 
   <dialog class="about depth" id="depth" aria-label="Under the water at Clovelly"></dialog>
+  <dialog class="about feedback" id="feedback" aria-labelledby="feedback-title">
+    <div class="about-head">
+      <h2 id="feedback-title">Feedback</h2>
+      <button type="button" class="link" id="feedback-close">Close</button>
+    </div>
+    <form id="feedback-form">
+      <textarea id="feedback-text" rows="6" maxlength="2000" required aria-label="Feedback"></textarea>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="feedback-foot">
+        <span id="feedback-status" role="status"></span>
+        <button type="submit" class="send">Send</button>
+      </div>
+    </form>
+  </dialog>
   <dialog class="about settings" id="settings" aria-labelledby="settings-title">
     <div class="about-head">
       <h2 id="settings-title">Settings</h2>
@@ -366,7 +381,8 @@
     </ul>
     <p class="fine">Visits counted with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>:
       no cookies, no personal data. It also counts shared and opened spots (by name), and which coast and mode people
-      look at. Settings stay in your browser.</p>
+      look at. Settings stay in your browser. Feedback keeps the message, when it was sent and which page it came
+      from, and nothing about who sent it.</p>
     <p class="fine">A hobby project. Forecasts are forecasts: check the flags and the water before you go in.</p>
   </dialog>
   <p class="stale-banner" id="stale" hidden></p>

@@ -145,6 +145,23 @@ h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: v
 .week-pick, .region-pick, .mode-pick, .seg { display: flex; gap: 4px; flex-wrap: wrap; }
 /* Settings: one row of choices per setting */
 .settings { max-width: 420px; }
+.feedback { max-width: 420px; }
+.feedback-btn {
+  align-self: center; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--accent); font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; cursor: pointer;
+}
+.feedback textarea {
+  margin-top: 12px; width: 100%; box-sizing: border-box; resize: vertical; padding: 8px 10px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 16px;
+}
+.feedback .hp { position: absolute; left: -9999px; width: 1px; height: 1px; } /* for bots: people never see it */
+.feedback-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.feedback-foot span { font-size: 13px; color: var(--muted); }
+.feedback .send {
+  border: 0; border-radius: 999px; padding: 8px 18px; background: var(--accent); color: #fff; font: inherit;
+  font-weight: 600; cursor: pointer;
+}
 .settings .setting { margin-top: 14px; }
 .settings .setting h3 { margin: 0 0 6px; }
 .week-pick button, .view-toggle button, .region-pick button, .mode-pick button, .seg button {
