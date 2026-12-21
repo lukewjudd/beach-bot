@@ -104,9 +104,9 @@ def test_monday_2_nov_was_not_worth_it(real_forecast):
         score_session(s, hours, ctx, beachwatch, now.date())
     monday = {s.slot: s for s in sessions if s.day == now.date()}
 
-    # Glassy but only 16-19°: Clovelly's the pick, but it's a 7 (glassy earns full wind points whichever way)
+    # Glassy but only 16-19°: Clovelly's the pick, but the cool day holds it to a 6 (R-SC2), however glassy
     assert monday["am"].best_swim[1].name == "Clovelly"
-    assert out_of_10(monday["am"].best_swim[0]) == 7
+    assert out_of_10(monday["am"].best_swim[0]) == 6
     assert not monday["am"].is_good
     # NE sea breeze gusting past 40 km/h under full cloud
     assert not monday["pm"].is_good

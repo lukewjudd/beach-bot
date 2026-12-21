@@ -2,6 +2,10 @@
 
 What changed and why, newest first. Dates are Sydney time.
 
+## 2026-12-21
+
+- **The weather caps the score.** Calm water and no wind used to carry a day the weather did nothing for to a 7, and a cold grey one to a 6. Now, however calm, a mild day with nothing special about its weather is at most a 6, a grey one a 5 and a rainy one a 4. Warm, sunny days are unchanged. Over last summer and this one so far, 8+ sessions go from 273 to 256 and 9+ from 154 to 131. Rule R-SC2.
+
 ## 2026-12-11
 
 - **"Clean waves" only when there are waves,** 0.8 m or more at the beach, up from 0.4 m. This morning Malabar at 0.5 m was a shorebreak lapping the sand and still got the note. Good news like "clean waves" and "wave pool fun" now shows in green, without the ⚠ that marks a warning.

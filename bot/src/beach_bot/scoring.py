@@ -74,6 +74,18 @@ SWIM_TOPS = {"Calm water": 15, "Wind": 15, "Weather": 25, "Water quality": 0, "E
 POOL_TOPS = {"Calm in the pool": 15, "Tide": 0, "Wind": 15, "Weather": 25, "Water quality": 0, "Extras": 0}
 
 
+# The weather sets how good a swim can be (R-SC2). Calm water and no wind make a swim possible, but they're
+# no reason to go: the day is the reason. So the score can't go past a ceiling set by the Weather part alone, 65 (a 6)
+# when the weather adds nothing (air heading to 20°, water 19°, sun, no rain) and 1.4 a point either way: 100 at
+# full weather, 54 for the same day under a full grey sky
+WX_CAP_ZERO, WX_CAP_SLOPE = 65, 1.4
+
+
+def weather_cap(wx: float):
+    """The most a swim hour can score with this Weather part (R-SC2)."""
+    return WX_CAP_ZERO + WX_CAP_SLOPE * wx
+
+
 def capped(parts, tops):
     return {k: v if v is None else min(v, tops[k]) for k, v in parts.items()}
 
@@ -274,7 +286,7 @@ def score_swim_hour(b: Beach, t: str, h: dict, ctx: Context, reports: Reports, t
     parts, notes, nogo = swim_parts(b, t, h, ctx, reports, today)
     if nogo:
         return None, [nogo]  # just the reason it's a no-go
-    return max(0, min(100, SWIM_BASE + sum(parts.values()))), notes
+    return max(0, min(100, SWIM_BASE + sum(parts.values()), weather_cap(parts["Weather"]))), notes
 
 
 def lifeguards_say(b: Beach, t: str, reports: Reports, today: date):
@@ -589,7 +601,7 @@ def score_pool_hour(p: Pool, t: str, h: dict, ctx: Context, reports: Reports, to
     parts, notes, nogo = pool_parts(p, t, h, ctx, reports, today)
     if nogo:
         return None, [nogo]
-    return max(0, min(100, POOL_BASE + sum(parts.values()))), notes
+    return max(0, min(100, POOL_BASE + sum(parts.values()), weather_cap(parts["Weather"]))), notes
 
 
 def surf_parts(sp: SurfSpot, t: str, h: dict, ctx: Context, reports: Reports, today: date):

@@ -391,8 +391,8 @@ export const sample: Scores = {
     "id": "swim-clovelly",
     "kind": "swim",
     "name": "Clovelly",
-    "score": 75,
-    "rating": 7,
+    "score": 65,
+    "rating": 6,
     "window": [
      "9am",
      "11am"
@@ -560,8 +560,8 @@ export const sample: Scores = {
    "scores": [
     {
      "id": "swim-clovelly",
-     "score": 74,
-     "rating": 7,
+     "score": 65,
+     "rating": 6,
      "window": [
       "9am",
       "11am"
@@ -572,9 +572,9 @@ export const sample: Scores = {
       "low tide"
      ],
      "hourly": [
-      70,
-      70,
-      72
+      61,
+      61,
+      63
      ],
      "here": {
       "wind_kmh": 8,
@@ -584,9 +584,32 @@ export const sample: Scores = {
      }
     },
     {
+     "id": "swim-bronte",
+     "score": 65,
+     "rating": 6,
+     "window": [
+      "9am",
+      "11am"
+     ],
+     "notes": [
+      "cold water"
+     ],
+     "hourly": [
+      61,
+      61,
+      63
+     ],
+     "here": {
+      "wind_kmh": 8,
+      "wind_dir": "NE",
+      "wind_kind": "onshore",
+      "waves_m": 0.5
+     }
+    },
+    {
      "id": "swim-gordons-bay",
-     "score": 75,
-     "rating": 7,
+     "score": 65,
+     "rating": 6,
      "window": [
       "9am",
       "11am"
@@ -596,37 +619,14 @@ export const sample: Scores = {
       "good snorkelling"
      ],
      "hourly": [
-      71,
-      71,
-      73
+      61,
+      61,
+      63
      ],
      "here": {
       "wind_kmh": 8,
       "wind_dir": "NE",
       "wind_kind": "onshore, sheltered",
-      "waves_m": 0.3
-     }
-    },
-    {
-     "id": "swim-coogee",
-     "score": 75,
-     "rating": 7,
-     "window": [
-      "9am",
-      "11am"
-     ],
-     "notes": [
-      "cold water"
-     ],
-     "hourly": [
-      72,
-      72,
-      73
-     ],
-     "here": {
-      "wind_kmh": 8,
-      "wind_dir": "NE",
-      "wind_kind": "onshore",
       "waves_m": 0.3
      }
     }
@@ -694,7 +694,7 @@ export const sample: Scores = {
     "id": "swim-clovelly",
     "kind": "swim",
     "name": "Clovelly",
-    "score": 66,
+    "score": 61,
     "rating": 6,
     "window": [
      "11am",
@@ -863,7 +863,7 @@ export const sample: Scores = {
    "scores": [
     {
      "id": "swim-clovelly",
-     "score": 64,
+     "score": 60,
      "rating": 6,
      "window": [
       "11am",
@@ -874,8 +874,8 @@ export const sample: Scores = {
       "good snorkelling"
      ],
      "hourly": [
-      69,
-      62,
+      61,
+      60,
       57
      ],
      "here": {
@@ -887,49 +887,48 @@ export const sample: Scores = {
     },
     {
      "id": "swim-gordons-bay",
-     "score": 68,
+     "score": 61,
      "rating": 6,
      "window": [
-      "11am",
-      "1pm"
+      "12pm",
+      "2pm"
      ],
      "notes": [
-      "cold water",
-      "good snorkelling"
+      "cold water"
      ],
      "hourly": [
-      70,
-      67,
-      68
+      61,
+      60,
+      63
      ],
      "here": {
-      "wind_kmh": 17,
+      "wind_kmh": 18,
       "wind_dir": "ENE",
       "wind_kind": "onshore, sheltered",
       "waves_m": 0.3
      }
     },
     {
-     "id": "harbour-watsons-bay",
-     "score": 68,
+     "id": "swim-coogee",
+     "score": 61,
      "rating": 6,
      "window": [
-      "11am",
-      "1pm"
+      "12pm",
+      "2pm"
      ],
      "notes": [
       "cold water"
      ],
      "hourly": [
-      70,
-      67,
-      67
+      61,
+      60,
+      62
      ],
      "here": {
-      "wind_kmh": 17,
+      "wind_kmh": 18,
       "wind_dir": "ENE",
-      "wind_kind": "offshore",
-      "waves_m": 0.0
+      "wind_kind": "onshore",
+      "waves_m": 0.3
      }
     }
    ],

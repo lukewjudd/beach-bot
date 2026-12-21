@@ -145,8 +145,8 @@ def test_an_event_under_way_is_left_alone():
 
 
 def test_an_8_is_worth_it_on_the_site_but_not_an_event():
-    def warm_not_hot(t, h):  # 22° air: weather short of full marks, so an 8 rather than a 9
-        h.update(temperature_2m=22.0, sea_surface_temperature=21.0)
+    def warm_not_hot(t, h):  # 23° air: weather short of full marks, so an 8 rather than a 9
+        h.update(temperature_2m=23.0, sea_surface_temperature=21.0)
         return h
 
     svc = FakeCalendar()
